@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useBusinesses } from '../businesses/BusinessContext';
+import { useCan } from '../businesses/permissions';
 import { fetchProductPerformance } from '../products/api';
 import {
   formatProductCurrency,
@@ -27,6 +28,7 @@ type WeeklyReportPageStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 export function ReportsPage() {
   const { activeBusiness, activeBusinessHeaders, status: businessStatus } = useBusinesses();
+  const canGenerate = useCan('reports.generate');
   const [report, setReport] = useState<WeeklyReport | null>(null);
   const [topProducts, setTopProducts] = useState<ProductPerformanceItem[]>([]);
   const [status, setStatus] = useState<WeeklyReportPageStatus>('idle');
@@ -175,14 +177,16 @@ export function ReportsPage() {
                 >
                   {isLoading ? 'Loading...' : 'Load'}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleGenerateReport}
-                  disabled={isLoading || isGenerating}
-                  className={getActionClassName('primary')}
-                >
-                  {isGenerating ? 'Generating...' : 'Generate'}
-                </button>
+                {canGenerate && (
+                  <button
+                    type="button"
+                    onClick={handleGenerateReport}
+                    disabled={isLoading || isGenerating}
+                    className={getActionClassName('primary')}
+                  >
+                    {isGenerating ? 'Generating...' : 'Generate'}
+                  </button>
+                )}
               </div>
             )
           }
@@ -215,11 +219,19 @@ export function ReportsPage() {
             className="mt-6"
             minHeight="lg"
             title="No weekly report yet"
-            message="Generate a report to summarise sales movement, category focus, inventory risks, and suggested actions."
-            action={{
-              label: isGenerating ? 'Generating...' : 'Generate report',
-              onClick: handleGenerateReport,
-            }}
+            message={
+              canGenerate
+                ? 'Generate a report to summarise sales movement, category focus, inventory risks, and suggested actions.'
+                : 'An analyst, admin or the owner of this workspace can generate the weekly report.'
+            }
+            action={
+              canGenerate
+                ? {
+                    label: isGenerating ? 'Generating...' : 'Generate report',
+                    onClick: handleGenerateReport,
+                  }
+                : undefined
+            }
           />
         )}
 

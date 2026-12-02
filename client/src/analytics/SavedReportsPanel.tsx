@@ -15,6 +15,8 @@ type SavedReportsPanelProps = {
   onRename: (report: SavedAnalyticsReport) => void;
   onDuplicate: (report: SavedAnalyticsReport) => void;
   onDelete: (report: SavedAnalyticsReport) => void;
+  // Viewers can load their earlier reports but not change them.
+  readOnly?: boolean;
   onRetry: () => void;
 };
 
@@ -30,6 +32,7 @@ export function SavedReportsPanel({
   onRename,
   onDuplicate,
   onDelete,
+  readOnly = false,
   onRetry,
 }: SavedReportsPanelProps) {
   if (!open) return null;
@@ -119,25 +122,29 @@ export function SavedReportsPanel({
                       disabled={disabled || !report.compatible}
                       onClick={() => onLoad(report)}
                     />
-                    <ReportAction
-                      label="Rename"
-                      icon={<Pencil aria-hidden="true" className="h-4 w-4" />}
-                      disabled={disabled}
-                      onClick={() => onRename(report)}
-                    />
-                    <ReportAction
-                      label="Duplicate"
-                      icon={<Copy aria-hidden="true" className="h-4 w-4" />}
-                      disabled={disabled || !report.compatible}
-                      onClick={() => onDuplicate(report)}
-                    />
-                    <ReportAction
-                      label="Delete"
-                      icon={<Trash2 aria-hidden="true" className="h-4 w-4" />}
-                      disabled={disabled}
-                      destructive
-                      onClick={() => onDelete(report)}
-                    />
+                    {!readOnly && (
+                      <>
+                        <ReportAction
+                          label="Rename"
+                          icon={<Pencil aria-hidden="true" className="h-4 w-4" />}
+                          disabled={disabled}
+                          onClick={() => onRename(report)}
+                        />
+                        <ReportAction
+                          label="Duplicate"
+                          icon={<Copy aria-hidden="true" className="h-4 w-4" />}
+                          disabled={disabled || !report.compatible}
+                          onClick={() => onDuplicate(report)}
+                        />
+                        <ReportAction
+                          label="Delete"
+                          icon={<Trash2 aria-hidden="true" className="h-4 w-4" />}
+                          disabled={disabled}
+                          destructive
+                          onClick={() => onDelete(report)}
+                        />
+                      </>
+                    )}
                   </div>
                 </article>
               );
