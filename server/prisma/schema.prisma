@@ -58,6 +58,7 @@ model User {
   reportVersions   SavedReportVersion[] @relation("SavedReportVersionCreator")
   auditEvents      AuditEvent[]
   userTokens       UserToken[]
+  sentInvites      BusinessInvite[]
   createdAt        DateTime             @default(now()) @map("created_at")
   updatedAt        DateTime             @updatedAt @map("updated_at")
 
@@ -94,6 +95,8 @@ model Business {
   savedReports SavedReport[]
   createdAt    DateTime         @default(now()) @map("created_at")
   updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  invites BusinessInvite[]
 
   @@index([ownerId])
   @@map("businesses")
@@ -294,4 +297,24 @@ model UserToken {
 
   @@index([userId, purpose])
   @@map("user_tokens")
+}
+
+// Pending invitation to join a workspace. The emailed link carries the raw token; only its hash is stored.
+model BusinessInvite {
+  id          String    @id @default(uuid())
+  businessId  String    @map("business_id")
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  email       String
+  role        Role
+  tokenHash   String    @unique @map("token_hash")
+  invitedById String    @map("invited_by_id")
+  invitedBy   User      @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+  expiresAt   DateTime  @map("expires_at")
+  acceptedAt  DateTime? @map("accepted_at")
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([businessId, createdAt(sort: Desc)])
+  @@index([email])
+  @@map("business_invites")
 }

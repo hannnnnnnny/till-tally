@@ -16,6 +16,7 @@ let emailCounter = 0;
 export async function resetDatabase(): Promise<void> {
   await prisma.auditEvent.deleteMany();
   await prisma.userToken.deleteMany();
+  await prisma.businessInvite.deleteMany();
   await prisma.savedReportVersion.deleteMany();
   await prisma.savedReport.deleteMany();
   await prisma.weeklyReport.deleteMany();

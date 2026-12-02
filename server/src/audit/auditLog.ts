@@ -21,7 +21,14 @@ export type AuditAction =
   | 'account.exported'
   | 'account.deleted'
   | 'business.exported'
-  | 'business.deleted';
+  | 'business.deleted'
+  | 'member.invited'
+  | 'member.invite_revoked'
+  | 'member.joined'
+  | 'member.role_changed'
+  | 'member.removed'
+  | 'member.left'
+  | 'business.ownership_transferred';
 
 export type AuditEventInput = {
   action: AuditAction;
