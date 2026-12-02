@@ -89,3 +89,33 @@ export async function logoutRequest(): Promise<void> {
     credentials: 'include',
   });
 }
+
+async function postJson<T>(path: string, body: unknown, accessToken?: string): Promise<T> {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    },
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
+
+  return readJson<T>(response);
+}
+
+export function verifyEmail(token: string): Promise<{ verified: boolean }> {
+  return postJson('/api/auth/verify-email', { token });
+}
+
+export function resendVerificationEmail(accessToken: string): Promise<unknown> {
+  return postJson('/api/auth/verify-email/resend', {}, accessToken);
+}
+
+export function requestPasswordReset(email: string): Promise<{ message: string }> {
+  return postJson('/api/auth/password/forgot', { email });
+}
+
+export function resetPassword(token: string, password: string): Promise<{ reset: boolean }> {
+  return postJson('/api/auth/password/reset', { token, password });
+}
