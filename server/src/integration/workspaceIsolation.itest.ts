@@ -1,6 +1,5 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { type Express } from 'express';
 import request from 'supertest';
 import {
@@ -10,7 +9,6 @@ import {
   disconnect,
   importSampleCsv,
   resetDatabase,
-  SAMPLE_DATA_DIR,
   type TestUser,
 } from './testHarness';
 
@@ -94,7 +92,9 @@ describe('workspace data isolation (real database)', () => {
     await request(app)
       .post('/api/import/products')
       .set(asOutsiderInOwner)
-      .attach('file', path.join(SAMPLE_DATA_DIR, 'products.csv'), {
+      // A tiny body: the server answers 403 before reading uploads, and a large file still
+      // being written when the response arrives makes the client fail with EPIPE.
+      .attach('file', Buffer.from('sku,name,cost_price\nX-1,Mug,4\n'), {
         filename: 'products.csv',
         contentType: 'text/csv',
       })
