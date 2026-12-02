@@ -7,7 +7,11 @@ export type RefreshTokenRecordState = {
   revokedAt: Date | null;
 };
 
-export type RefreshTokenRotation = 'rotated' | 'invalid' | 'reused';
+export type RefreshTokenRotation = 'rotated' | 'invalid' | 'reused' | 'superseded';
+
+// Two tabs refreshing at the same moment both present the same cookie; the slower one arrives
+// just after rotation. That is a race, not theft, so it gets a retryable answer instead.
+export const ROTATION_GRACE_MS = 30_000;
 
 export type RefreshTokenStore = {
   storeRefreshToken(userId: string, refreshToken: string, payload: AuthTokenPayload): Promise<void>;
@@ -32,9 +36,12 @@ export function classifyRefreshTokenRecord(
   record: StoredRefreshToken | null,
   userId: string,
   now = new Date(),
-): 'usable' | 'reused' | 'invalid' {
+): 'usable' | 'reused' | 'superseded' | 'invalid' {
   if (!record || record.userId !== userId) return 'invalid';
-  if (record.revokedAt !== null && record.replacedByTokenHash !== null) return 'reused';
+  if (record.revokedAt !== null && record.replacedByTokenHash !== null) {
+    const sinceRotation = now.getTime() - record.revokedAt.getTime();
+    return sinceRotation <= ROTATION_GRACE_MS ? 'superseded' : 'reused';
+  }
   return isRefreshTokenRecordUsable(record, now) ? 'usable' : 'invalid';
 }
 
@@ -102,6 +109,7 @@ async function rotateRefreshToken(
       return 'reused';
     }
 
+    if (state === 'superseded') return 'superseded';
     if (state === 'invalid' || !record) return 'invalid';
 
     await transaction.refreshToken.update({

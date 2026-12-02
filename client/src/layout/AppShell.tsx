@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { EmailVerificationBanner } from './EmailVerificationBanner';
+import { OfflineBanner } from './OfflineBanner';
 import { useBusinesses } from '../businesses/BusinessContext';
 import {
   APP_NAV_ITEMS,
@@ -203,6 +204,7 @@ export function AppShell() {
           </div>
         </header>
 
+        <OfflineBanner />
         <EmailVerificationBanner />
 
         {!activeBusiness && businesses.length === 0 && (

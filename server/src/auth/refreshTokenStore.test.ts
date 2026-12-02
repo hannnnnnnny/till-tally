@@ -86,9 +86,19 @@ describe('refresh token store helpers', () => {
     };
 
     assert.equal(classifyRefreshTokenRecord(base, 'user-1', now), 'usable');
+    const rotatedAt = new Date(now.getTime() - 5_000);
+    const longAgo = new Date(now.getTime() - 120_000);
     assert.equal(
       classifyRefreshTokenRecord(
-        { ...base, revokedAt: now, replacedByTokenHash: 'next' },
+        { ...base, revokedAt: rotatedAt, replacedByTokenHash: 'next' },
+        'user-1',
+        now,
+      ),
+      'superseded',
+    );
+    assert.equal(
+      classifyRefreshTokenRecord(
+        { ...base, revokedAt: longAgo, replacedByTokenHash: 'next' },
         'user-1',
         now,
       ),

@@ -208,6 +208,10 @@ async function rotateSession(
     verifyRefreshToken(nextRefreshToken),
   );
 
+  if (rotation === 'superseded') {
+    // Another tab just refreshed; its new cookie is already in the browser, so retrying works.
+    return sendError(res, 409, 'REFRESH_RACE', 'Session was refreshed in another tab. Retry.');
+  }
   if (rotation !== 'rotated') {
     clearRefreshTokenCookie(res);
     if (rotation === 'reused') {

@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { runtimeConfig } from '../config/runtime';
 import { fetchCurrentUser, logoutRequest, refreshAccessToken, submitAuthForm } from './api';
+import { useSessionKeepAlive } from './useSessionKeepAlive';
 import { type AuthFormValues, type AuthMode, type AuthResponse, type AuthUser } from './types';
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
@@ -112,6 +113,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [clearAuthSession],
   );
+
+  const expireSession = useCallback(
+    () => endLocalSession('Your session has ended. Please sign in again.'),
+    [endLocalSession],
+  );
+  useSessionKeepAlive(accessToken, setAccessToken, expireSession);
 
   const updateUser = useCallback((changes: Partial<AuthUser>) => {
     setUser((current) => (current ? { ...current, ...changes } : current));

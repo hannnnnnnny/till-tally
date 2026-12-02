@@ -81,7 +81,20 @@ describe('account security (real database)', () => {
     assert.equal(response.body.error.code, 'INVALID_CREDENTIALS');
   });
 
-  it('ends every session when a rotated refresh token is replayed', async () => {
+  it('treats an immediate replay as a multi-tab race, not theft', async () => {
+    const registered = await register(app, 'race@integration.test');
+    const original = refreshCookie(registered);
+    const rotated = await request(app)
+      .post('/api/auth/refresh')
+      .set('Cookie', original)
+      .expect(200);
+
+    const race = await request(app).post('/api/auth/refresh').set('Cookie', original).expect(409);
+    assert.equal(race.body.error.code, 'REFRESH_RACE');
+    await request(app).post('/api/auth/refresh').set('Cookie', refreshCookie(rotated)).expect(200);
+  });
+
+  it('ends every session when a rotated refresh token is replayed later', async () => {
     const registered = await register(app, 'replay@integration.test');
     const original = refreshCookie(registered);
     const rotated = await request(app)
@@ -89,6 +102,11 @@ describe('account security (real database)', () => {
       .set('Cookie', original)
       .expect(200);
     const current = refreshCookie(rotated);
+    // Move the rotation outside the multi-tab grace window.
+    await prisma.refreshToken.updateMany({
+      where: { user: { email: 'replay@integration.test' }, replacedByTokenHash: { not: null } },
+      data: { revokedAt: new Date(Date.now() - 2 * 60 * 1000) },
+    });
 
     const replay = await request(app).post('/api/auth/refresh').set('Cookie', original).expect(401);
     await request(app).post('/api/auth/refresh').set('Cookie', current).expect(401);
