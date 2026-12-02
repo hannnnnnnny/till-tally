@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthPage } from './auth/AuthPage';
+import { readPendingInvite } from './auth/pendingInvite';
+import { InvitePage } from './businesses/InvitePage';
 import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './auth/ResetPasswordPage';
 import { ConfirmEmailChangePage, VerifyEmailPage } from './auth/VerifyEmailPage';
@@ -39,6 +41,7 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/confirm-email-change" element={<ConfirmEmailChangePage />} />
+        <Route path="/invite" element={<InvitePage />} />
         <Route
           element={
             <ProtectedRoute fallback={<Navigate to="/auth" replace />}>
@@ -100,7 +103,7 @@ function AuthRoute() {
   }
 
   if (status === 'authenticated') {
-    return <Navigate to={DEFAULT_APP_PATH} replace />;
+    return <Navigate to={readPendingInvite() ? '/invite' : DEFAULT_APP_PATH} replace />;
   }
 
   return <AuthPage />;
