@@ -86,6 +86,10 @@ services:
     build:
       context: .
       dockerfile: client/Dockerfile
+      args:
+        VITE_COMPANY_NAME: ${COMPANY_NAME:-}
+        VITE_SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+        VITE_LEGAL_REVIEWED: ${LEGAL_REVIEWED:-false}
     restart: unless-stopped
     depends_on:
       server:

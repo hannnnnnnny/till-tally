@@ -12,6 +12,9 @@ import { ProtectedRoute } from './auth/ProtectedRoute';
 import { BusinessProvider } from './businesses/BusinessContext';
 import { runtimeConfig } from './config/runtime';
 import { LandingPage } from './landing/LandingPage';
+import { HelpPage } from './legal/HelpPage';
+import { PrivacyPage } from './legal/PrivacyPage';
+import { TermsPage } from './legal/TermsPage';
 import { AppShell } from './layout/AppShell';
 import { DemoBanner } from './layout/DemoBanner';
 import { DEFAULT_APP_PATH } from './navigation/routes';
@@ -42,6 +45,9 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/confirm-email-change" element={<ConfirmEmailChangePage />} />
         <Route path="/invite" element={<InvitePage />} />
+        <Route path="/help" element={<HelpPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
         <Route
           element={
             <ProtectedRoute fallback={<Navigate to="/auth" replace />}>

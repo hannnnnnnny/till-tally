@@ -187,6 +187,26 @@ export function AuthPage() {
                 : 'Create account'}
           </button>
         </form>
+
+        {mode === 'register' && (
+          <p className="mt-4 text-center text-xs leading-5 text-slate-600">
+            By creating an account you agree to the{' '}
+            <Link
+              to="/terms"
+              className="font-medium text-blue-700 underline-offset-2 hover:underline"
+            >
+              Terms of service
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/privacy"
+              className="font-medium text-blue-700 underline-offset-2 hover:underline"
+            >
+              Privacy policy
+            </Link>
+            .
+          </p>
+        )}
       </section>
     </main>
   );

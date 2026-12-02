@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { EmailVerificationBanner } from './EmailVerificationBanner';
 import { OfflineBanner } from './OfflineBanner';
@@ -160,6 +160,17 @@ export function AppShell() {
               <p className="truncate text-xs text-slate-500">{user?.email}</p>
             </div>
           </div>
+          <nav aria-label="Help and legal" className="mt-3 flex gap-3 text-xs text-slate-600">
+            <Link to="/help" className="hover:text-slate-900">
+              Help
+            </Link>
+            <Link to="/privacy" className="hover:text-slate-900">
+              Privacy
+            </Link>
+            <Link to="/terms" className="hover:text-slate-900">
+              Terms
+            </Link>
+          </nav>
         </div>
       </aside>
 
