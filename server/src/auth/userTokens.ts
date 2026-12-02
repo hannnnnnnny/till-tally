@@ -6,6 +6,7 @@ const HOUR_MS = 60 * 60 * 1000;
 export const USER_TOKEN_TTL_MS: Record<UserTokenPurpose, number> = {
   EMAIL_VERIFICATION: 24 * HOUR_MS,
   PASSWORD_RESET: HOUR_MS,
+  EMAIL_CHANGE: 24 * HOUR_MS,
 };
 const RAW_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 

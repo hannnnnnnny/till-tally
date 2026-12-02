@@ -12,7 +12,12 @@ export type AuditAction =
   | 'auth.refresh.reuse_detected'
   | 'auth.email.verified'
   | 'auth.password.reset_requested'
-  | 'auth.password.reset';
+  | 'auth.password.reset'
+  | 'account.profile.updated'
+  | 'account.email.change_requested'
+  | 'account.email.changed'
+  | 'account.password.changed'
+  | 'account.sessions.revoked';
 
 export type AuditEventInput = {
   action: AuditAction;

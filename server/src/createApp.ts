@@ -1,5 +1,6 @@
 import express, { type Express } from 'express';
 import { analyticsRouter } from './analytics/routes';
+import { profileRouter } from './account/profileRoutes';
 import { accountRouter } from './auth/accountRoutes';
 import { authRouter } from './auth/routes';
 import { businessesRouter } from './businesses/routes';
@@ -32,6 +33,7 @@ export function createApp(): Express {
   app.use('/api/analytics', analyticsRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/auth', accountRouter);
+  app.use('/api/account', profileRouter);
   app.use('/api/businesses', businessesRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/import', importRouter);
