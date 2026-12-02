@@ -62,11 +62,21 @@ export async function submitAuthForm(
   return readJson<AuthResponse>(response);
 }
 
+const REFRESH_RACE_RETRY_MS = 500;
+
+function postRefresh(): Promise<Response> {
+  return fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' });
+}
+
+// 409 means another tab refreshed at the same moment; its new cookie is already stored, so a
+// short retry succeeds.
 export async function refreshAccessToken(): Promise<RefreshResponse> {
-  const response = await fetch('/api/auth/refresh', {
-    method: 'POST',
-    credentials: 'include',
-  });
+  let response = await postRefresh();
+
+  if (response.status === 409) {
+    await new Promise((resolve) => setTimeout(resolve, REFRESH_RACE_RETRY_MS));
+    response = await postRefresh();
+  }
 
   return readJson<RefreshResponse>(response);
 }
