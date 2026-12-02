@@ -14,6 +14,7 @@ import { issueSession } from '../auth/session';
 import { consumeUserToken, issueUserToken } from '../auth/userTokens';
 import { prisma } from '../db/prisma';
 import { asyncHandler } from '../http/asyncHandler';
+import { deleteAccount, exportPersonalData } from './accountLifecycle';
 import { authRateLimit } from '../http/rateLimit';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -183,6 +184,8 @@ export function createProfileRouter(options: ProfileRouterOptions = {}): Router 
   router.post('/email', sensitive, requestEmailChange);
   router.post('/password', sensitive, changePassword(tokenStore));
   router.post('/sessions/revoke-all', revokeAllSessions(tokenStore));
+  router.get('/export', exportPersonalData);
+  router.post('/delete', sensitive, deleteAccount);
 
   return router;
 }

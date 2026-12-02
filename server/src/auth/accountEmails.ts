@@ -87,3 +87,16 @@ export function sendEmailChangeNotice(user: Recipient, newEmail: string): Promis
     footnote: 'If this was you, there is nothing else to do.',
   });
 }
+
+export function sendAccountDeletedEmail(user: Recipient): Promise<boolean> {
+  return deliver({
+    to: user.email,
+    subject: 'Your TillTally account was deleted',
+    greetingName: user.name,
+    intro:
+      'Your TillTally account and the workspaces you owned alone have been permanently deleted. We are sorry to see you go.',
+    actionLabel: 'Create a new account',
+    actionUrl: appLink('/auth'),
+    footnote: 'If you did not delete your account, contact support immediately.',
+  });
+}

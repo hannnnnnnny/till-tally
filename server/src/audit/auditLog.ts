@@ -17,7 +17,11 @@ export type AuditAction =
   | 'account.email.change_requested'
   | 'account.email.changed'
   | 'account.password.changed'
-  | 'account.sessions.revoked';
+  | 'account.sessions.revoked'
+  | 'account.exported'
+  | 'account.deleted'
+  | 'business.exported'
+  | 'business.deleted';
 
 export type AuditEventInput = {
   action: AuditAction;
