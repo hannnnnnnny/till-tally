@@ -130,6 +130,7 @@ test('asks before signing out of every device', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign out everywhere' }).click();
 
   await expect(page).toHaveURL(/\/auth$/);
+  await expect(page.getByText('You were signed out on every device.')).toBeVisible();
 });
 
 test('confirms a new email from the emailed link', async ({ page }) => {

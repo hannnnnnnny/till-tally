@@ -8,7 +8,7 @@ import { useAuth } from './AuthContext';
 import { type AuthFormValues, type AuthMode } from './types';
 
 export function AuthPage() {
-  const { signIn } = useAuth();
+  const { signIn, authNotice: notice } = useAuth();
   const [mode, setMode] = useState<AuthMode>('login');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -80,6 +80,12 @@ export function AuthPage() {
             Register
           </button>
         </div>
+
+        {notice && !submitError && (
+          <InlineNotice tone="success" className="mb-4">
+            {notice}
+          </InlineNotice>
+        )}
 
         {submitError && (
           <InlineNotice tone="error" className="mb-4">

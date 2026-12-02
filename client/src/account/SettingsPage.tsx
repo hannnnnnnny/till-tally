@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthContext';
 import { PageHeader } from '../ui/PageLayout';
 import { StatePanel } from '../ui/StatePanel';
 import { fetchProfile, type AccountProfile } from './api';
+import { DataSection } from './DataSection';
 import { EmailSection, PasswordSection, ProfileSection, SessionsSection } from './sections';
 
 type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready' };
@@ -61,6 +62,7 @@ export function SettingsPage() {
           />
           <PasswordSection email={profile.email} />
           <SessionsSection />
+          <DataSection />
         </div>
       )}
     </div>

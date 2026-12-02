@@ -297,7 +297,7 @@ export function SessionsSection() {
     setBusy(true);
     try {
       await revokeAllSessions(accessToken);
-      endLocalSession();
+      endLocalSession('You were signed out on every device.');
       navigate('/auth', { replace: true });
     } catch (revokeError) {
       setError(toMessage(revokeError));

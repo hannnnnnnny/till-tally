@@ -74,3 +74,7 @@ export function changePassword(
 export function revokeAllSessions(accessToken: string): Promise<void> {
   return requestJson('POST', '/api/account/sessions/revoke-all', accessToken, {});
 }
+
+export function deleteAccount(accessToken: string, password: string): Promise<void> {
+  return requestJson('POST', '/api/account/delete', accessToken, { password, confirm: 'DELETE' });
+}

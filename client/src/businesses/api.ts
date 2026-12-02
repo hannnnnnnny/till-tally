@@ -60,3 +60,19 @@ export async function createBusiness(
 
   return readJson<Business>(response);
 }
+
+export async function deleteBusiness(
+  accessToken: string,
+  businessId: string,
+  confirmName: string,
+): Promise<void> {
+  const response = await fetch(`/api/businesses/${encodeURIComponent(businessId)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ confirmName }),
+  });
+
+  if (!response.ok) {
+    throw new Error(await parseApiError(response));
+  }
+}
