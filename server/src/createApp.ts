@@ -3,6 +3,7 @@ import { analyticsRouter } from './analytics/routes';
 import { profileRouter } from './account/profileRoutes';
 import { accountRouter } from './auth/accountRoutes';
 import { authRouter } from './auth/routes';
+import { businessLifecycleRouter } from './businesses/lifecycleRoutes';
 import { businessesRouter } from './businesses/routes';
 import { dashboardRouter } from './dashboard/routes';
 import { healthRouter } from './health/routes';
@@ -35,6 +36,7 @@ export function createApp(): Express {
   app.use('/api/auth', accountRouter);
   app.use('/api/account', profileRouter);
   app.use('/api/businesses', businessesRouter);
+  app.use('/api/businesses', businessLifecycleRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/import', importRouter);
   app.use('/api/inventory', inventoryRouter);
