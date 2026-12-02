@@ -11,6 +11,7 @@ import {
   registerFailedLogin,
   type LoginThrottleState,
 } from './loginThrottle';
+import { startEmailVerification } from './accountRoutes';
 import { requireAuth } from './middleware';
 import { hashPassword, verifyPassword } from './password';
 import { validatePassword } from './passwordPolicy';
@@ -35,7 +36,7 @@ export type AuthRouterOptions = {
   now?: () => Date;
 };
 
-type SafeUser = { id: string; name: string; email: string };
+type SafeUser = { id: string; name: string; email: string; emailVerified: boolean };
 
 function sendError(res: Response, status: number, code: string, message: string): Response {
   return res.status(status).json({ error: { code, message } });
@@ -90,7 +91,8 @@ function createRegisterHandler(tokenStore: RefreshTokenStore): RequestHandler {
         select: { id: true, name: true, email: true },
       });
       await recordAuditEvent({ action: 'auth.register', userId: user.id, req });
-      return sendAuthSuccess(res, user, tokenStore, 201);
+      await startEmailVerification(user);
+      return sendAuthSuccess(res, { ...user, emailVerified: false }, tokenStore, 201);
     } catch (error) {
       if (isUniqueConstraintError(error)) {
         return sendError(res, 409, 'EMAIL_TAKEN', 'An account with this email already exists');
@@ -100,7 +102,8 @@ function createRegisterHandler(tokenStore: RefreshTokenStore): RequestHandler {
   });
 }
 
-type LoginCandidate = SafeUser & LoginThrottleState & { passwordHash: string };
+type LoginCandidate = Omit<SafeUser, 'emailVerified'> &
+  LoginThrottleState & { passwordHash: string; emailVerifiedAt: Date | null };
 
 function sendLocked(res: Response, state: LoginThrottleState, now: Date): Response {
   const minutes = minutesUntilUnlock(state, now);
@@ -149,6 +152,7 @@ function createLoginHandler(tokenStore: RefreshTokenStore, now: () => Date): Req
         passwordHash: true,
         failedLoginCount: true,
         lockedUntil: true,
+        emailVerifiedAt: true,
       },
     });
     const currentTime = now();
@@ -171,20 +175,29 @@ function createLoginHandler(tokenStore: RefreshTokenStore, now: () => Date): Req
       await prisma.user.update({ where: { id: user.id }, data: CLEARED_LOGIN_THROTTLE });
     }
     await recordAuditEvent({ action: 'auth.login.success', userId: user.id, req });
-    return sendAuthSuccess(res, { id: user.id, name: user.name, email: user.email }, tokenStore);
+    return sendAuthSuccess(res, toSafeUser(user), tokenStore);
   });
+}
+
+function toSafeUser(user: Omit<SafeUser, 'emailVerified'> & { emailVerifiedAt: Date | null }) {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    emailVerified: user.emailVerifiedAt !== null,
+  };
 }
 
 const meHandler = asyncHandler(async (req, res) => {
   const user = req.userId
     ? await prisma.user.findUnique({
         where: { id: req.userId },
-        select: { id: true, name: true, email: true },
+        select: { id: true, name: true, email: true, emailVerifiedAt: true },
       })
     : null;
 
   if (!user) return sendError(res, 401, 'UNAUTHENTICATED', 'Authenticated user not found');
-  return res.json({ user });
+  return res.json({ user: toSafeUser(user) });
 });
 
 async function rotateSession(
