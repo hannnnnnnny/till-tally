@@ -100,3 +100,19 @@ export function sendAccountDeletedEmail(user: Recipient): Promise<boolean> {
     footnote: 'If you did not delete your account, contact support immediately.',
   });
 }
+
+export function sendInviteEmail(
+  to: string,
+  invite: { inviterName: string; businessName: string; roleLabel: string },
+  token: string,
+): Promise<boolean> {
+  return deliver({
+    to,
+    subject: `${invite.inviterName} invited you to ${invite.businessName} on TillTally`,
+    greetingName: 'there',
+    intro: `${invite.inviterName} invited you to join ${invite.businessName} on TillTally as ${invite.roleLabel}. TillTally turns sales and stock exports into clear retail insights.`,
+    actionLabel: 'Accept invitation',
+    actionUrl: appLink('/invite', token),
+    footnote: `This invitation is for ${to} and expires in 7 days. If you were not expecting it, you can ignore this email.`,
+  });
+}
