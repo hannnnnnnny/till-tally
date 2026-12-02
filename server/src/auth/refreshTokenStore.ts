@@ -7,6 +7,8 @@ export type RefreshTokenRecordState = {
   revokedAt: Date | null;
 };
 
+export type RefreshTokenRotation = 'rotated' | 'invalid' | 'reused';
+
 export type RefreshTokenStore = {
   storeRefreshToken(userId: string, refreshToken: string, payload: AuthTokenPayload): Promise<void>;
   rotateRefreshToken(
@@ -14,9 +16,27 @@ export type RefreshTokenStore = {
     currentRefreshToken: string,
     nextRefreshToken: string,
     nextPayload: AuthTokenPayload,
-  ): Promise<boolean>;
+  ): Promise<RefreshTokenRotation>;
   revokeRefreshToken(refreshToken: string): Promise<void>;
+  revokeAllForUser(userId: string): Promise<void>;
 };
+
+type StoredRefreshToken = RefreshTokenRecordState & {
+  userId: string;
+  replacedByTokenHash: string | null;
+};
+
+// A token that was already rotated away being presented again means it was copied: the safe
+// response is to end every session for that user.
+export function classifyRefreshTokenRecord(
+  record: StoredRefreshToken | null,
+  userId: string,
+  now = new Date(),
+): 'usable' | 'reused' | 'invalid' {
+  if (!record || record.userId !== userId) return 'invalid';
+  if (record.revokedAt !== null && record.replacedByTokenHash !== null) return 'reused';
+  return isRefreshTokenRecordUsable(record, now) ? 'usable' : 'invalid';
+}
 
 export function hashRefreshToken(refreshToken: string): string {
   return createHash('sha256').update(refreshToken).digest('hex');
@@ -56,51 +76,43 @@ async function rotateRefreshToken(
   currentRefreshToken: string,
   nextRefreshToken: string,
   nextPayload: AuthTokenPayload,
-): Promise<boolean> {
+): Promise<RefreshTokenRotation> {
   const currentTokenHash = hashRefreshToken(currentRefreshToken);
   const nextTokenHash = hashRefreshToken(nextRefreshToken);
   const now = new Date();
 
   return prisma.$transaction(async (transaction) => {
-    const currentTokenRecord = await transaction.refreshToken.findUnique({
-      where: {
-        tokenHash: currentTokenHash,
-      },
+    const record = await transaction.refreshToken.findUnique({
+      where: { tokenHash: currentTokenHash },
       select: {
         id: true,
         userId: true,
         expiresAt: true,
         revokedAt: true,
+        replacedByTokenHash: true,
       },
     });
+    const state = classifyRefreshTokenRecord(record, userId, now);
 
-    if (
-      !currentTokenRecord ||
-      currentTokenRecord.userId !== userId ||
-      !isRefreshTokenRecordUsable(currentTokenRecord, now)
-    ) {
-      return false;
+    if (state === 'reused') {
+      await transaction.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      return 'reused';
     }
 
+    if (state === 'invalid' || !record) return 'invalid';
+
     await transaction.refreshToken.update({
-      where: {
-        id: currentTokenRecord.id,
-      },
-      data: {
-        revokedAt: now,
-        replacedByTokenHash: nextTokenHash,
-      },
+      where: { id: record.id },
+      data: { revokedAt: now, replacedByTokenHash: nextTokenHash },
     });
-
     await transaction.refreshToken.create({
-      data: {
-        userId,
-        tokenHash: nextTokenHash,
-        expiresAt: getRefreshTokenExpiresAt(nextPayload),
-      },
+      data: { userId, tokenHash: nextTokenHash, expiresAt: getRefreshTokenExpiresAt(nextPayload) },
     });
 
-    return true;
+    return 'rotated';
   });
 }
 
@@ -116,8 +128,16 @@ async function revokeRefreshToken(refreshToken: string): Promise<void> {
   });
 }
 
+async function revokeAllForUser(userId: string): Promise<void> {
+  await prisma.refreshToken.updateMany({
+    where: { userId, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+}
+
 export const refreshTokenStore: RefreshTokenStore = {
   storeRefreshToken,
   rotateRefreshToken,
   revokeRefreshToken,
+  revokeAllForUser,
 };

@@ -143,8 +143,8 @@ export function AuthPage() {
                 minLength:
                   mode === 'register'
                     ? {
-                        value: 8,
-                        message: 'Password must be at least 8 characters',
+                        value: 10,
+                        message: 'Use at least 10 characters. A short phrase works well.',
                       }
                     : undefined,
               })}

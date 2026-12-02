@@ -81,8 +81,9 @@ describe('auth routes', () => {
         refreshTokenStore: {
           async storeRefreshToken() {},
           async rotateRefreshToken() {
-            return true;
+            return 'rotated' as const;
           },
+          async revokeAllForUser() {},
           async revokeRefreshToken(refreshToken) {
             revokedTokens.push(refreshToken);
           },
