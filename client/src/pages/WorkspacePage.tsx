@@ -5,6 +5,7 @@ import { createBusiness } from '../businesses/api';
 import { useBusinesses } from '../businesses/BusinessContext';
 import { MembersPanel } from '../businesses/MembersPanel';
 import { WorkspaceDataPanel } from '../businesses/WorkspaceDataPanel';
+import { WorkspaceSettingsPanel } from '../businesses/WorkspaceSettingsPanel';
 import { type BusinessFormValues, type SalesChannel } from '../businesses/types';
 import { PageHeader, SectionHeader, Surface } from '../ui/PageLayout';
 import { getActionClassName } from '../ui/layout';
@@ -31,6 +32,7 @@ export function WorkspacePage() {
         <BusinessSetupForm />
         <div className="space-y-6">
           <BusinessList />
+          <WorkspaceSettingsPanel />
           <MembersPanel />
           <WorkspaceDataPanel />
         </div>

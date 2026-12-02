@@ -5,6 +5,7 @@ import {
   type AnalyticsPlan,
   type AnalyticsTimezone,
 } from './types';
+import { WORKSPACE_TIMEZONES } from '../lib/timezones';
 
 type Option<T extends string> = {
   label: string;
@@ -45,10 +46,9 @@ export const ANALYTICS_CHART_OPTIONS: Array<Option<AnalyticsChartType>> = [
   { value: 'table', label: 'Table' },
 ];
 
-export const ANALYTICS_TIMEZONE_OPTIONS: Array<Option<AnalyticsTimezone>> = [
-  { value: 'Pacific/Auckland', label: 'Auckland time' },
-  { value: 'UTC', label: 'UTC' },
-];
+export const ANALYTICS_TIMEZONE_OPTIONS: Array<Option<AnalyticsTimezone>> = WORKSPACE_TIMEZONES.map(
+  ({ value, label }) => ({ value, label }),
+);
 
 const ALL_DIMENSIONS = ANALYTICS_DIMENSION_OPTIONS.map(({ value }) => value);
 const INVENTORY_DIMENSIONS: AnalyticsDimensionId[] = ['product', 'category', 'status'];

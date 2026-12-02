@@ -29,6 +29,7 @@ import {
   type SalesTrendChartPoint,
   type SalesTrendResult,
 } from './types';
+import { getDisplayCurrency } from '../lib/format';
 
 type ChartView = 'chart' | 'table';
 
@@ -77,7 +78,9 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
     <div className="mt-5">
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase text-slate-500">NZD by {data.interval}</p>
+          <p className="text-xs font-semibold uppercase text-slate-500">
+            {getDisplayCurrency()} by {data.interval}
+          </p>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Visible trend series">
             {(Object.keys(SERIES_CONFIG) as SalesSeriesKey[]).map((series) => {
               const config = SERIES_CONFIG[series];
@@ -194,7 +197,9 @@ export function ChannelPieChart({ data }: ChannelPieChartProps) {
     <div className="mt-5">
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase text-slate-500">Revenue share - NZD</p>
+          <p className="text-xs font-semibold uppercase text-slate-500">
+            Revenue share - {getDisplayCurrency()}
+          </p>
           <p className="mt-1 text-xs text-slate-500">
             Select a channel to isolate its contribution.
           </p>

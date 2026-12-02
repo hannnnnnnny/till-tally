@@ -5,6 +5,7 @@ import {
   type SalesTrendChartPoint,
   type SalesTrendResult,
 } from './types';
+import { createCurrencyFormatter } from '../lib/format';
 
 export type SalesSeriesKey = 'sales' | 'grossProfit';
 
@@ -28,19 +29,15 @@ const CHANNEL_COLORS: Record<DashboardSalesChannel, string> = {
   OTHER: '#64748b',
 };
 
-const compactCurrencyFormatter = new Intl.NumberFormat('en-NZ', {
-  currency: 'NZD',
+const compactCurrencyFormatter = createCurrencyFormatter({
   maximumFractionDigits: 1,
   minimumFractionDigits: 0,
   notation: 'compact',
-  style: 'currency',
 });
 
-const currencyFormatter = new Intl.NumberFormat('en-NZ', {
-  currency: 'NZD',
+const currencyFormatter = createCurrencyFormatter({
   maximumFractionDigits: 2,
   minimumFractionDigits: 2,
-  style: 'currency',
 });
 
 const shortDateFormatter = new Intl.DateTimeFormat('en-US', {

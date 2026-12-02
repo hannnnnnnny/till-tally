@@ -3,6 +3,7 @@ import {
   type ChannelBreakdownResult,
   type DashboardSalesChannel,
 } from '../dashboard/types';
+import { createCurrencyFormatter } from '../lib/format';
 
 export type ChannelMetricCard = {
   label: string;
@@ -34,10 +35,7 @@ const CHANNEL_COLORS: Record<DashboardSalesChannel, string> = {
   OTHER: '#64748b',
 };
 
-const currencyFormatter = new Intl.NumberFormat('en-NZ', {
-  currency: 'NZD',
-  style: 'currency',
-});
+const currencyFormatter = createCurrencyFormatter();
 
 const numberFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,

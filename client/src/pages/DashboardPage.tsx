@@ -41,6 +41,7 @@ import { type ProductPerformanceResult } from '../products/types';
 import { PageHeader, SectionHeader, Surface } from '../ui/PageLayout';
 import { getActionClassName } from '../ui/layout';
 import { InlineNotice, MetricSkeletonGrid, StatePanel } from '../ui/StatePanel';
+import { createCurrencyFormatter } from '../lib/format';
 
 type DashboardSummaryStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -65,10 +66,7 @@ const SIGNAL_ICONS: Record<DashboardDecisionSignal['route'], LucideIcon> = {
   '/products': PackageSearch,
 };
 
-const currencyFormatter = new Intl.NumberFormat('en-NZ', {
-  currency: 'NZD',
-  style: 'currency',
-});
+const currencyFormatter = createCurrencyFormatter();
 
 const numberFormatter = new Intl.NumberFormat('en-NZ', { maximumFractionDigits: 0 });
 

@@ -48,6 +48,7 @@ import {
   type AnalyticsMetricId,
 } from './types';
 import { StatePanel } from '../ui/StatePanel';
+import { timezoneLabel } from '../lib/timezones';
 
 type AnalyticsSeries = AnalyticsExecutionResult['chart']['series'][number];
 
@@ -273,8 +274,7 @@ function ReportMetadata({ result }: { result: AnalyticsExecutionResult }) {
       <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
         Generated{' '}
         {formatAnalyticsExecutionTime(result.meta.executedAt, result.plan.dateRange.timezone)} /{' '}
-        {result.plan.dateRange.timezone === 'Pacific/Auckland' ? 'Auckland time' : 'UTC'} / Limit{' '}
-        {result.plan.limit} rows
+        {timezoneLabel(result.plan.dateRange.timezone)} / Limit {result.plan.limit} rows
       </p>
     </div>
   );

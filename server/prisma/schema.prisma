@@ -87,6 +87,8 @@ model Business {
   name         String
   industry     String?
   city         String?
+  currency     String           @default("NZD") @db.VarChar(3)
+  timezone     String           @default("Pacific/Auckland") @db.VarChar(64)
   members      BusinessMember[]
   products     Product[]
   orders       Order[]
