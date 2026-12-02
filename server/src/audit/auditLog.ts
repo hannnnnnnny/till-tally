@@ -9,7 +9,10 @@ export type AuditAction =
   | 'auth.login.failure'
   | 'auth.login.locked'
   | 'auth.logout'
-  | 'auth.refresh.reuse_detected';
+  | 'auth.refresh.reuse_detected'
+  | 'auth.email.verified'
+  | 'auth.password.reset_requested'
+  | 'auth.password.reset';
 
 export type AuditEventInput = {
   action: AuditAction;

@@ -70,3 +70,10 @@ export const refreshRateLimit = createRateLimiter({
   message: 'Too many session refresh attempts. Please try again later.',
   windowMs: FIFTEEN_MINUTES_MS,
 });
+
+export const accountEmailRateLimit = createRateLimiter({
+  code: 'ACCOUNT_EMAIL_RATE_LIMITED',
+  max: 10,
+  message: 'Too many requests. Please wait a few minutes and try again.',
+  windowMs: FIFTEEN_MINUTES_MS,
+});

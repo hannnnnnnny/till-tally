@@ -49,12 +49,14 @@ model User {
   passwordHash     String               @map("password_hash")
   failedLoginCount Int                  @default(0) @map("failed_login_count")
   lockedUntil      DateTime?            @map("locked_until")
+  emailVerifiedAt  DateTime?            @map("email_verified_at")
   ownedBusinesses  Business[]           @relation("BusinessOwner")
   memberships      BusinessMember[]
   refreshTokens    RefreshToken[]
   savedReports     SavedReport[]        @relation("SavedReportOwner")
   reportVersions   SavedReportVersion[] @relation("SavedReportVersionCreator")
   auditEvents      AuditEvent[]
+  userTokens       UserToken[]
   createdAt        DateTime             @default(now()) @map("created_at")
   updatedAt        DateTime             @updatedAt @map("updated_at")
 
@@ -270,4 +272,24 @@ model AuditEvent {
   @@index([businessId, createdAt(sort: Desc)])
   @@index([action, createdAt(sort: Desc)])
   @@map("audit_events")
+}
+
+enum UserTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+// One-time links sent by email. Only a SHA-256 hash is stored; the raw token exists only in the email.
+model UserToken {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   UserTokenPurpose
+  tokenHash String           @unique @map("token_hash")
+  expiresAt DateTime         @map("expires_at")
+  usedAt    DateTime?        @map("used_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@index([userId, purpose])
+  @@map("user_tokens")
 }

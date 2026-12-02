@@ -1,0 +1,61 @@
+import { getEmailConfig, getEmailSender } from '../email/emailSender';
+import { renderActionEmail } from '../email/templates';
+import { logger } from '../observability/logger';
+
+type Recipient = { name: string; email: string };
+
+function appLink(path: string, token?: string): string {
+  const url = new URL(path, getEmailConfig().publicAppUrl);
+  if (token) url.searchParams.set('token', token);
+  return url.toString();
+}
+
+// Email delivery problems must not break the request that triggered them; the user can
+// always ask for the email again.
+async function deliver(message: Parameters<typeof renderActionEmail>[0]): Promise<boolean> {
+  try {
+    await getEmailSender().send(renderActionEmail(message));
+    return true;
+  } catch (error) {
+    logger.error({ err: error, subject: message.subject }, 'Failed to send email');
+    return false;
+  }
+}
+
+export function sendVerificationEmail(user: Recipient, token: string): Promise<boolean> {
+  return deliver({
+    to: user.email,
+    subject: 'Verify your email for TillTally',
+    greetingName: user.name,
+    intro: 'Please confirm this is your email address to finish setting up your TillTally account.',
+    actionLabel: 'Verify email',
+    actionUrl: appLink('/verify-email', token),
+    footnote: 'This link expires in 24 hours. If you did not create an account, ignore this email.',
+  });
+}
+
+export function sendPasswordResetEmail(user: Recipient, token: string): Promise<boolean> {
+  return deliver({
+    to: user.email,
+    subject: 'Reset your TillTally password',
+    greetingName: user.name,
+    intro: 'We received a request to reset your password. Choose a new one using the button below.',
+    actionLabel: 'Choose a new password',
+    actionUrl: appLink('/reset-password', token),
+    footnote:
+      'This link expires in 1 hour and can be used once. If you did not ask for this, ignore this email: your password stays the same.',
+  });
+}
+
+export function sendPasswordChangedEmail(user: Recipient): Promise<boolean> {
+  return deliver({
+    to: user.email,
+    subject: 'Your TillTally password was changed',
+    greetingName: user.name,
+    intro:
+      'Your password was just changed and you were signed out on every device. If this was you, there is nothing else to do.',
+    actionLabel: 'I did not do this: reset my password',
+    actionUrl: appLink('/forgot-password'),
+    footnote: 'If you did not change your password, reset it now and contact support.',
+  });
+}
