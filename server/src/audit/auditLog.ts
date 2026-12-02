@@ -28,7 +28,8 @@ export type AuditAction =
   | 'member.role_changed'
   | 'member.removed'
   | 'member.left'
-  | 'business.ownership_transferred';
+  | 'business.ownership_transferred'
+  | 'business.sample_data_loaded';
 
 export type AuditEventInput = {
   action: AuditAction;

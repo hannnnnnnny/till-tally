@@ -6,6 +6,7 @@ import { authRouter } from './auth/routes';
 import { businessLifecycleRouter } from './businesses/lifecycleRoutes';
 import { inviteRouter } from './businesses/inviteRoutes';
 import { memberRouter } from './businesses/memberRoutes';
+import { onboardingRouter } from './businesses/onboardingRoutes';
 import { businessesRouter } from './businesses/routes';
 import { dashboardRouter } from './dashboard/routes';
 import { healthRouter } from './health/routes';
@@ -40,6 +41,7 @@ export function createApp(): Express {
   app.use('/api/businesses', businessesRouter);
   app.use('/api/businesses', businessLifecycleRouter);
   app.use('/api/businesses', memberRouter);
+  app.use('/api/businesses', onboardingRouter);
   app.use('/api/invites', inviteRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/import', importRouter);
