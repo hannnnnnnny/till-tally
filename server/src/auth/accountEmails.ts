@@ -59,3 +59,31 @@ export function sendPasswordChangedEmail(user: Recipient): Promise<boolean> {
     footnote: 'If you did not change your password, reset it now and contact support.',
   });
 }
+
+export function sendEmailChangeConfirmation(
+  user: Recipient,
+  newEmail: string,
+  token: string,
+): Promise<boolean> {
+  return deliver({
+    to: newEmail,
+    subject: 'Confirm your new TillTally email',
+    greetingName: user.name,
+    intro: `Confirm that you want to use ${newEmail} to sign in to TillTally. Your old address keeps working until you confirm.`,
+    actionLabel: 'Confirm new email',
+    actionUrl: appLink('/confirm-email-change', token),
+    footnote: 'This link expires in 24 hours. If you did not ask for this, ignore this email.',
+  });
+}
+
+export function sendEmailChangeNotice(user: Recipient, newEmail: string): Promise<boolean> {
+  return deliver({
+    to: user.email,
+    subject: 'Your TillTally email is being changed',
+    greetingName: user.name,
+    intro: `Someone signed in to your account asked to change its email to ${newEmail}. Nothing changes until that address is confirmed.`,
+    actionLabel: 'I did not do this: secure my account',
+    actionUrl: appLink('/forgot-password'),
+    footnote: 'If this was you, there is nothing else to do.',
+  });
+}

@@ -50,6 +50,7 @@ model User {
   failedLoginCount Int                  @default(0) @map("failed_login_count")
   lockedUntil      DateTime?            @map("locked_until")
   emailVerifiedAt  DateTime?            @map("email_verified_at")
+  pendingEmail     String?              @map("pending_email")
   ownedBusinesses  Business[]           @relation("BusinessOwner")
   memberships      BusinessMember[]
   refreshTokens    RefreshToken[]
@@ -277,6 +278,7 @@ model AuditEvent {
 enum UserTokenPurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
+  EMAIL_CHANGE
 }
 
 // One-time links sent by email. Only a SHA-256 hash is stored; the raw token exists only in the email.

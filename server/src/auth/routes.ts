@@ -21,9 +21,9 @@ import {
   setRefreshTokenCookie,
 } from './refreshCookie';
 import { refreshTokenStore, type RefreshTokenStore } from './refreshTokenStore';
+import { ACCESS_TOKEN_EXPIRES_IN_SECONDS, issueSession } from './session';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from './tokens';
 
-const ACCESS_TOKEN_EXPIRES_IN_SECONDS = 900;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Verifying against a throwaway hash keeps "unknown email" as slow as "wrong password",
 // so response timing does not reveal which emails have accounts.
@@ -48,15 +48,8 @@ async function sendAuthSuccess(
   tokenStore: RefreshTokenStore,
   statusCode = 200,
 ): Promise<Response> {
-  const accessToken = signAccessToken(user.id);
-  const refreshToken = signRefreshToken(user.id);
-
-  await tokenStore.storeRefreshToken(user.id, refreshToken, verifyRefreshToken(refreshToken));
-  setRefreshTokenCookie(res, refreshToken);
-
-  return res
-    .status(statusCode)
-    .json({ user, accessToken, expiresIn: ACCESS_TOKEN_EXPIRES_IN_SECONDS });
+  const session = await issueSession(res, user.id, tokenStore);
+  return res.status(statusCode).json({ user, ...session });
 }
 
 function readCredentials(req: Request): { email: string; password: string } {
