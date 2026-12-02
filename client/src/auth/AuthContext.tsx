@@ -22,7 +22,9 @@ type AuthContextValue = {
   markEmailVerified: () => void;
   updateUser: (changes: Partial<AuthUser>) => void;
   replaceAccessToken: (accessToken: string) => void;
-  endLocalSession: () => void;
+  endLocalSession: (notice?: string) => void;
+  // Message shown on the sign-in page after a deliberate sign-out (e.g. account deleted).
+  authNotice: string | null;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -31,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [status, setStatus] = useState<AuthStatus>('loading');
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   const applyAuthSession = useCallback((authResponse: AuthResponse) => {
     setAccessToken(authResponse.accessToken);
@@ -102,6 +105,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser((current) => (current ? { ...current, emailVerified: true } : current));
   }, []);
 
+  const endLocalSession = useCallback(
+    (notice?: string) => {
+      setAuthNotice(notice ?? null);
+      clearAuthSession();
+    },
+    [clearAuthSession],
+  );
+
   const updateUser = useCallback((changes: Partial<AuthUser>) => {
     setUser((current) => (current ? { ...current, ...changes } : current));
   }, []);
@@ -116,9 +127,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       markEmailVerified,
       updateUser,
       replaceAccessToken: setAccessToken,
-      endLocalSession: clearAuthSession,
+      endLocalSession,
+      authNotice,
     }),
-    [accessToken, clearAuthSession, markEmailVerified, signIn, signOut, status, updateUser, user],
+    [
+      accessToken,
+      authNotice,
+      endLocalSession,
+      markEmailVerified,
+      signIn,
+      signOut,
+      status,
+      updateUser,
+      user,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

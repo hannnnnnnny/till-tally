@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useAuth } from '../auth/AuthContext';
 import { createBusiness } from '../businesses/api';
 import { useBusinesses } from '../businesses/BusinessContext';
+import { WorkspaceDataPanel } from '../businesses/WorkspaceDataPanel';
 import { type BusinessFormValues, type SalesChannel } from '../businesses/types';
 import { PageHeader, SectionHeader, Surface } from '../ui/PageLayout';
 import { getActionClassName } from '../ui/layout';
@@ -27,7 +28,10 @@ export function WorkspacePage() {
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
         <BusinessSetupForm />
-        <BusinessList />
+        <div className="space-y-6">
+          <BusinessList />
+          <WorkspaceDataPanel />
+        </div>
       </div>
     </div>
   );
