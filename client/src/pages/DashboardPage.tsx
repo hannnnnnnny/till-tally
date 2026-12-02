@@ -28,6 +28,7 @@ import {
   type DashboardRangeDays,
 } from '../dashboard/decisionModel';
 import { formatDashboardRange } from '../dashboard/summary';
+import { OnboardingChecklist } from '../dashboard/OnboardingChecklist';
 import {
   type ChannelBreakdownResult,
   type DashboardSummary,
@@ -204,6 +205,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <OnboardingChecklist onDataAdded={() => setReloadKey((currentKey) => currentKey + 1)} />
       <PageHeader
         eyebrow="Dashboard"
         title="Performance overview"

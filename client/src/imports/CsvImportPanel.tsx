@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useBusinesses } from '../businesses/BusinessContext';
 import { useCan } from '../businesses/permissions';
+import { downloadTemplate } from './csvTemplates';
 import { fetchImportJobDetail, fetchImportJobs, uploadImportCsv } from './api';
 import {
   type ImportIssue,
@@ -551,6 +552,20 @@ export function CsvImportPanel() {
         <InlineNotice tone="warning" className="mt-5">
           Create or select a business before importing CSV data.
         </InlineNotice>
+      )}
+
+      {activeBusinessHeaders && canImport && (
+        <p className="mt-4 text-sm text-slate-600">
+          Not sure about the columns?{' '}
+          <button
+            type="button"
+            onClick={() => downloadTemplate(mode)}
+            className="font-medium text-blue-700 underline-offset-2 hover:underline"
+          >
+            Download the {mode === 'ORDERS' ? 'orders' : 'products'} template
+          </button>{' '}
+          and fill it in, or upload your own export and map the columns.
+        </p>
       )}
 
       {activeBusinessHeaders && !canImport && (
