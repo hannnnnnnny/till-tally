@@ -16,5 +16,6 @@ if (process.env.NODE_ENV === 'production') {
 
 process.env.DATABASE_URL = integrationDatabaseUrl;
 process.env.NODE_ENV = 'test';
+process.env.EMAIL_TRANSPORT = 'memory';
 process.env.JWT_ACCESS_SECRET ??= randomBytes(32).toString('hex');
 process.env.JWT_REFRESH_SECRET ??= randomBytes(32).toString('hex');

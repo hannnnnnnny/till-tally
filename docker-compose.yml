@@ -11,6 +11,7 @@
 #   db      PostgreSQL 16        -> localhost:5432
 #   server  Express API          -> localhost:4000  (GET /api/health)
 #   client  React build (nginx)  -> localhost:8080
+#   mail    Mailpit test inbox   -> localhost:8025 (SMTP on 1025)
 #
 # Container names come from the Compose project, so several checkouts (or worktrees) can run
 # side by side with `docker compose -p <name>` and POSTGRES_PORT / SERVER_PORT / CLIENT_PORT.
@@ -37,6 +38,15 @@ services:
       timeout: 5s
       retries: 10
 
+  # Local email inbox: the API sends verification/reset/invite emails here.
+  # Read them at http://localhost:${MAILPIT_UI_PORT:-8025}
+  mail:
+    image: axllent/mailpit:v1.33.1
+    restart: unless-stopped
+    ports:
+      - '${MAILPIT_UI_PORT:-8025}:8025'
+      - '${MAILPIT_SMTP_PORT:-1025}:1025'
+
   server:
     build:
       context: .
@@ -56,11 +66,17 @@ services:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://127.0.0.1:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      EMAIL_FROM: ${EMAIL_FROM:-TillTally <no-reply@tilltally.local>}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
       SENTRY_DSN: ${SENTRY_DSN:-}
       CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:8080}
     depends_on:
       db:
         condition: service_healthy
+      mail:
+        condition: service_started
     ports:
       - '${SERVER_PORT:-4000}:4000'
     healthcheck:
