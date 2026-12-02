@@ -19,6 +19,7 @@ type AuthContextValue = {
   status: AuthStatus;
   signIn: (mode: AuthMode, values: AuthFormValues) => Promise<void>;
   signOut: () => Promise<void>;
+  markEmailVerified: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -94,6 +95,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [clearAuthSession]);
 
+  const markEmailVerified = useCallback(() => {
+    setUser((current) => (current ? { ...current, emailVerified: true } : current));
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       accessToken,
@@ -101,8 +106,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       signIn,
       signOut,
+      markEmailVerified,
     }),
-    [accessToken, signIn, signOut, status, user],
+    [accessToken, markEmailVerified, signIn, signOut, status, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

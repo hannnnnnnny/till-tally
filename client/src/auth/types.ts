@@ -10,6 +10,8 @@ export type AuthUser = {
   id: string;
   name: string;
   email: string;
+  // Absent in the static demo; treated as verified there.
+  emailVerified?: boolean;
 };
 
 export type AuthResponse = {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 import { getDemoInfo } from '../config/demoInfo';
 import { runtimeConfig } from '../config/runtime';
 import { InlineNotice } from '../ui/StatePanel';
@@ -151,6 +152,16 @@ export function AuthPage() {
             />
             {errors.password && (
               <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+            )}
+            {mode === 'login' && !demoInfo && (
+              <p className="mt-2 text-right text-sm">
+                <Link
+                  to="/forgot-password"
+                  className="font-medium text-blue-700 underline-offset-2 hover:underline"
+                >
+                  Forgot your password?
+                </Link>
+              </p>
             )}
           </div>
 

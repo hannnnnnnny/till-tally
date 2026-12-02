@@ -6,7 +6,7 @@ export const BUSINESS_ID = 'business-1';
 export type ApiHandler = (route: Route, path: string, method: string) => Promise<boolean>;
 
 // Signed-in shell plus page-specific handlers (which run first, so they can override the
-// default business list); anything unhandled is a loud 404.
+// default user and business list); anything unhandled is a loud 404.
 export async function mockSignedInApi(page: Page, handler: ApiHandler): Promise<void> {
   await page.route('**/api/**', async (route) => {
     const url = new URL(route.request().url());
@@ -17,14 +17,14 @@ export async function mockSignedInApi(page: Page, handler: ApiHandler): Promise<
       return;
     }
 
+    if (await handler(route, url.pathname, method)) {
+      return;
+    }
+
     if (url.pathname === '/api/auth/me') {
       await route.fulfill({
         json: { user: { id: 'user-1', name: 'Demo Owner', email: 'owner@example.com' } },
       });
-      return;
-    }
-
-    if (await handler(route, url.pathname, method)) {
       return;
     }
 
