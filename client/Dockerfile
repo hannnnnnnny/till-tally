@@ -11,6 +11,11 @@ COPY scripts/generate-prisma-client.mjs ./scripts/
 RUN npm ci
 COPY tsconfig.base.json ./
 COPY client ./client
+# Public, non-secret values baked into the static bundle (shown on Help, Privacy and Terms).
+ARG VITE_COMPANY_NAME=""
+ARG VITE_SUPPORT_EMAIL=""
+ARG VITE_LEGAL_REVIEWED="false"
+ENV VITE_COMPANY_NAME=$VITE_COMPANY_NAME     VITE_SUPPORT_EMAIL=$VITE_SUPPORT_EMAIL     VITE_LEGAL_REVIEWED=$VITE_LEGAL_REVIEWED
 RUN npm run build -w client
 
 # ---- Runtime stage (static files served by nginx) ----

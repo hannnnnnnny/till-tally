@@ -130,6 +130,17 @@ export function LandingPage() {
             <span className="font-semibold text-slate-900 dark:text-white">TillTally</span>
           </div>
           <p>Retail analytics dashboard for CSV-first small retailers.</p>
+          <nav aria-label="Help and legal" className="flex gap-4">
+            <Link to="/help" className="hover:text-slate-900 dark:hover:text-white">
+              Help
+            </Link>
+            <Link to="/privacy" className="hover:text-slate-900 dark:hover:text-white">
+              Privacy
+            </Link>
+            <Link to="/terms" className="hover:text-slate-900 dark:hover:text-white">
+              Terms
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>
