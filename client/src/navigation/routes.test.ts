@@ -24,6 +24,7 @@ describe('app navigation routes', () => {
         { path: '/inventory', label: 'Inventory' },
         { path: '/reports/weekly', label: 'Reports' },
         { path: '/workspace', label: 'Workspace' },
+        { path: '/settings', label: 'Account' },
       ],
     );
   });
@@ -42,7 +43,7 @@ describe('app navigation routes', () => {
   it('moves secondary mobile destinations into the More menu', () => {
     assert.deepEqual(
       MOBILE_MORE_NAV_ITEMS.map((item) => item.id),
-      ['imports', 'channels', 'reports', 'workspace'],
+      ['imports', 'channels', 'reports', 'workspace', 'account'],
     );
   });
 
