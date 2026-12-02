@@ -1,10 +1,19 @@
-import { type RequestHandler, type Response, Router } from 'express';
+import { type Request, type RequestHandler, type Response, Router } from 'express';
 import { TokenExpiredError } from 'jsonwebtoken';
+import { recordAuditEvent } from '../audit/auditLog';
 import { prisma } from '../db/prisma';
 import { asyncHandler } from '../http/asyncHandler';
 import { authRateLimit, refreshRateLimit } from '../http/rateLimit';
+import {
+  CLEARED_LOGIN_THROTTLE,
+  isAccountLocked,
+  minutesUntilUnlock,
+  registerFailedLogin,
+  type LoginThrottleState,
+} from './loginThrottle';
 import { requireAuth } from './middleware';
 import { hashPassword, verifyPassword } from './password';
+import { validatePassword } from './passwordPolicy';
 import {
   clearRefreshTokenCookie,
   getRefreshTokenFromRequest,
@@ -13,22 +22,24 @@ import {
 import { refreshTokenStore, type RefreshTokenStore } from './refreshTokenStore';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from './tokens';
 
-const INVALID_CREDENTIALS_ERROR = 'Invalid email or password';
 const ACCESS_TOKEN_EXPIRES_IN_SECONDS = 900;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Verifying against a throwaway hash keeps "unknown email" as slow as "wrong password",
+// so response timing does not reveal which emails have accounts.
+const TIMING_EQUALISER_HASH = '$2b$12$ufMrQ.05pspZ3IVEUGNUSuvuCHTmqHMOfvKho75ealTOymbnjv.iC';
 
 export type AuthRouterOptions = {
   authRateLimit?: RequestHandler;
   refreshRateLimit?: RequestHandler;
   refreshTokenStore?: RefreshTokenStore;
+  now?: () => Date;
 };
 
-type SafeUser = {
-  id: string;
-  name: string;
-  email: string;
-};
+type SafeUser = { id: string; name: string; email: string };
 
-type AuthErrorCode = 'UNAUTHENTICATED' | 'TOKEN_EXPIRED';
+function sendError(res: Response, status: number, code: string, message: string): Response {
+  return res.status(status).json({ error: { code, message } });
+}
 
 async function sendAuthSuccess(
   res: Response,
@@ -42,225 +53,229 @@ async function sendAuthSuccess(
   await tokenStore.storeRefreshToken(user.id, refreshToken, verifyRefreshToken(refreshToken));
   setRefreshTokenCookie(res, refreshToken);
 
-  return res.status(statusCode).json({
-    user,
-    accessToken,
-    expiresIn: ACCESS_TOKEN_EXPIRES_IN_SECONDS,
-  });
+  return res
+    .status(statusCode)
+    .json({ user, accessToken, expiresIn: ACCESS_TOKEN_EXPIRES_IN_SECONDS });
 }
 
-function sendAuthError(res: Response, code: AuthErrorCode, message: string): Response {
-  return res.status(401).json({
-    error: {
-      code,
-      message,
-    },
-  });
+function readCredentials(req: Request): { email: string; password: string } {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  return {
+    email: typeof body.email === 'string' ? body.email.trim().toLowerCase() : '',
+    password: typeof body.password === 'string' ? body.password : '',
+  };
 }
 
 function isUniqueConstraintError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
 }
 
+function createRegisterHandler(tokenStore: RefreshTokenStore): RequestHandler {
+  return asyncHandler(async (req, res) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const { email, password } = readCredentials(req);
+
+    if (!name || name.length > 120) {
+      return sendError(res, 400, 'VALIDATION_ERROR', 'Name is required (up to 120 characters)');
+    }
+    if (!EMAIL_PATTERN.test(email) || email.length > 254) {
+      return sendError(res, 400, 'VALIDATION_ERROR', 'Enter a valid email address');
+    }
+    const passwordProblem = validatePassword(password, email);
+    if (passwordProblem) return sendError(res, 400, 'WEAK_PASSWORD', passwordProblem);
+
+    try {
+      const user = await prisma.user.create({
+        data: { name, email, passwordHash: await hashPassword(password) },
+        select: { id: true, name: true, email: true },
+      });
+      await recordAuditEvent({ action: 'auth.register', userId: user.id, req });
+      return sendAuthSuccess(res, user, tokenStore, 201);
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        return sendError(res, 409, 'EMAIL_TAKEN', 'An account with this email already exists');
+      }
+      throw error;
+    }
+  });
+}
+
+type LoginCandidate = SafeUser & LoginThrottleState & { passwordHash: string };
+
+function sendLocked(res: Response, state: LoginThrottleState, now: Date): Response {
+  const minutes = minutesUntilUnlock(state, now);
+  return sendError(
+    res,
+    429,
+    'ACCOUNT_LOCKED',
+    `Too many failed sign-in attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'} or reset your password.`,
+  );
+}
+
+async function handleFailedPassword(
+  req: Request,
+  res: Response,
+  user: LoginCandidate,
+  now: Date,
+): Promise<Response> {
+  const next = registerFailedLogin(user, now);
+  await prisma.user.update({ where: { id: user.id }, data: next });
+  const locked = isAccountLocked(next, now);
+  await recordAuditEvent({
+    action: locked ? 'auth.login.locked' : 'auth.login.failure',
+    userId: user.id,
+    req,
+  });
+  return locked ? sendLocked(res, next, now) : invalidCredentials(res);
+}
+
+function invalidCredentials(res: Response): Response {
+  return sendError(res, 401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+}
+
+function createLoginHandler(tokenStore: RefreshTokenStore, now: () => Date): RequestHandler {
+  return asyncHandler(async (req, res) => {
+    const { email, password } = readCredentials(req);
+    if (!EMAIL_PATTERN.test(email) || !password) {
+      return sendError(res, 400, 'VALIDATION_ERROR', 'Enter your email and password');
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        passwordHash: true,
+        failedLoginCount: true,
+        lockedUntil: true,
+      },
+    });
+    const currentTime = now();
+
+    if (!user) {
+      await verifyPassword(password, TIMING_EQUALISER_HASH);
+      await recordAuditEvent({
+        action: 'auth.login.failure',
+        req,
+        metadata: { reason: 'unknown' },
+      });
+      return invalidCredentials(res);
+    }
+    if (isAccountLocked(user, currentTime)) return sendLocked(res, user, currentTime);
+    if (!(await verifyPassword(password, user.passwordHash))) {
+      return handleFailedPassword(req, res, user, currentTime);
+    }
+
+    if (user.failedLoginCount > 0 || user.lockedUntil) {
+      await prisma.user.update({ where: { id: user.id }, data: CLEARED_LOGIN_THROTTLE });
+    }
+    await recordAuditEvent({ action: 'auth.login.success', userId: user.id, req });
+    return sendAuthSuccess(res, { id: user.id, name: user.name, email: user.email }, tokenStore);
+  });
+}
+
+const meHandler = asyncHandler(async (req, res) => {
+  const user = req.userId
+    ? await prisma.user.findUnique({
+        where: { id: req.userId },
+        select: { id: true, name: true, email: true },
+      })
+    : null;
+
+  if (!user) return sendError(res, 401, 'UNAUTHENTICATED', 'Authenticated user not found');
+  return res.json({ user });
+});
+
+async function rotateSession(
+  req: Request,
+  res: Response,
+  tokenStore: RefreshTokenStore,
+  refreshToken: string,
+): Promise<Response> {
+  const payload = verifyRefreshToken(refreshToken);
+  const nextRefreshToken = signRefreshToken(payload.sub);
+  const rotation = await tokenStore.rotateRefreshToken(
+    payload.sub,
+    refreshToken,
+    nextRefreshToken,
+    verifyRefreshToken(nextRefreshToken),
+  );
+
+  if (rotation !== 'rotated') {
+    clearRefreshTokenCookie(res);
+    if (rotation === 'reused') {
+      await recordAuditEvent({ action: 'auth.refresh.reuse_detected', userId: payload.sub, req });
+    }
+    return sendError(res, 401, 'UNAUTHENTICATED', 'Your session has ended. Please sign in again.');
+  }
+
+  setRefreshTokenCookie(res, nextRefreshToken);
+  return res.json({
+    accessToken: signAccessToken(payload.sub),
+    expiresIn: ACCESS_TOKEN_EXPIRES_IN_SECONDS,
+  });
+}
+
+function createRefreshHandler(tokenStore: RefreshTokenStore): RequestHandler {
+  return asyncHandler(async (req, res) => {
+    const refreshToken = getRefreshTokenFromRequest(req);
+    if (!refreshToken) return sendError(res, 401, 'UNAUTHENTICATED', 'Missing refresh token');
+
+    try {
+      return await rotateSession(req, res, tokenStore, refreshToken);
+    } catch (error) {
+      clearRefreshTokenCookie(res);
+      if (error instanceof TokenExpiredError) {
+        return sendError(res, 401, 'TOKEN_EXPIRED', 'Refresh token has expired');
+      }
+      return sendError(res, 401, 'UNAUTHENTICATED', 'Invalid refresh token');
+    }
+  });
+}
+
+function readTokenSubject(refreshToken: string): string | null {
+  try {
+    return verifyRefreshToken(refreshToken).sub;
+  } catch {
+    // An expired or forged token still gets revoked and cleared; it just has no audit owner.
+    return null;
+  }
+}
+
+function createLogoutHandler(tokenStore: RefreshTokenStore): RequestHandler {
+  return asyncHandler(async (req, res) => {
+    const refreshToken = getRefreshTokenFromRequest(req);
+
+    if (refreshToken) {
+      await tokenStore.revokeRefreshToken(refreshToken);
+      await recordAuditEvent({
+        action: 'auth.logout',
+        userId: readTokenSubject(refreshToken),
+        req,
+      });
+    }
+
+    clearRefreshTokenCookie(res);
+    return res.status(204).send();
+  });
+}
+
 export function createAuthRouter(options: AuthRouterOptions = {}): Router {
   const router = Router();
   const authLimiter = options.authRateLimit ?? authRateLimit;
-  const refreshLimiter = options.refreshRateLimit ?? refreshRateLimit;
   const tokenStore = options.refreshTokenStore ?? refreshTokenStore;
+  const now = options.now ?? (() => new Date());
 
-  router.post(
-    '/register',
-    authLimiter,
-    asyncHandler(async (req, res) => {
-      const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
-      const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-      const password = typeof req.body.password === 'string' ? req.body.password : '';
-
-      if (!name || name.length > 120) {
-        return res.status(400).json({ error: 'Name is required' });
-      }
-
-      if (!email || !email.includes('@')) {
-        return res.status(400).json({ error: 'Valid email is required' });
-      }
-
-      if (password.length < 8) {
-        return res.status(400).json({ error: 'Password must be at least 8 characters' });
-      }
-
-      const passwordHash = await hashPassword(password);
-
-      try {
-        const user = await prisma.user.create({
-          data: {
-            name,
-            email,
-            passwordHash,
-          },
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        });
-
-        return sendAuthSuccess(res, user, tokenStore, 201);
-      } catch (error) {
-        if (isUniqueConstraintError(error)) {
-          return res.status(409).json({ error: 'Email is already taken' });
-        }
-
-        throw error;
-      }
-    }),
-  );
-
-  router.post(
-    '/login',
-    authLimiter,
-    asyncHandler(async (req, res) => {
-      const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-      const password = typeof req.body.password === 'string' ? req.body.password : '';
-
-      if (!email || !email.includes('@') || !password) {
-        return res.status(400).json({ error: 'Valid email and password are required' });
-      }
-
-      const user = await prisma.user.findUnique({
-        where: {
-          email,
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          passwordHash: true,
-        },
-      });
-
-      if (!user) {
-        return res.status(401).json({ error: INVALID_CREDENTIALS_ERROR });
-      }
-
-      const isValidPassword = await verifyPassword(password, user.passwordHash);
-
-      if (!isValidPassword) {
-        return res.status(401).json({ error: INVALID_CREDENTIALS_ERROR });
-      }
-
-      return sendAuthSuccess(
-        res,
-        {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-        },
-        tokenStore,
-      );
-    }),
-  );
-
-  router.get(
-    '/me',
-    requireAuth,
-    asyncHandler(async (req, res) => {
-      if (!req.userId) {
-        return sendAuthError(res, 'UNAUTHENTICATED', 'Missing authenticated user');
-      }
-
-      const user = await prisma.user.findUnique({
-        where: {
-          id: req.userId,
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-        },
-      });
-
-      if (!user) {
-        return sendAuthError(res, 'UNAUTHENTICATED', 'Authenticated user not found');
-      }
-
-      return res.json({
-        user,
-      });
-    }),
-  );
-
+  router.post('/register', authLimiter, createRegisterHandler(tokenStore));
+  router.post('/login', authLimiter, createLoginHandler(tokenStore, now));
+  router.get('/me', requireAuth, meHandler);
   router.post(
     '/refresh',
-    refreshLimiter,
-    asyncHandler(async (req, res) => {
-      const refreshToken = getRefreshTokenFromRequest(req);
-
-      if (!refreshToken) {
-        return sendAuthError(res, 'UNAUTHENTICATED', 'Missing refresh token');
-      }
-
-      try {
-        const payload = verifyRefreshToken(refreshToken);
-        const user = await prisma.user.findUnique({
-          where: {
-            id: payload.sub,
-          },
-          select: {
-            id: true,
-          },
-        });
-
-        if (!user) {
-          clearRefreshTokenCookie(res);
-          return sendAuthError(res, 'UNAUTHENTICATED', 'Invalid refresh token');
-        }
-
-        const accessToken = signAccessToken(user.id);
-        const nextRefreshToken = signRefreshToken(user.id);
-        const nextRefreshPayload = verifyRefreshToken(nextRefreshToken);
-        const rotated = await tokenStore.rotateRefreshToken(
-          user.id,
-          refreshToken,
-          nextRefreshToken,
-          nextRefreshPayload,
-        );
-
-        if (!rotated) {
-          clearRefreshTokenCookie(res);
-          return sendAuthError(res, 'UNAUTHENTICATED', 'Invalid refresh token');
-        }
-
-        setRefreshTokenCookie(res, nextRefreshToken);
-
-        return res.json({
-          accessToken,
-          expiresIn: ACCESS_TOKEN_EXPIRES_IN_SECONDS,
-        });
-      } catch (error) {
-        clearRefreshTokenCookie(res);
-
-        if (error instanceof TokenExpiredError) {
-          return sendAuthError(res, 'TOKEN_EXPIRED', 'Refresh token has expired');
-        }
-
-        return sendAuthError(res, 'UNAUTHENTICATED', 'Invalid refresh token');
-      }
-    }),
+    options.refreshRateLimit ?? refreshRateLimit,
+    createRefreshHandler(tokenStore),
   );
-
-  router.post(
-    '/logout',
-    asyncHandler(async (req, res) => {
-      const refreshToken = getRefreshTokenFromRequest(req);
-
-      if (refreshToken) {
-        await tokenStore.revokeRefreshToken(refreshToken);
-      }
-
-      clearRefreshTokenCookie(res);
-      return res.status(204).send();
-    }),
-  );
+  router.post('/logout', createLogoutHandler(tokenStore));
 
   return router;
 }

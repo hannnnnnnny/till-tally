@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  classifyRefreshTokenRecord,
   getRefreshTokenExpiresAt,
   hashRefreshToken,
   isRefreshTokenRecordUsable,
@@ -72,5 +73,29 @@ describe('refresh token store helpers', () => {
       ),
       false,
     );
+  });
+
+  it('classifies a replayed, already-rotated token as reuse', () => {
+    const now = new Date('2026-12-02T00:00:00.000Z');
+    const future = new Date('2026-12-09T00:00:00.000Z');
+    const base = {
+      userId: 'user-1',
+      expiresAt: future,
+      revokedAt: null,
+      replacedByTokenHash: null,
+    };
+
+    assert.equal(classifyRefreshTokenRecord(base, 'user-1', now), 'usable');
+    assert.equal(
+      classifyRefreshTokenRecord(
+        { ...base, revokedAt: now, replacedByTokenHash: 'next' },
+        'user-1',
+        now,
+      ),
+      'reused',
+    );
+    assert.equal(classifyRefreshTokenRecord({ ...base, revokedAt: now }, 'user-1', now), 'invalid');
+    assert.equal(classifyRefreshTokenRecord(base, 'someone-else', now), 'invalid');
+    assert.equal(classifyRefreshTokenRecord(null, 'user-1', now), 'invalid');
   });
 });

@@ -43,17 +43,20 @@ enum AnalyticsPlanSource {
 }
 
 model User {
-  id              String               @id @default(uuid())
-  name            String
-  email           String               @unique
-  passwordHash    String               @map("password_hash")
-  ownedBusinesses Business[]           @relation("BusinessOwner")
-  memberships     BusinessMember[]
-  refreshTokens   RefreshToken[]
-  savedReports    SavedReport[]        @relation("SavedReportOwner")
-  reportVersions  SavedReportVersion[] @relation("SavedReportVersionCreator")
-  createdAt       DateTime             @default(now()) @map("created_at")
-  updatedAt       DateTime             @updatedAt @map("updated_at")
+  id               String               @id @default(uuid())
+  name             String
+  email            String               @unique
+  passwordHash     String               @map("password_hash")
+  failedLoginCount Int                  @default(0) @map("failed_login_count")
+  lockedUntil      DateTime?            @map("locked_until")
+  ownedBusinesses  Business[]           @relation("BusinessOwner")
+  memberships      BusinessMember[]
+  refreshTokens    RefreshToken[]
+  savedReports     SavedReport[]        @relation("SavedReportOwner")
+  reportVersions   SavedReportVersion[] @relation("SavedReportVersionCreator")
+  auditEvents      AuditEvent[]
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
 
   @@map("users")
 }
@@ -249,4 +252,22 @@ model SavedReportVersion {
   @@unique([reportId, version])
   @@index([createdByUserId])
   @@map("saved_report_versions")
+}
+
+// Append-only security trail: who did what, from where. Never stores secrets.
+model AuditEvent {
+  id         String   @id @default(uuid())
+  userId     String?  @map("user_id")
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  businessId String?  @map("business_id")
+  action     String   @db.VarChar(64)
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+  userAgent  String?  @map("user_agent") @db.VarChar(256)
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([businessId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@map("audit_events")
 }
