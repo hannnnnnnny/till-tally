@@ -19,3 +19,5 @@ process.env.NODE_ENV = 'test';
 process.env.EMAIL_TRANSPORT = 'memory';
 process.env.JWT_ACCESS_SECRET ??= randomBytes(32).toString('hex');
 process.env.JWT_REFRESH_SECRET ??= randomBytes(32).toString('hex');
+process.env.DATA_ENCRYPTION_KEYS ??= `v1:${randomBytes(32).toString('base64')}`;
+process.env.DATA_ENCRYPTION_KEY_ID ??= 'v1';

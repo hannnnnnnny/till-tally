@@ -12,6 +12,7 @@ import { businessesRouter } from './businesses/routes';
 import { dashboardRouter } from './dashboard/routes';
 import { healthRouter } from './health/routes';
 import { importRouter } from './imports/routes';
+import { shopifyConnectionRouter } from './integrations/shopify/connectionRoutes';
 import { inventoryRouter } from './inventory/routes';
 import { productsRouter } from './products/routes';
 import { reportsRouter } from './reports/routes';
@@ -44,6 +45,7 @@ export function createApp(): Express {
   app.use('/api/businesses', memberRouter);
   app.use('/api/businesses', onboardingRouter);
   app.use('/api/businesses', settingsRouter);
+  app.use('/api/businesses', shopifyConnectionRouter);
   app.use('/api/invites', inviteRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/import', importRouter);

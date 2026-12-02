@@ -77,7 +77,7 @@
 
 ### E. 数据接入
 
-- [ ] **E1 Shopify 连接**：填写店铺域名和 Admin API 令牌 → 校验 → 加密保存；可以断开连接（立即删除令牌）。
+- [x] **E1 Shopify 连接**：填写店铺域名和 Admin API 令牌 → 校验 → 加密保存；可以断开连接（立即删除令牌）。
 - [ ] **E2 Shopify 同步**：同步商品（含库存和成本）和订单（含明细）；增量同步；同步记录写进导入历史；失败时给出可读的原因。
 - [ ] **E3 定时同步**：按工作区设置的频率自动同步；防止同一工作区并发同步。
 
@@ -132,3 +132,4 @@
 | 2026-12-02 | D2 | #233 | 工作区货币与时区、设置表单、金额按工作区货币显示 |
 | 2026-12-02 | D3 | #234 | 会话自动续期、多标签页刷新宽限、离线提示 |
 | 2026-12-02 | D4 | #235 | Help/FAQ, privacy and terms pages; operator details via build args; template notice until lawyer review |
+| 2026-12-02 | E1 | #236 | Store connection with sealed Admin API token, *.myshopify.com only, scope check, audited connect/disconnect |
