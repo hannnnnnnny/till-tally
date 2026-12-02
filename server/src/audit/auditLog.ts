@@ -30,7 +30,9 @@ export type AuditAction =
   | 'member.left'
   | 'business.ownership_transferred'
   | 'business.sample_data_loaded'
-  | 'business.settings_updated';
+  | 'business.settings_updated'
+  | 'integration.shopify_connected'
+  | 'integration.shopify_disconnected';
 
 export type AuditEventInput = {
   action: AuditAction;
