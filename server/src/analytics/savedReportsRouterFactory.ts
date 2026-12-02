@@ -11,11 +11,14 @@ export type SavedReportsRouterDependencies = {
   requireAuth: RequestHandler;
   requireBusinessAccess: RequestHandler;
   service: SavedReportService;
+  // Applied to create/update/delete only; listing and reading stay open to every member.
+  requireWritePermission?: RequestHandler;
 };
 
 export function createSavedReportsRouter(dependencies: SavedReportsRouterDependencies): Router {
   const router = Router();
   router.use(dependencies.requireAuth, dependencies.requireBusinessAccess);
+  if (dependencies.requireWritePermission) router.use(dependencies.requireWritePermission);
 
   router.get(
     '/',

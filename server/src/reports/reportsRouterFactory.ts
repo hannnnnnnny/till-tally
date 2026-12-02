@@ -12,6 +12,7 @@ export type ReportsRouterDependencies = {
   requireAuth: RequestHandler;
   requireBusinessAccess: RequestHandler;
   reportRateLimit?: RequestHandler;
+  requireGeneratePermission?: RequestHandler;
   getWeeklyReport: (
     businessId: string,
     query: WeeklyReportQueryInput,
@@ -90,6 +91,7 @@ export function createReportsRouter(dependencies: ReportsRouterDependencies): Ro
     '/weekly/generate',
     dependencies.requireAuth,
     dependencies.requireBusinessAccess,
+    dependencies.requireGeneratePermission ?? passthrough,
     dependencies.reportRateLimit ?? passthrough,
     asyncHandler(async (req, res) => {
       if (!req.businessId) {

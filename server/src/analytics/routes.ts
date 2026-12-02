@@ -1,5 +1,6 @@
 import { requireAuth } from '../auth/middleware';
 import { requireBusinessAccess } from '../businesses/middleware';
+import { requirePermission } from '../businesses/permissions';
 import { env } from '../config/env';
 import { analyticsExecutionRateLimit, analyticsPlanRateLimit } from '../http/rateLimit';
 import { analyticsAudit } from './analyticsAudit';
@@ -43,5 +44,6 @@ analyticsRouter.use(
     requireAuth,
     requireBusinessAccess,
     service: createSavedReportService(prismaSavedReportRepository),
+    requireWritePermission: requirePermission('analytics.save', { writesOnly: true }),
   }),
 );
