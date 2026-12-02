@@ -66,6 +66,8 @@ services:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://127.0.0.1:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATA_ENCRYPTION_KEYS: ${DATA_ENCRYPTION_KEYS:-}
+      DATA_ENCRYPTION_KEY_ID: ${DATA_ENCRYPTION_KEY_ID:-v1}
       SMTP_HOST: mail
       SMTP_PORT: 1025
       EMAIL_FROM: ${EMAIL_FROM:-TillTally <no-reply@tilltally.local>}
