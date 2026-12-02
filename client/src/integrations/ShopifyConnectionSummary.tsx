@@ -9,16 +9,29 @@ type Props = {
   connection: ShopifyConnection;
   canManage: boolean;
   workspaceCurrency: string | undefined;
+  onSync: () => void;
   onDisconnected: () => void;
 };
 
 const DATE_FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
+function syncDescription(connection: ShopifyConnection): string {
+  if (connection.syncing) return 'Syncing now...';
+  if (!connection.lastSyncedAt) return connection.lastSyncStatus === 'FAILED' ? 'Failed' : 'Never';
+  const when = DATE_TIME_FORMAT.format(new Date(connection.lastSyncedAt));
+  return connection.lastSyncStatus === 'FAILED' ? `Failed (last success ${when})` : when;
+}
 
 export function ShopifyConnectionSummary({
   businessId,
   connection,
   canManage,
   workspaceCurrency,
+  onSync,
   onDisconnected,
 }: Props) {
   const currencyDiffers = Boolean(
@@ -37,14 +50,31 @@ export function ShopifyConnectionSummary({
             connection.connectedBy ? ` by ${connection.connectedBy}` : ''
           }`}
         />
+        <SummaryItem label="Last sync" value={syncDescription(connection)} />
       </dl>
+      {connection.lastSyncStatus === 'FAILED' &&
+        connection.lastSyncError &&
+        !connection.syncing && <InlineNotice tone="error">{connection.lastSyncError}</InlineNotice>}
       {currencyDiffers && (
         <InlineNotice tone="warning">
           This store sells in {connection.shopCurrency}, but the workspace reports in{' '}
           {workspaceCurrency}. Change the workspace currency in Workspace settings so figures match.
         </InlineNotice>
       )}
-      {canManage && <DisconnectButton businessId={businessId} onDisconnected={onDisconnected} />}
+      {canManage && (
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={onSync}
+            disabled={connection.syncing}
+            aria-busy={connection.syncing}
+            className="min-h-11 rounded-md bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          >
+            {connection.syncing ? 'Syncing...' : 'Sync now'}
+          </button>
+          <DisconnectButton businessId={businessId} onDisconnected={onDisconnected} />
+        </div>
+      )}
     </div>
   );
 }

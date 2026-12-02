@@ -5,6 +5,10 @@ export type ShopifyConnection = {
   scopes: string[];
   connectedAt: string;
   connectedBy: string | null;
+  syncing: boolean;
+  lastSyncedAt: string | null;
+  lastSyncStatus: 'SUCCEEDED' | 'FAILED' | null;
+  lastSyncError: string | null;
 };
 
 export type ShopifyConnectionState = {
@@ -29,12 +33,13 @@ function shopifyPath(businessId: string): string {
 }
 
 async function send(
-  method: 'GET' | 'PUT' | 'DELETE',
+  method: 'GET' | 'PUT' | 'DELETE' | 'POST',
   businessId: string,
   accessToken: string,
   body?: unknown,
+  suffix = '',
 ): Promise<Response> {
-  const response = await fetch(shopifyPath(businessId), {
+  const response = await fetch(`${shopifyPath(businessId)}${suffix}`, {
     method,
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -71,4 +76,8 @@ export async function connectShopify(
 
 export async function disconnectShopify(accessToken: string, businessId: string): Promise<void> {
   await send('DELETE', businessId, accessToken);
+}
+
+export async function startShopifySync(accessToken: string, businessId: string): Promise<void> {
+  await send('POST', businessId, accessToken, undefined, '/sync');
 }
