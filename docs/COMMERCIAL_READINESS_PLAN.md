@@ -42,7 +42,7 @@
 
 ### A. 基础设施与安全
 
-- [ ] **A1 结构化日志与错误追踪**：pino + 请求 ID 中间件；日志自动脱敏（authorization、cookie、password、token）；错误处理统一记录；可选 Sentry。
+- [x] **A1 结构化日志与错误追踪**：pino + 请求 ID 中间件；日志自动脱敏（authorization、cookie、password、token）；错误处理统一记录；可选 Sentry。
   验收：单元测试证明敏感字段被脱敏；每个响应带 `x-request-id`。
 - [ ] **A2 API 安全头与 CORS**：API 也加上 helmet 安全头；生产环境 CORS 严格限定 `CLIENT_ORIGIN`；修改状态的请求校验 Origin（防 CSRF）。
   验收：测试覆盖跨源请求被拒绝、安全头存在。
@@ -116,3 +116,4 @@
 | 日期 | 任务 | PR | 说明 |
 | --- | --- | --- | --- |
 | 2026-12-02 | 计划 | — | 创建本文档 |
+| 2026-12-02 | A1 | #223 | pino 日志脱敏、请求 ID、可选 Sentry |
