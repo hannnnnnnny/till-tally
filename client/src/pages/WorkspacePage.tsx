@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useAuth } from '../auth/AuthContext';
 import { createBusiness } from '../businesses/api';
 import { useBusinesses } from '../businesses/BusinessContext';
+import { MembersPanel } from '../businesses/MembersPanel';
 import { WorkspaceDataPanel } from '../businesses/WorkspaceDataPanel';
 import { type BusinessFormValues, type SalesChannel } from '../businesses/types';
 import { PageHeader, SectionHeader, Surface } from '../ui/PageLayout';
@@ -30,6 +31,7 @@ export function WorkspacePage() {
         <BusinessSetupForm />
         <div className="space-y-6">
           <BusinessList />
+          <MembersPanel />
           <WorkspaceDataPanel />
         </div>
       </div>

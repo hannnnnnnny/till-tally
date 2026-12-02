@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getDemoInfo } from '../config/demoInfo';
 import { runtimeConfig } from '../config/runtime';
 import { InlineNotice } from '../ui/StatePanel';
@@ -9,7 +9,9 @@ import { type AuthFormValues, type AuthMode } from './types';
 
 export function AuthPage() {
   const { signIn, authNotice: notice } = useAuth();
-  const [mode, setMode] = useState<AuthMode>('login');
+  // Arriving from an invitation pre-selects the mode and the invited email.
+  const prefill = (useLocation().state ?? {}) as { mode?: AuthMode; email?: string };
+  const [mode, setMode] = useState<AuthMode>(prefill.mode === 'register' ? 'register' : 'login');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const demoInfo = runtimeConfig.isDemo ? getDemoInfo() : null;
@@ -22,7 +24,7 @@ export function AuthPage() {
   } = useForm<AuthFormValues>({
     defaultValues: demoInfo
       ? { email: demoInfo.credentials.email, password: demoInfo.credentials.password }
-      : undefined,
+      : { email: typeof prefill.email === 'string' ? prefill.email : '', password: '' },
   });
 
   function handleModeChange(nextMode: AuthMode) {

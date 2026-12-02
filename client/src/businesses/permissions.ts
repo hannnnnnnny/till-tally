@@ -49,3 +49,14 @@ export function useCan(permission: Permission): boolean {
   const { activeBusiness } = useBusinesses();
   return can(activeBusiness?.role, permission);
 }
+
+const ROLE_RANK: Record<Role, number> = { VIEWER: 0, ANALYST: 1, ADMIN: 2, OWNER: 3 };
+
+export function outranks(actor: Role, target: Role): boolean {
+  return ROLE_RANK[actor] > ROLE_RANK[target];
+}
+
+// Roles an actor may give to someone else: never Owner (that is a transfer) and only below them.
+export function assignableRoles(actor: Role): Role[] {
+  return (['ADMIN', 'ANALYST', 'VIEWER'] as const).filter((role) => outranks(actor, role));
+}

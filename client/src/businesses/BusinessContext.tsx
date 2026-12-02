@@ -33,7 +33,7 @@ function getStoredActiveBusinessId(): string | null {
   return window.sessionStorage.getItem(ACTIVE_BUSINESS_STORAGE_KEY);
 }
 
-function storeActiveBusinessId(businessId: string | null): void {
+export function storeActiveBusinessId(businessId: string | null): void {
   if (businessId) {
     window.sessionStorage.setItem(ACTIVE_BUSINESS_STORAGE_KEY, businessId);
     return;
