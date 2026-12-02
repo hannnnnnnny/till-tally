@@ -254,7 +254,7 @@ export function latestSaleDateByProduct(orders: PlannedOrder[]): Map<string, Dat
 }
 
 // Inventory-risk rules read lastSoldAt, so imported sales must move it forward (never back).
-async function advanceProductLastSoldDates(
+export async function advanceProductLastSoldDates(
   tx: Prisma.TransactionClient,
   businessId: string,
   latestSaleDates: Map<string, Date>,

@@ -3,6 +3,7 @@ import { useBusinesses } from '../businesses/BusinessContext';
 import { useCan } from '../businesses/permissions';
 import { downloadTemplate } from './csvTemplates';
 import { fetchImportJobDetail, fetchImportJobs, uploadImportCsv } from './api';
+import { IMPORTS_CHANGED_EVENT } from './importEvents';
 import {
   type ImportIssue,
   type ImportIssueSeverity,
@@ -89,6 +90,13 @@ export function CsvImportPanel() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [latestResult, setLatestResult] = useState<ImportResult | null>(null);
   const [jobs, setJobs] = useState<ImportJobSummary[]>([]);
+  const [historyVersion, setHistoryVersion] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setHistoryVersion((version) => version + 1);
+    window.addEventListener(IMPORTS_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(IMPORTS_CHANGED_EVENT, refresh);
+  }, []);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [selectedJobDetail, setSelectedJobDetail] = useState<ImportJobDetail | null>(null);
@@ -326,7 +334,7 @@ export function CsvImportPanel() {
     return () => {
       isActive = false;
     };
-  }, [activeBusinessHeaders]);
+  }, [activeBusinessHeaders, historyVersion]);
 
   function handleFileSelection(file: File | null) {
     setUploadError(null);
