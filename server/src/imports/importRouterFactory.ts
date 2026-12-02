@@ -1,3 +1,4 @@
+import { logger } from '../observability/logger';
 import { type RequestHandler, type Response, Router } from 'express';
 import { ImportStatus } from '@prisma/client';
 import { asyncHandler } from '../http/asyncHandler';
@@ -160,9 +161,12 @@ async function cleanupUploadedCsvFile(
   try {
     await cleanupUploadedFile(uploadedFile);
   } catch (error) {
-    console.warn('Failed to clean uploaded CSV file', {
-      error: error instanceof Error ? error.message : 'Unknown cleanup error',
-      fileName: uploadedFile.fileName,
-    });
+    logger.warn(
+      {
+        error: error instanceof Error ? error.message : 'Unknown cleanup error',
+        fileName: uploadedFile.fileName,
+      },
+      'Failed to clean uploaded CSV file',
+    );
   }
 }

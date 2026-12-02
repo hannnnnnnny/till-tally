@@ -1,4 +1,6 @@
 import { type ErrorRequestHandler, type RequestHandler } from 'express';
+import { reportServerError } from '../observability/errorReporting';
+import { logger } from '../observability/logger';
 
 const DEFAULT_SERVER_ERROR_MESSAGE = 'Something went wrong';
 
@@ -17,7 +19,7 @@ export const notFoundHandler: RequestHandler = (_req, res) => {
   });
 };
 
-export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
+export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   if (res.headersSent) {
     next(error);
     return;
@@ -26,14 +28,18 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   const statusCode = getStatusCode(error);
   const isServerError = statusCode >= 500;
 
-  if (isServerError && process.env.NODE_ENV !== 'test') {
-    console.error(error);
+  const requestId = typeof req.id === 'string' ? req.id : undefined;
+
+  if (isServerError) {
+    (req.log ?? logger).error({ err: error }, 'Unhandled server error');
+    reportServerError(error, requestId);
   }
 
   res.status(statusCode).json({
     error: {
       code: isServerError ? 'INTERNAL_SERVER_ERROR' : getPublicErrorCode(error),
       message: isServerError ? DEFAULT_SERVER_ERROR_MESSAGE : getPublicErrorMessage(error),
+      ...(isServerError && requestId ? { requestId } : {}),
     },
   });
 };

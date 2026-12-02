@@ -9,6 +9,8 @@ import { inventoryRouter } from './inventory/routes';
 import { productsRouter } from './products/routes';
 import { reportsRouter } from './reports/routes';
 import { errorHandler, notFoundHandler } from './http/errorMiddleware';
+import { logger } from './observability/logger';
+import { createRequestContext } from './observability/requestContext';
 
 // Kept separate from app.ts so integration tests can mount the real API without binding a port.
 export function createApp(): Express {
@@ -17,6 +19,7 @@ export function createApp(): Express {
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
+  app.use(createRequestContext(logger));
   app.use(express.json({ limit: '1mb' }));
   app.use('/api/analytics', analyticsRouter);
   app.use('/api/auth', authRouter);
