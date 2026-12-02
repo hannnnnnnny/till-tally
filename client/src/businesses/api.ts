@@ -76,3 +76,32 @@ export async function deleteBusiness(
     throw new Error(await parseApiError(response));
   }
 }
+
+export type OnboardingProgress = {
+  emailVerified: boolean;
+  hasData: boolean;
+  hasTeam: boolean;
+  canImport: boolean;
+  canInvite: boolean;
+};
+
+export async function fetchOnboarding(
+  accessToken: string,
+  businessId: string,
+): Promise<OnboardingProgress> {
+  const response = await fetch(`/api/businesses/${encodeURIComponent(businessId)}/onboarding`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  return readJson<OnboardingProgress>(response);
+}
+
+export async function loadSampleData(
+  accessToken: string,
+  businessId: string,
+): Promise<{ products: number; orders: number }> {
+  const response = await fetch(`/api/businesses/${encodeURIComponent(businessId)}/sample-data`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  return readJson(response);
+}
