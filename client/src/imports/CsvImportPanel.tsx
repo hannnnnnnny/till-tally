@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useBusinesses } from '../businesses/BusinessContext';
+import { useCan } from '../businesses/permissions';
 import { fetchImportJobDetail, fetchImportJobs, uploadImportCsv } from './api';
 import {
   type ImportIssue,
@@ -67,6 +68,7 @@ type ImportDisplayData = {
 
 export function CsvImportPanel() {
   const { activeBusiness, activeBusinessHeaders, activeBusinessId } = useBusinesses();
+  const canImport = useCan('data.import');
   const [mode, setMode] = useState<ImportMode>('ORDERS');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [csvPreview, setCsvPreview] = useState<CsvPreview | null>(null);
@@ -551,11 +553,18 @@ export function CsvImportPanel() {
         </InlineNotice>
       )}
 
+      {activeBusinessHeaders && !canImport && (
+        <InlineNotice tone="info" className="mt-5">
+          Only admins and the owner can import data into this workspace. You can still review import
+          history below.
+        </InlineNotice>
+      )}
+
       <div className="mt-6 grid gap-6 *:min-w-0 xl:grid-cols-[minmax(0,0.95fr)_minmax(360px,1.05fr)]">
         <div className="space-y-6">
           <CsvUploadBox
             activeTemplateId={activeTemplateId}
-            disabled={!activeBusinessHeaders || isUploading}
+            disabled={!activeBusinessHeaders || !canImport || isUploading}
             columnMapping={columnMapping}
             csvPreview={correctedPreview}
             isDragging={isDragging}

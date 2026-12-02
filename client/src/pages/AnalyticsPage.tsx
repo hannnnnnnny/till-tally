@@ -35,6 +35,7 @@ import {
   type SavedAnalyticsReport,
 } from '../analytics/types';
 import { useBusinesses } from '../businesses/BusinessContext';
+import { useCan } from '../businesses/permissions';
 import { getDemoInfo } from '../config/demoInfo';
 import { PageHeader } from '../ui/PageLayout';
 import { InlineNotice, StatePanel } from '../ui/StatePanel';
@@ -68,6 +69,7 @@ const AnalyticsResultPanel = lazy(() =>
 );
 
 export function AnalyticsPage() {
+  const canSave = useCan('analytics.save');
   const {
     activeBusiness,
     activeBusinessHeaders,
@@ -585,6 +587,7 @@ export function AnalyticsPage() {
           onLoad={loadSavedReport}
           onRename={openRenameReportDialog}
           onDuplicate={(report) => void duplicateReport(report)}
+          readOnly={!canSave}
           onDelete={(report) => {
             setDeleteDialogReport(report);
             setDeleteDialogError(null);
@@ -765,7 +768,7 @@ export function AnalyticsPage() {
                     <Sparkles aria-hidden="true" className="h-4 w-4" />
                     Refine report
                   </button>
-                  {activeSavedReportId ? (
+                  {!canSave ? null : activeSavedReportId ? (
                     <button
                       type="button"
                       onClick={() => void saveNewVersion()}
