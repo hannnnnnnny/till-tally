@@ -6,7 +6,8 @@ export type AppRouteId =
   | 'products'
   | 'inventory'
   | 'reports'
-  | 'workspace';
+  | 'workspace'
+  | 'account';
 
 export type AppNavItem = {
   id: AppRouteId;
@@ -66,11 +67,23 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
     path: '/workspace',
     description: 'Businesses and settings',
   },
+  {
+    id: 'account',
+    label: 'Account',
+    path: '/settings',
+    description: 'Profile, email, password and sign-in',
+  },
 ];
 
 const MOBILE_PRIMARY_ROUTE_IDS: AppRouteId[] = ['dashboard', 'analytics', 'products', 'inventory'];
 
-const MOBILE_MORE_ROUTE_IDS: AppRouteId[] = ['imports', 'channels', 'reports', 'workspace'];
+const MOBILE_MORE_ROUTE_IDS: AppRouteId[] = [
+  'imports',
+  'channels',
+  'reports',
+  'workspace',
+  'account',
+];
 
 export const MOBILE_PRIMARY_NAV_ITEMS = MOBILE_PRIMARY_ROUTE_IDS.map(getNavItem);
 

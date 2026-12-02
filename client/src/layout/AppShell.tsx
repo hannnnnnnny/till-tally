@@ -9,6 +9,7 @@ import {
   PackageSearch,
   Settings2,
   Upload,
+  UserRound,
   Warehouse,
   type LucideIcon,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ const NAV_ICONS: Record<AppRouteId, LucideIcon> = {
   products: PackageSearch,
   reports: FileChartColumn,
   workspace: Settings2,
+  account: UserRound,
 };
 
 export function AppShell() {

@@ -3,7 +3,8 @@ import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router
 import { AuthPage } from './auth/AuthPage';
 import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './auth/ResetPasswordPage';
-import { VerifyEmailPage } from './auth/VerifyEmailPage';
+import { ConfirmEmailChangePage, VerifyEmailPage } from './auth/VerifyEmailPage';
+import { SettingsPage } from './account/SettingsPage';
 import { useAuth } from './auth/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { BusinessProvider } from './businesses/BusinessContext';
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/confirm-email-change" element={<ConfirmEmailChangePage />} />
         <Route
           element={
             <ProtectedRoute fallback={<Navigate to="/auth" replace />}>
@@ -69,6 +71,7 @@ export default function App() {
           <Route path="inventory" element={<InventoryPage />} />
           <Route path="reports/weekly" element={<ReportsPage />} />
           <Route path="workspace" element={<WorkspacePage />} />
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
