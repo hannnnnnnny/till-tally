@@ -1,3 +1,4 @@
+import { logger } from '../observability/logger';
 import { createHash, randomBytes } from 'node:crypto';
 import type { AnalyticsPlan, AnalyticsPlannerSource } from '@till-tally/analytics-contracts';
 
@@ -28,7 +29,7 @@ export function createAnalyticsAuditRecorder(
   options: AnalyticsAuditOptions = {},
 ): AnalyticsAuditRecorder {
   const fingerprintSalt = options.fingerprintSalt ?? randomBytes(32).toString('hex');
-  const write = options.write ?? ((record) => console.info(JSON.stringify(record)));
+  const write = options.write ?? ((record) => logger.info(record, 'analytics audit'));
 
   return {
     record(input) {
