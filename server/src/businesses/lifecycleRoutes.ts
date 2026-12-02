@@ -1,7 +1,7 @@
-import { Role } from '@prisma/client';
 import { type Request, type Response, Router } from 'express';
 import { recordAuditEvent } from '../audit/auditLog';
 import { requireAuth } from '../auth/middleware';
+import { can } from './permissions';
 import { prisma } from '../db/prisma';
 import { buildWorkspaceExport, exportFileName } from '../exports/workspaceExport';
 import { asyncHandler } from '../http/asyncHandler';
@@ -29,7 +29,7 @@ async function loadMembership(req: Request) {
 const exportWorkspace = asyncHandler(async (req, res) => {
   const membership = await loadMembership(req);
   if (!membership) return sendError(res, 404, 'NOT_FOUND', 'Business not found');
-  if (membership.role !== Role.OWNER && membership.role !== Role.ADMIN) {
+  if (!can(membership.role, 'workspace.export')) {
     return sendError(res, 403, 'FORBIDDEN', 'Only owners and admins can export workspace data');
   }
 
@@ -45,7 +45,7 @@ const exportWorkspace = asyncHandler(async (req, res) => {
 const deleteWorkspace = asyncHandler(async (req, res) => {
   const membership = await loadMembership(req);
   if (!membership) return sendError(res, 404, 'NOT_FOUND', 'Business not found');
-  if (membership.role !== Role.OWNER) {
+  if (!can(membership.role, 'workspace.delete')) {
     return sendError(res, 403, 'FORBIDDEN', 'Only the owner can delete this workspace');
   }
 

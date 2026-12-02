@@ -16,6 +16,8 @@ export type ImportRouterDependencies = {
   requireAuth: RequestHandler;
   requireBusinessAccess: RequestHandler;
   importRateLimit?: RequestHandler;
+  // Checked before the upload is received, so files from unpermitted users never touch disk.
+  requireImportPermission?: RequestHandler;
   uploadCsvFile: RequestHandler;
   cleanupUploadedFile?: (uploadedFile: UploadedCsvFile) => Promise<void>;
   listImportJobs: (
@@ -89,6 +91,7 @@ export function createImportRouter(dependencies: ImportRouterDependencies): Rout
     '/orders',
     dependencies.requireAuth,
     dependencies.requireBusinessAccess,
+    dependencies.requireImportPermission ?? passthrough,
     dependencies.importRateLimit ?? passthrough,
     dependencies.uploadCsvFile,
     asyncHandler(async (req, res) => {
@@ -121,6 +124,7 @@ export function createImportRouter(dependencies: ImportRouterDependencies): Rout
     '/products',
     dependencies.requireAuth,
     dependencies.requireBusinessAccess,
+    dependencies.requireImportPermission ?? passthrough,
     dependencies.importRateLimit ?? passthrough,
     dependencies.uploadCsvFile,
     asyncHandler(async (req, res) => {

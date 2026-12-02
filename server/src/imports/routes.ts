@@ -1,5 +1,6 @@
 import { requireAuth } from '../auth/middleware';
 import { requireBusinessAccess } from '../businesses/middleware';
+import { requirePermission } from '../businesses/permissions';
 import { importRateLimit } from '../http/rateLimit';
 import { createImportRouter, type ImportRouterDependencies } from './importRouterFactory';
 import { getImportJobDetail, listImportJobs } from './importJobService';
@@ -11,6 +12,7 @@ const dependencies: ImportRouterDependencies = {
   requireAuth,
   requireBusinessAccess,
   importRateLimit,
+  requireImportPermission: requirePermission('data.import'),
   uploadCsvFile,
   listImportJobs,
   getImportJobDetail,
