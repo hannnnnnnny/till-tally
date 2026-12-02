@@ -3,10 +3,11 @@ import { type Response, Router } from 'express';
 import { requireAuth } from '../auth/middleware';
 import { prisma } from '../db/prisma';
 import { asyncHandler } from '../http/asyncHandler';
+import { parseWorkspaceSettings } from './workspaceSettings';
 
 export const businessesRouter = Router();
 
-type BusinessField = 'name' | 'industry' | 'city';
+type BusinessField = 'name' | 'industry' | 'city' | 'currency' | 'timezone';
 type BusinessErrorCode = 'UNAUTHENTICATED' | 'NO_BUSINESS_ACCESS' | 'NOT_FOUND';
 
 function sendBusinessError(
@@ -47,39 +48,15 @@ businessesRouter.post(
     }
 
     const userId = req.userId;
+    const parsed = parseWorkspaceSettings((req.body ?? {}) as Record<string, unknown>);
 
-    if (
-      typeof req.body.industry !== 'string' &&
-      req.body.industry !== undefined &&
-      req.body.industry !== null
-    ) {
-      return sendValidationError(res, 'industry', 'Industry must be a string');
+    if (!parsed.ok) {
+      return sendValidationError(res, parsed.field as BusinessField, parsed.message);
     }
-
-    if (
-      typeof req.body.city !== 'string' &&
-      req.body.city !== undefined &&
-      req.body.city !== null
-    ) {
-      return sendValidationError(res, 'city', 'City must be a string');
-    }
-
-    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
-    const industry =
-      typeof req.body.industry === 'string' ? req.body.industry.trim() || null : null;
-    const city = typeof req.body.city === 'string' ? req.body.city.trim() || null : null;
-
-    if (!name || name.length > 160) {
+    if (!parsed.value.name) {
       return sendValidationError(res, 'name', 'Business name must be between 1 and 160 characters');
     }
-
-    if (industry !== null && industry.length > 80) {
-      return sendValidationError(res, 'industry', 'Industry must be 80 characters or fewer');
-    }
-
-    if (city !== null && city.length > 80) {
-      return sendValidationError(res, 'city', 'City must be 80 characters or fewer');
-    }
+    const { name, industry = null, city = null, currency, timezone } = parsed.value;
 
     const business = await prisma.$transaction(async (tx) => {
       const createdBusiness = await tx.business.create({
@@ -88,12 +65,16 @@ businessesRouter.post(
           name,
           industry,
           city,
+          ...(currency ? { currency } : {}),
+          ...(timezone ? { timezone } : {}),
         },
         select: {
           id: true,
           name: true,
           industry: true,
           city: true,
+          currency: true,
+          timezone: true,
           createdAt: true,
         },
       });
@@ -139,6 +120,10 @@ businessesRouter.get(
           select: {
             id: true,
             name: true,
+            industry: true,
+            city: true,
+            currency: true,
+            timezone: true,
           },
         },
       },
@@ -177,6 +162,8 @@ businessesRouter.get(
         name: true,
         industry: true,
         city: true,
+        currency: true,
+        timezone: true,
         createdAt: true,
       },
     });

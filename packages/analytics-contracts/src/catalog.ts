@@ -41,7 +41,27 @@ export const ANALYTICS_FILTER_FIELD_IDS = [
 
 export type AnalyticsFilterFieldId = (typeof ANALYTICS_FILTER_FIELD_IDS)[number];
 
-export const ANALYTICS_TIMEZONES = ['UTC', 'Pacific/Auckland'] as const;
+// Order dates are calendar days, so the timezone only decides what "today" means for relative
+// date phrases; the list covers TillTally's target markets.
+export const ANALYTICS_TIMEZONES = [
+  'UTC',
+  'Pacific/Auckland',
+  'Pacific/Chatham',
+  'Australia/Sydney',
+  'Australia/Melbourne',
+  'Australia/Brisbane',
+  'Australia/Adelaide',
+  'Australia/Perth',
+  'Asia/Singapore',
+  'Asia/Hong_Kong',
+  'Asia/Shanghai',
+  'Asia/Tokyo',
+  'Europe/London',
+  'America/New_York',
+  'America/Chicago',
+  'America/Denver',
+  'America/Los_Angeles',
+] as const;
 
 export type AnalyticsTimezone = (typeof ANALYTICS_TIMEZONES)[number];
 
@@ -50,7 +70,8 @@ type AnalyticsMetricCatalogEntry = {
   description: string;
   source: string;
   aggregation: string;
-  unit: 'NZD' | 'percent' | 'orders' | 'units' | 'products';
+  // 'currency' is shown in the workspace's own currency.
+  unit: 'currency' | 'percent' | 'orders' | 'units' | 'products';
   nullBehavior: string;
   compatibleDimensions: readonly AnalyticsDimensionId[];
 };
@@ -65,7 +86,7 @@ export const ANALYTICS_METRIC_CATALOG = {
     description: 'Recognised sales revenue for imported order items in the selected period.',
     source: 'OrderItem.totalPrice',
     aggregation: 'SUM(totalPrice)',
-    unit: 'NZD',
+    unit: 'currency',
     nullBehavior: 'Missing line totals are excluded; an empty result returns 0.',
     compatibleDimensions: salesDimensions,
   },
@@ -74,7 +95,7 @@ export const ANALYTICS_METRIC_CATALOG = {
     description: 'Revenue less the product cost captured on each imported order item.',
     source: 'OrderItem.totalPrice - (OrderItem.costPrice * OrderItem.quantity)',
     aggregation: 'SUM(totalPrice - costPrice * quantity)',
-    unit: 'NZD',
+    unit: 'currency',
     nullBehavior: 'Rows without a usable cost are excluded from gross-profit calculations.',
     compatibleDimensions: salesDimensions,
   },
@@ -102,7 +123,7 @@ export const ANALYTICS_METRIC_CATALOG = {
     source: 'Derived from revenue and orders',
     aggregation:
       'CASE WHEN COUNT(DISTINCT orderId) = 0 THEN 0 ELSE SUM(revenue) / COUNT(DISTINCT orderId) END',
-    unit: 'NZD',
+    unit: 'currency',
     nullBehavior: 'Returns 0 when there are no orders.',
     compatibleDimensions: ['day', 'week', 'month', 'channel'],
   },

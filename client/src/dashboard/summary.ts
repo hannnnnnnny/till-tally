@@ -1,9 +1,7 @@
 import { type DashboardKpiCard, type DashboardSummary } from './types';
+import { createCurrencyFormatter } from '../lib/format';
 
-const currencyFormatter = new Intl.NumberFormat('en-NZ', {
-  style: 'currency',
-  currency: 'NZD',
-});
+const currencyFormatter = createCurrencyFormatter();
 
 const countFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,

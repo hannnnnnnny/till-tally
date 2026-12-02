@@ -29,7 +29,8 @@ export type AuditAction =
   | 'member.removed'
   | 'member.left'
   | 'business.ownership_transferred'
-  | 'business.sample_data_loaded';
+  | 'business.sample_data_loaded'
+  | 'business.settings_updated';
 
 export type AuditEventInput = {
   action: AuditAction;

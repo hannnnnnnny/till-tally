@@ -1,3 +1,5 @@
+import { type WorkspaceTimezone } from '../lib/timezones';
+
 export type AnalyticsMetricId =
   | 'revenue'
   | 'grossProfit'
@@ -24,7 +26,7 @@ export type AnalyticsDimensionId =
   | 'status';
 
 export type AnalyticsChartType = 'line' | 'bar' | 'donut' | 'table';
-export type AnalyticsTimezone = 'UTC' | 'Pacific/Auckland';
+export type AnalyticsTimezone = WorkspaceTimezone;
 
 export type AnalyticsFilter = {
   field: string;

@@ -105,3 +105,24 @@ export async function loadSampleData(
   });
   return readJson(response);
 }
+
+export type WorkspaceSettings = {
+  name: string;
+  industry: string | null;
+  city: string | null;
+  currency: string;
+  timezone: string;
+};
+
+export async function updateWorkspaceSettings(
+  accessToken: string,
+  businessId: string,
+  settings: Partial<WorkspaceSettings>,
+): Promise<Business> {
+  const response = await fetch(`/api/businesses/${encodeURIComponent(businessId)}`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(settings),
+  });
+  return readJson<Business>(response);
+}

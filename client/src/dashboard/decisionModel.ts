@@ -1,6 +1,7 @@
 import { type InventoryInsights } from '../inventory/types';
 import { type ProductPerformanceResult } from '../products/types';
 import { type ChannelBreakdownResult, type DashboardSummary } from './types';
+import { createCurrencyFormatter } from '../lib/format';
 
 export type DashboardRangeDays = 7 | 30 | 90;
 
@@ -31,10 +32,7 @@ type DecisionSignalInput = {
   summary: DashboardSummary;
 };
 
-const currencyFormatter = new Intl.NumberFormat('en-NZ', {
-  currency: 'NZD',
-  style: 'currency',
-});
+const currencyFormatter = createCurrencyFormatter();
 
 const countFormatter = new Intl.NumberFormat('en-NZ', {
   maximumFractionDigits: 0,

@@ -5,6 +5,8 @@ export type Business = {
   name: string;
   industry?: string | null;
   city?: string | null;
+  currency?: string;
+  timezone?: string;
   role: 'OWNER' | 'ADMIN' | 'ANALYST' | 'VIEWER';
   createdAt?: string;
 };

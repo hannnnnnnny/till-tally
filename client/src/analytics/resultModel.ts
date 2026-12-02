@@ -8,6 +8,7 @@ import {
   type AnalyticsTimezone,
 } from './types';
 import { getAnalyticsFieldLabel, getDimensionLabel, isTemporalDimension } from './plan';
+import { createCurrencyFormatter } from '../lib/format';
 
 export type VisualizationOption = {
   type: AnalyticsChartType;
@@ -54,15 +55,11 @@ const VIEW_LABELS: Record<AnalyticsChartType, string> = {
 
 const exactNumberFormatter = new Intl.NumberFormat('en-NZ', { maximumFractionDigits: 2 });
 const integerFormatter = new Intl.NumberFormat('en-NZ', { maximumFractionDigits: 0 });
-const currencyFormatter = new Intl.NumberFormat('en-NZ', {
-  style: 'currency',
-  currency: 'NZD',
+const currencyFormatter = createCurrencyFormatter({
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-const compactCurrencyFormatter = new Intl.NumberFormat('en-NZ', {
-  style: 'currency',
-  currency: 'NZD',
+const compactCurrencyFormatter = createCurrencyFormatter({
   notation: 'compact',
   maximumFractionDigits: 1,
 });
@@ -86,26 +83,24 @@ const monthYearFormatter = new Intl.DateTimeFormat('en-NZ', {
   year: 'numeric',
   timeZone: 'UTC',
 });
-const executionTimeFormatters: Record<AnalyticsTimezone, Intl.DateTimeFormat> = {
-  'Pacific/Auckland': new Intl.DateTimeFormat('en-NZ', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'Pacific/Auckland',
-    timeZoneName: 'short',
-  }),
-  UTC: new Intl.DateTimeFormat('en-NZ', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'UTC',
-    timeZoneName: 'short',
-  }),
-};
+const executionTimeFormatters = new Map<AnalyticsTimezone, Intl.DateTimeFormat>();
+
+function executionTimeFormatter(timezone: AnalyticsTimezone): Intl.DateTimeFormat {
+  let formatter = executionTimeFormatters.get(timezone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-NZ', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: timezone,
+      timeZoneName: 'short',
+    });
+    executionTimeFormatters.set(timezone, formatter);
+  }
+  return formatter;
+}
 
 const ANALYTICS_SERIES_COLORS = ['#2563eb', '#059669', '#d97706'];
 
@@ -230,7 +225,7 @@ export function formatAnalyticsValue(
     return value;
   }
 
-  if (unit === 'NZD') {
+  if (isCurrencyUnit(unit)) {
     return currencyFormatter.format(value);
   }
 
@@ -245,8 +240,13 @@ export function formatAnalyticsValue(
   return exactNumberFormatter.format(value);
 }
 
+// 'NZD' is the unit used by results produced before currencies became per-workspace.
+function isCurrencyUnit(unit: string | null): boolean {
+  return unit === 'currency' || unit === 'NZD';
+}
+
 export function formatCompactAnalyticsValue(value: number, unit: string): string {
-  if (unit === 'NZD') {
+  if (isCurrencyUnit(unit)) {
     return compactCurrencyFormatter.format(value);
   }
 
@@ -272,7 +272,7 @@ export function formatAnalyticsExecutionTime(value: string, timezone: AnalyticsT
     return 'Unknown';
   }
 
-  return executionTimeFormatters[timezone].format(parsed);
+  return executionTimeFormatter(timezone).format(parsed);
 }
 
 export function describeAnalyticsGrouping(dimensions: AnalyticsDimensionId[]): string {

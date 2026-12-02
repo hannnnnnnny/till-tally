@@ -39,7 +39,7 @@ describe('PlanReviewPanel', () => {
     assert.match(markup, /Metric 1/);
     assert.match(markup, /Gross margin/);
     assert.match(markup, /Group by/);
-    assert.match(markup, /Auckland time/);
+    assert.match(markup, /New Zealand \(Auckland\)/);
     assert.match(markup, /Channel equals Shopify/);
     assert.match(markup, /Run analysis/);
     assert.doesNotMatch(markup, /SQL|JavaScript/);

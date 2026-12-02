@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { buildBusinessHeaders, fetchBusinesses } from './api';
 import { type Business } from './types';
+import { setDisplayCurrency } from '../lib/format';
 
 type BusinessStatus = 'loading' | 'ready' | 'error';
 
@@ -126,6 +127,9 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     () => businesses.find((business) => business.id === activeBusinessId) ?? null,
     [activeBusinessId, businesses],
   );
+
+  // Set during render so every money value below uses this workspace's currency.
+  setDisplayCurrency(activeBusiness?.currency);
 
   const activeBusinessHeaders = useMemo(
     () =>

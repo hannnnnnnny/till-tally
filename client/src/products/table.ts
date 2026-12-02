@@ -1,4 +1,5 @@
 import { type ProductLabel } from './types';
+import { createCurrencyFormatter } from '../lib/format';
 
 export const PRODUCT_STATUS_FILTERS: ProductLabel[] = [
   'Best Seller',
@@ -10,11 +11,9 @@ export const PRODUCT_STATUS_FILTERS: ProductLabel[] = [
   'Discount Candidate',
 ];
 
-const currencyFormatter = new Intl.NumberFormat('en-NZ', {
-  currency: 'NZD',
+const currencyFormatter = createCurrencyFormatter({
   maximumFractionDigits: 0,
   minimumFractionDigits: 0,
-  style: 'currency',
 });
 
 const percentFormatter = new Intl.NumberFormat('en-NZ', {

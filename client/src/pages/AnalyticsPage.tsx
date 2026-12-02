@@ -40,6 +40,7 @@ import { getDemoInfo } from '../config/demoInfo';
 import { PageHeader } from '../ui/PageLayout';
 import { InlineNotice, StatePanel } from '../ui/StatePanel';
 import { getActionClassName } from '../ui/layout';
+import { DEFAULT_TIMEZONE, isWorkspaceTimezone } from '../lib/timezones';
 
 type WorkspaceStatus =
   | 'idle'
@@ -210,7 +211,9 @@ export function AnalyticsPage() {
         activeBusinessHeaders,
         {
           question: cleanQuestion,
-          timezone: 'Pacific/Auckland',
+          timezone: isWorkspaceTimezone(activeBusiness?.timezone)
+            ? activeBusiness.timezone
+            : DEFAULT_TIMEZONE,
           ...(refinementPlan ? { currentPlan: refinementPlan } : {}),
         },
         { signal: controller.signal },
