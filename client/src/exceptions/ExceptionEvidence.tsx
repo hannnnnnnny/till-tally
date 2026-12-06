@@ -1,0 +1,60 @@
+import { ruleVersion, type ProductAssessment } from './rules';
+import type { WeeklyRow } from './weekly';
+
+function Source({ title, row }: { title: string; row?: WeeklyRow }) {
+  if (!row) return <p>{title}: no matched source row.</p>;
+  return (
+    <section className="rounded border p-3">
+      <h4 className="font-semibold">
+        {title} · {row.week}
+      </h4>
+      <p>
+        Matched weekly CSV row {row.row} · SKU {row.sku}
+      </p>
+      <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+        {Object.entries({
+          'Units shipped': row.shipped,
+          'Units returned': row.returned,
+          'Discounted sales (USD)': row.sales,
+          'Refunds (USD)': row.refunds,
+          'Net COGS (USD)': row.cogs,
+          'Measured stock (units)': row.stock,
+          'Inventory snapshot': row.snapshot,
+          'Supplier lead (days)': row.lead,
+        }).map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd className="font-semibold">{value ?? 'Missing'}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+export function ExceptionEvidence({ assessment: a }: { assessment: ProductAssessment }) {
+  return (
+    <section className="mt-4 space-y-3 border-t pt-4" aria-label={a.sku + ' evidence'}>
+      <h3 className="text-lg font-semibold">{a.sku} evidence</h3>
+      <p>
+        Rule version {ruleVersion}. Compare seven-day UTC periods ending {a.week} and {a.priorWeek}.
+      </p>
+      {a.findings.map((f) => (
+        <div key={f.rule}>
+          <h4 className="font-semibold">
+            {f.rule} · {f.severity.replace('_', ' ')}
+          </h4>
+          <p>{f.explanation}</p>
+          <p>{f.action}</p>
+        </div>
+      ))}
+      <p>
+        Cover assumes the latest week’s shipping rate continues. Returns use event dates and may
+        include units shipped in earlier weeks.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Source title="Current week" row={a.current} />
+        <Source title="Prior week" row={a.previous} />
+      </div>
+    </section>
+  );
+}
