@@ -11,6 +11,7 @@ import { useAuth } from './auth/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { BusinessProvider } from './businesses/BusinessContext';
 import { runtimeConfig } from './config/runtime';
+import { WeeklyDemo } from './exceptions/WeeklyDemo';
 import { LandingPage } from './landing/LandingPage';
 import { HelpPage } from './legal/HelpPage';
 import { PrivacyPage } from './legal/PrivacyPage';
@@ -39,6 +40,7 @@ export default function App() {
       <DemoBanner />
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        {runtimeConfig.isDemo && <Route path="/exceptions" element={<WeeklyDemo />} />}
         <Route path="/auth" element={<AuthRoute />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />

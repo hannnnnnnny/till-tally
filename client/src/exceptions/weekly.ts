@@ -1,0 +1,91 @@
+import type { CsvPreview, ColumnMapping } from '../imports/preview';
+
+export const fields = [
+  'sku',
+  'week_end',
+  'shipped',
+  'returned',
+  'sales',
+  'refunds',
+  'cogs',
+  'on_hand',
+  'snapshot_date',
+  'lead_days',
+] as const;
+const catalog = ['STOCK', 'RETURNS', 'UNKNOWN', 'CONTROL'];
+export type WeeklyRow = ReturnType<typeof readRow>;
+function date(value: string) {
+  const day = new Date(value + 'T00:00:00Z');
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    Number.isNaN(day.valueOf()) ||
+    day.toISOString().slice(0, 10) !== value
+  )
+    throw Error('Use a real date in YYYY-MM-DD format.');
+  return value;
+}
+function readRow(values: Record<(typeof fields)[number], string>, row: number) {
+  function number(field: (typeof fields)[number], integer = false) {
+    const value = values[field];
+    if (
+      !/^\d+(\.\d{1,2})?$/.test(value) ||
+      !Number.isSafeInteger(Math.round(Number(value) * 100)) ||
+      (integer && !Number.isInteger(Number(value)))
+    )
+      throw Error(
+        'Check ' +
+          field +
+          ' on row ' +
+          row +
+          '. Enter a nonnegative ' +
+          (integer ? 'whole number.' : 'amount.'),
+      );
+    return Number(value);
+  }
+  if (!catalog.includes(values.sku))
+    throw Error('Unknown synthetic SKU on row ' + row + '. Use a SKU from the sample.');
+  const week = date(values.week_end);
+  if (new Date(week + 'T00:00:00Z').getUTCDay() !== 0) throw Error('Weeks must end on Sunday.');
+  const lead = values.lead_days ? number('lead_days', true) : null;
+  if (lead === 0) throw Error('Lead time must be positive or blank.');
+  return {
+    sku: values.sku,
+    week,
+    shipped: number('shipped', true),
+    returned: number('returned', true),
+    sales: number('sales'),
+    refunds: number('refunds'),
+    cogs: values.cogs ? number('cogs') : null,
+    stock: values.on_hand ? number('on_hand', true) : null,
+    snapshot: values.snapshot_date ? date(values.snapshot_date) : null,
+    lead,
+    row,
+  };
+}
+export function appendWeek(existing: WeeklyRow[], preview: CsvPreview, mapping: ColumnMapping) {
+  if (!preview.rowsTotal || preview.rowsTotal > 1000)
+    throw Error('Choose a CSV with 1–1,000 data rows.');
+  const indices = fields.map((field) => preview.headers.indexOf(mapping[field] ?? ''));
+  if (
+    indices.includes(-1) ||
+    new Set(indices).size !== fields.length ||
+    new Set(preview.headers).size !== preview.headers.length
+  )
+    throw Error('Map each field to a distinct, uniquely named column.');
+  const seen = new Set(existing.map((r) => r.week + '/' + r.sku));
+  const incoming = preview.dataRows.map((cells, i) => {
+    const values = Object.fromEntries(
+      fields.map((field, j) => [field, cells[indices[j]] ?? '']),
+    ) as Record<(typeof fields)[number], string>;
+    const row = readRow(values, i + 2);
+    const key = row.week + '/' + row.sku;
+    if (seen.has(key))
+      throw Error(
+        'Duplicate SKU and week on row ' + (i + 2) + '. This week may already be imported.',
+      );
+    seen.add(key);
+    return row;
+  });
+  if (new Set(incoming.map((r) => r.week)).size !== 1) throw Error('Import one week per file.');
+  return [...existing, ...incoming];
+}

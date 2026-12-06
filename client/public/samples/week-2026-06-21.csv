@@ -1,0 +1,5 @@
+sku,week_end,shipped,returned,sales,refunds,cogs,on_hand,snapshot_date,lead_days
+STOCK,2026-06-21,28,0,280,0,140,40,2026-06-21,7
+RETURNS,2026-06-21,28,0,280,0,140,40,2026-06-21,7
+UNKNOWN,2026-06-21,28,0,280,0,140,40,2026-06-21,
+CONTROL,2026-06-21,28,0,280,0,140,40,2026-06-21,7

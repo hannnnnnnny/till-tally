@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react';
+import { runtimeConfig } from '../config/runtime';
+import { createCsvPreview, type ColumnMapping, type CsvPreview } from '../imports/preview';
+import { appendWeek, fields, type WeeklyRow } from './weekly';
+
+const defaultMapping = Object.fromEntries(fields.map((k) => [k, k]));
+const samples = ['2026-06-07', '2026-06-14', '2026-06-21'];
+const sampleUrl = (day: string) => runtimeConfig.assetUrl('samples/week-' + day + '.csv');
+async function seed() {
+  let rows: WeeklyRow[] = [];
+  for (const day of samples.slice(0, 2)) {
+    const result = await fetch(sampleUrl(day));
+    if (!result.ok) throw Error('Sample data unavailable. Reload to retry.');
+    const file = new File([await result.text()], day + '.csv');
+    rows = appendWeek(rows, await createCsvPreview(file), defaultMapping);
+  }
+  return rows;
+}
+export function WeeklyDemo() {
+  const [samplesData, setSamplesData] = useState<WeeklyRow[] | null>(null);
+  const [rows, setRows] = useState<WeeklyRow[]>([]);
+  const [preview, setPreview] = useState<CsvPreview | null>(null);
+  const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let active = true;
+    seed()
+      .then((result) => {
+        if (active) {
+          setSamplesData(result);
+          setRows(result);
+        }
+      })
+      .catch(() => {
+        if (active) setNotice('Sample data unavailable. Reload to retry.');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function previewFile(file: File) {
+    setPreview(null);
+    setBusy(true);
+    setNotice('');
+    try {
+      if (!file.name.toLowerCase().endsWith('.csv') || file.size > 256 * 1024)
+        throw Error('Choose a .csv file of 256 KiB or less.');
+      const data = await createCsvPreview(file, { strictWidth: true });
+      setPreview(data);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : 'Unable to read CSV.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  function apply() {
+    if (!preview) return;
+    try {
+      const result = appendWeek(rows, preview, mapping);
+      setRows(result);
+      setNotice(
+        'Imported ' + preview.rowsTotal + ' rows. Your mapping is ready for the next week.',
+      );
+      setPreview(null);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : 'Import failed.');
+    }
+  }
+  return (
+    <main className="mx-auto max-w-4xl space-y-6 p-6 text-slate-900">
+      <h1 className="text-3xl font-bold">Weekly retail exceptions</h1>
+      <p>Synthetic demo · Changes stay in this page and clear on reload.</p>
+      {samplesData ? <p>{rows.length} matched weekly rows</p> : <p>Loading sample weeks…</p>}
+      <section className="space-y-3 rounded-xl border bg-white p-5">
+        <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
+        <a className="underline" href={sampleUrl(samples[2])} download>
+          Download the next synthetic week
+        </a>
+        <label className="block">
+          Choose a synthetic or sanitized weekly CSV
+          <input
+            className="block"
+            type="file"
+            accept=".csv"
+            disabled={busy || !samplesData}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void previewFile(file);
+            }}
+          />
+        </label>
+        {preview && (
+          <>
+            <p>{preview.rowsTotal} rows available. Confirm the column mapping.</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {fields.map((field) => (
+                <label key={field}>
+                  {field}{' '}
+                  <select
+                    value={preview.headers.includes(mapping[field]) ? mapping[field] : ''}
+                    onChange={(e) => setMapping({ ...mapping, [field]: e.target.value })}
+                  >
+                    <option value="">Choose column</option>
+                    {preview.headers.map((h, i) => (
+                      <option key={i}>{h}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <button className="rounded bg-slate-900 p-2 text-white" onClick={apply}>
+              Apply weekly import
+            </button>
+          </>
+        )}
+        <p role="status">{notice}</p>
+      </section>
+      <button
+        className="underline"
+        disabled={!samplesData || busy}
+        onClick={() => {
+          if (samplesData) setRows(samplesData);
+          setMapping(defaultMapping);
+          setPreview(null);
+          setNotice('Restored both sample weeks.');
+        }}
+      >
+        Reset demo
+      </button>
+    </main>
+  );
+}
