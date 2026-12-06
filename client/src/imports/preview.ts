@@ -112,13 +112,21 @@ const HEADER_ALIASES: Record<ImportType, Map<string, string>> = {
   }),
 };
 
-export async function createCsvPreview(file: File): Promise<CsvPreview> {
+export async function createCsvPreview(
+  file: File,
+  options: { strictWidth?: boolean } = {},
+): Promise<CsvPreview> {
   const rows = parseCsvRows(await file.text());
   const rawHeaders = rows[0] ?? [];
   const headers = rawHeaders.map((header, index) => header.trim() || `Column ${index + 1}`);
 
   if (headers.length === 0 || headers.every((header) => header.startsWith('Column '))) {
     throw new Error('CSV must include a header row');
+  }
+
+  if (options.strictWidth) {
+    const invalid = rows.findIndex((row) => row.length !== headers.length);
+    if (invalid >= 0) throw new Error('Column count differs from header on row ' + (invalid + 1));
   }
 
   const dataRows = rows.slice(1).map((row) => padRow(row, headers.length));
