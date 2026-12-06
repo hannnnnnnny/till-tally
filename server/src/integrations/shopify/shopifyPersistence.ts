@@ -5,6 +5,9 @@ import { type OrderDecision, type SyncedOrder, type SyncedProduct } from './shop
 
 const money = (value: number) => value.toFixed(2);
 const toDate = (value: string) => new Date(`${value}T00:00:00.000Z`);
+const orderKey = (shopDomain: string, shopifyId: string) => `${shopDomain}:${shopifyId}`;
+
+export class ShopifySyncDataError extends Error {}
 
 // Existing products with the same SKU (for example from a CSV import) are updated, not duplicated.
 export async function saveProducts(
@@ -13,18 +16,19 @@ export async function saveProducts(
   products: SyncedProduct[],
 ): Promise<void> {
   await prisma.$transaction(
-    products.map(({ hasCost: _hasCost, ...product }) => {
-      const fields = { ...product, importJobId, costPrice: money(product.costPrice) };
+    products.map(({ costPrice, ...product }) => {
+      const fields = { ...product, importJobId };
+      const knownCost = costPrice === null ? {} : { costPrice: money(costPrice) };
       return prisma.product.upsert({
         where: { businessId_sku: { businessId, sku: product.sku } },
-        create: { businessId, ...fields },
-        update: fields,
+        create: { businessId, ...fields, ...knownCost },
+        update: { ...fields, ...knownCost },
       });
     }),
   );
 }
 
-type ProductRef = { id: string; costPrice: Prisma.Decimal };
+type ProductRef = { id: string; costPrice: Prisma.Decimal | null };
 
 async function productsForOrders(businessId: string, orders: SyncedOrder[]) {
   const skus = [...new Set(orders.flatMap((order) => order.items.map((item) => item.sku)))];
@@ -39,13 +43,18 @@ async function productsForOrders(businessId: string, orders: SyncedOrder[]) {
 function itemRows(order: SyncedOrder, products: Map<string, ProductRef>) {
   return order.items.map((item) => {
     const product = products.get(item.sku);
+    if (product?.costPrice == null) {
+      throw new ShopifySyncDataError(
+        `Insufficient cost data for SKU ${item.sku} in order ${order.orderNumber}. Add its cost in Shopify or TillTally and sync again.`,
+      );
+    }
     return {
       sku: item.sku,
       quantity: item.quantity,
       unitPrice: money(item.unitPrice),
       totalPrice: money(item.totalPrice),
-      costPrice: product ? product.costPrice.toFixed(2) : '0.00',
-      productId: product?.id ?? null,
+      costPrice: product.costPrice.toFixed(2),
+      productId: product.id,
     };
   });
 }
@@ -56,8 +65,30 @@ async function upsertOrder(
   importJobId: string,
   order: SyncedOrder,
   products: Map<string, ProductRef>,
+  shopDomain: string,
 ): Promise<void> {
+  const shopifyOrderKey = orderKey(shopDomain, order.shopifyId);
+  const where = { businessId_shopifyOrderKey: { businessId, shopifyOrderKey } };
+  const existing = await tx.order.findUnique({ where, select: { id: true } });
+  if (!existing) {
+    const csvMatch = await tx.order.findFirst({
+      where: {
+        businessId,
+        channel: 'SHOPIFY',
+        orderNumber: order.orderNumber,
+        shopifyOrderKey: null,
+      },
+      select: { id: true },
+    });
+    if (csvMatch) {
+      throw new ShopifySyncDataError(
+        `Shopify order ${order.orderNumber} already exists as a CSV import. Reconcile it before syncing to avoid double counting.`,
+      );
+    }
+  }
+
   const fields = {
+    orderNumber: order.orderNumber,
     importJobId,
     orderDate: toDate(order.orderDate),
     channel: 'SHOPIFY' as const,
@@ -65,8 +96,8 @@ async function upsertOrder(
     discountAmount: money(order.discountAmount),
   };
   const saved = await tx.order.upsert({
-    where: { businessId_orderNumber: { businessId, orderNumber: order.orderNumber } },
-    create: { businessId, orderNumber: order.orderNumber, ...fields },
+    where,
+    create: { businessId, shopifyOrderKey, ...fields },
     update: fields,
     select: { id: true },
   });
@@ -93,17 +124,20 @@ export async function saveOrders(
   businessId: string,
   importJobId: string,
   decisions: OrderDecision[],
+  shopDomain: string,
 ): Promise<{ saved: number; removed: number }> {
   const upserts = decisions.flatMap((d) => (d.kind === 'upsert' ? [d.order] : []));
-  const removals = decisions.flatMap((d) => (d.kind === 'remove' ? [d.orderNumber] : []));
+  const removals = decisions.flatMap((d) =>
+    d.kind === 'remove' ? [orderKey(shopDomain, d.shopifyId)] : [],
+  );
   const products = await productsForOrders(businessId, upserts);
 
   return prisma.$transaction(async (tx) => {
     const { count: removed } = await tx.order.deleteMany({
-      where: { businessId, orderNumber: { in: removals } },
+      where: { businessId, channel: 'SHOPIFY', shopifyOrderKey: { in: removals } },
     });
     for (const order of upserts) {
-      await upsertOrder(tx, businessId, importJobId, order, products);
+      await upsertOrder(tx, businessId, importJobId, order, products, shopDomain);
     }
     await advanceProductLastSoldDates(tx, businessId, latestSales(upserts, products));
     return { saved: upserts.length, removed };

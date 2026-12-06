@@ -5,7 +5,7 @@ import { logger } from '../../observability/logger';
 import { getSecretBox } from '../../security/secretBox';
 import { ShopifyApiError, shopifyGraphql } from './shopifyClient';
 import { decideOrder, mapVariant, TRUNCATION_NOTE } from './shopifyMapping';
-import { saveOrders, saveProducts } from './shopifyPersistence';
+import { saveOrders, saveProducts, ShopifySyncDataError } from './shopifyPersistence';
 import {
   ORDERS_QUERY,
   ordersSearch,
@@ -120,7 +120,7 @@ async function syncProducts(ctx: SyncContext, jobs: string[]): Promise<number> {
       ),
     async (page) => {
       const products = page.nodes.map(mapVariant);
-      missingCost += products.filter((product) => !product.hasCost).length;
+      missingCost += products.filter((product) => product.costPrice === null).length;
       await saveProducts(ctx.businessId, jobId, products);
       count += products.length;
     },
@@ -130,7 +130,7 @@ async function syncProducts(ctx: SyncContext, jobs: string[]): Promise<number> {
         warning(
           1,
           'cost_price',
-          `${missingCost} products have no cost per item in Shopify, so margin treats their cost as 0`,
+          `${missingCost} products have no cost per item in Shopify. Existing TillTally costs are kept; orders without a known cost are not imported.`,
         ),
       ]
     : [];
@@ -174,7 +174,7 @@ async function syncOrders(ctx: SyncContext, jobs: string[]) {
     async (orders) => {
       const decisions = orders.nodes.map((node) => decideOrder(node, ctx.timeZone));
       warnings.push(...orderWarnings(decisions, totals.seen));
-      const { saved, removed } = await saveOrders(ctx.businessId, jobId, decisions);
+      const { saved, removed } = await saveOrders(ctx.businessId, jobId, decisions, ctx.shopDomain);
       totals.seen += orders.nodes.length;
       totals.saved += saved;
       totals.removed += removed;
@@ -185,6 +185,7 @@ async function syncOrders(ctx: SyncContext, jobs: string[]) {
 }
 
 export function describeSyncError(error: unknown): string {
+  if (error instanceof ShopifySyncDataError) return error.message;
   if (error instanceof ShopifyApiError) {
     if (error.code === 'SHOPIFY_INVALID_TOKEN' || error.code === 'SHOPIFY_STORE_NOT_FOUND') {
       return `${error.message} Disconnect and reconnect Shopify with a new access token.`;
@@ -253,7 +254,7 @@ export async function performShopifySync(
     return { status: 'succeeded', products, orders: orders.saved, removedOrders: orders.removed };
   } catch (error) {
     const message = describeSyncError(error);
-    if (!(error instanceof ShopifyApiError))
+    if (!(error instanceof ShopifyApiError || error instanceof ShopifySyncDataError))
       logger.error({ err: error, businessId }, 'Shopify sync failed');
     await failJobs(jobs, message);
     await prisma.shopifyConnection.updateMany({

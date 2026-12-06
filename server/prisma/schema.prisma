@@ -127,7 +127,7 @@ model Product {
   name         String
   category     String?
   vendor       String?
-  costPrice    Decimal             @map("cost_price") @db.Decimal(12, 2)
+  costPrice    Decimal?            @map("cost_price") @db.Decimal(12, 2)
   currentStock Int                 @default(0) @map("current_stock")
   lastSoldAt   DateTime?           @map("last_sold_at") @db.Date
   importJobId  String?             @map("import_job_id")
@@ -148,6 +148,7 @@ model Order {
   businessId     String       @map("business_id")
   business       Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
   orderNumber    String       @map("order_number")
+  shopifyOrderKey String?     @map("shopify_order_key")
   orderDate      DateTime     @map("order_date") @db.Date
   channel        SalesChannel @default(OTHER)
   totalAmount    Decimal      @map("total_amount") @db.Decimal(12, 2)
@@ -158,7 +159,8 @@ model Order {
   items          OrderItem[]
   createdAt      DateTime     @default(now()) @map("created_at")
 
-  @@unique([businessId, orderNumber])
+  // CSV order numbers remain unique through a partial index in the migration.
+  @@unique([businessId, shopifyOrderKey])
   @@index([businessId, orderDate])
   @@index([businessId, channel])
   @@map("orders")

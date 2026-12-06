@@ -10,9 +10,8 @@ export type SyncedProduct = {
   name: string;
   category: string | null;
   vendor: string | null;
-  costPrice: number;
+  costPrice: number | null;
   currentStock: number;
-  hasCost: boolean;
 };
 
 export type SyncedOrderItem = {
@@ -23,6 +22,7 @@ export type SyncedOrderItem = {
 };
 
 export type SyncedOrder = {
+  shopifyId: string;
   orderNumber: string;
   orderDate: string;
   totalAmount: number;
@@ -34,7 +34,7 @@ export type SyncedOrder = {
 
 export type OrderDecision =
   | { kind: 'upsert'; order: SyncedOrder }
-  | { kind: 'remove'; orderNumber: string }
+  | { kind: 'remove'; shopifyId: string }
   | { kind: 'skip' };
 
 const NAME_LIMIT = 255;
@@ -52,6 +52,12 @@ function money(value: { shopMoney: { amount: string } } | { amount: string } | n
   return Number.isFinite(parsed) ? Math.max(0, Math.round(parsed * 100) / 100) : 0;
 }
 
+function mapCost(value: string | undefined): number | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed * 100) / 100 : null;
+}
+
 export function mapVariant(node: ShopifyVariantNode): SyncedProduct {
   const variantTitle = node.title.trim();
   const name =
@@ -63,9 +69,8 @@ export function mapVariant(node: ShopifyVariantNode): SyncedProduct {
     name: name.slice(0, NAME_LIMIT),
     category: node.product.productType?.trim() || null,
     vendor: node.product.vendor?.trim() || null,
-    costPrice: money(node.inventoryItem?.unitCost),
+    costPrice: mapCost(node.inventoryItem?.unitCost?.amount),
     currentStock: Math.trunc(node.inventoryQuantity ?? 0),
-    hasCost: Boolean(node.inventoryItem?.unitCost),
   };
 }
 
@@ -94,13 +99,17 @@ function mapLineItem(node: ShopifyLineItemNode): SyncedOrderItem | null {
 
 export function decideOrder(node: ShopifyOrderNode, timeZone: string): OrderDecision {
   if (node.test) return { kind: 'skip' };
-  if (node.cancelledAt) return { kind: 'remove', orderNumber: node.name };
+  if (!node.id?.startsWith('gid://shopify/Order/')) {
+    throw new Error('Shopify did not return a valid order ID');
+  }
+  if (node.cancelledAt) return { kind: 'remove', shopifyId: node.id };
 
   const items = node.lineItems.nodes.map(mapLineItem);
   const kept = items.filter((item): item is SyncedOrderItem => item !== null);
   return {
     kind: 'upsert',
     order: {
+      shopifyId: node.id,
       orderNumber: node.name,
       orderDate: dateInTimeZone(node.processedAt ?? node.createdAt, timeZone),
       totalAmount: money(node.currentTotalPriceSet),

@@ -17,6 +17,7 @@ function variant(overrides: Partial<ShopifyVariantNode> = {}): ShopifyVariantNod
 
 function order(overrides: Partial<ShopifyOrderNode> = {}): ShopifyOrderNode {
   return {
+    id: 'gid://shopify/Order/1001',
     name: '#1001',
     processedAt: '2026-11-30T12:30:00Z',
     createdAt: '2026-11-30T12:00:00Z',
@@ -58,7 +59,6 @@ describe('mapVariant', () => {
       vendor: 'Kiwi Knits',
       costPrice: 18.5,
       currentStock: 7,
-      hasCost: true,
     });
   });
 
@@ -68,8 +68,22 @@ describe('mapVariant', () => {
     );
     assert.equal(mapped.sku, 'shopify-4401');
     assert.equal(mapped.name, 'Merino Tee');
-    assert.equal(mapped.costPrice, 0);
-    assert.equal(mapped.hasCost, false);
+    assert.equal(mapped.costPrice, null);
+  });
+
+  it('distinguishes explicit zero cost from absent or invalid cost', () => {
+    assert.equal(
+      mapVariant(variant({ inventoryItem: { unitCost: { amount: '0' } } })).costPrice,
+      0,
+    );
+    assert.equal(
+      mapVariant(variant({ inventoryItem: { unitCost: { amount: '' } } })).costPrice,
+      null,
+    );
+    assert.equal(
+      mapVariant(variant({ inventoryItem: { unitCost: { amount: '-1' } } })).costPrice,
+      null,
+    );
   });
 
   it('keeps negative stock (oversold) as reported', () => {
@@ -109,7 +123,7 @@ describe('decideOrder', () => {
     assert.deepEqual(decideOrder(order({ test: true }), 'UTC'), { kind: 'skip' });
     assert.deepEqual(decideOrder(order({ cancelledAt: '2026-12-01T00:00:00Z' }), 'UTC'), {
       kind: 'remove',
-      orderNumber: '#1001',
+      shopifyId: 'gid://shopify/Order/1001',
     });
   });
 });

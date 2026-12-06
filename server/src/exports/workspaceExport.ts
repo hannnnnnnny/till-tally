@@ -18,7 +18,7 @@ async function productFiles(businessId: string) {
         p.name,
         p.category,
         p.vendor,
-        p.costPrice.toString(),
+        p.costPrice?.toString() ?? '',
         p.currentStock,
         dateOnly(p.lastSoldAt),
       ]),

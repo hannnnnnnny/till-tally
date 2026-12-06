@@ -49,7 +49,11 @@ export async function importOrdersCsvFile(input: ImportOrdersInput): Promise<Imp
   const validation = validateOrdersCsv(csvText);
 
   const orderNumbers = validation.validRows.map((row) => row.orderNumber);
-  const existingOrderNumbers = await findExistingOrderNumbers(input.businessId, orderNumbers);
+  const existingOrderNumbers = await findExistingOrderNumbers(
+    input.businessId,
+    orderNumbers,
+    validation.validRows,
+  );
   const productsBySku = await findProductsBySku(input.businessId, validation.validRows);
   const plan = buildOrderImportPlan(validation, existingOrderNumbers, productsBySku);
   const importJob = await createImportJobWithOrders(
@@ -147,6 +151,7 @@ export function buildOrderImportPlan(
 async function findExistingOrderNumbers(
   businessId: string,
   orderNumbers: string[],
+  rows: OrderImportRow[],
 ): Promise<Set<string>> {
   if (orderNumbers.length === 0) {
     return new Set<string>();
@@ -159,12 +164,22 @@ async function findExistingOrderNumbers(
         in: orderNumbers,
       },
     },
-    select: {
-      orderNumber: true,
-    },
+    select: { orderNumber: true, shopifyOrderKey: true },
   });
 
-  return new Set(existingOrders.map((order) => order.orderNumber));
+  const syncedNames = new Set(
+    existingOrders
+      .filter((order) => order.shopifyOrderKey !== null)
+      .map((order) => order.orderNumber),
+  );
+  return new Set([
+    ...existingOrders
+      .filter((order) => order.shopifyOrderKey === null)
+      .map((order) => order.orderNumber),
+    ...rows
+      .filter((row) => row.channel === 'SHOPIFY' && syncedNames.has(row.orderNumber))
+      .map((row) => row.orderNumber),
+  ]);
 }
 
 async function findProductsBySku(

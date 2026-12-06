@@ -25,6 +25,7 @@ export type ShopifyLineItemNode = {
 };
 
 export type ShopifyOrderNode = {
+  id: string;
   name: string;
   processedAt: string | null;
   createdAt: string;
@@ -58,7 +59,7 @@ export const ORDERS_QUERY = `query TillTallyOrders($cursor: String, $query: Stri
   orders(first: ${ORDERS_PAGE_SIZE}, after: $cursor, query: $query, sortKey: UPDATED_AT) {
     pageInfo { hasNextPage endCursor }
     nodes {
-      name processedAt createdAt cancelledAt test
+      id name processedAt createdAt cancelledAt test
       currentTotalPriceSet { shopMoney { amount } }
       currentTotalDiscountsSet { shopMoney { amount } }
       lineItems(first: ${LINE_ITEMS_PER_ORDER}) {
