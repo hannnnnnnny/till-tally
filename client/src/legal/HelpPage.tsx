@@ -8,6 +8,11 @@ const FAQ: Array<{ question: string; answer: string }> = [
       'Orders (optionally with line items) and products as CSV files up to 25 MB. Most POS and e-commerce exports work: TillTally recognises common column names and lets you map the rest. Download a template from the Imports page if you are starting from scratch.',
   },
   {
+    question: 'How does the Shopify connection work?',
+    answer:
+      'An admin connects the store on the Imports page with an Admin API token from a Shopify custom app (read-only scopes). Each sync refreshes every product’s stock and cost and brings in new or changed orders; cancelled orders are removed and test orders ignored. Every sync appears in import history. Disconnecting deletes the token straight away.',
+  },
+  {
     question: 'A row failed validation. What now?',
     answer:
       'Open “Fix row” in the row review to correct the value in place, or skip the invalid rows. Nothing is imported until you confirm, and every import is listed in import history with its issues.',

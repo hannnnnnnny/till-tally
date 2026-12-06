@@ -32,7 +32,8 @@ export type AuditAction =
   | 'business.sample_data_loaded'
   | 'business.settings_updated'
   | 'integration.shopify_connected'
-  | 'integration.shopify_disconnected';
+  | 'integration.shopify_disconnected'
+  | 'integration.shopify_sync_started';
 
 export type AuditEventInput = {
   action: AuditAction;
