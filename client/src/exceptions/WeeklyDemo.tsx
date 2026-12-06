@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { runtimeConfig } from '../config/runtime';
 import { createCsvPreview, type ColumnMapping, type CsvPreview } from '../imports/preview';
+import { checkUpload, checkPreview } from './importLimits';
 import { ExceptionQueue } from './ExceptionQueue';
 import { appendWeek, fields, type WeeklyRow } from './weekly';
 
@@ -23,6 +24,7 @@ export function WeeklyDemo() {
   const [preview, setPreview] = useState<CsvPreview | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
   const [notice, setNotice] = useState('');
+  const attempts = useRef<number[]>([]);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
@@ -45,9 +47,9 @@ export function WeeklyDemo() {
     setBusy(true);
     setNotice('');
     try {
-      if (!file.name.toLowerCase().endsWith('.csv') || file.size > 256 * 1024)
-        throw Error('Choose a .csv file of 256 KiB or less.');
+      attempts.current = checkUpload(file, attempts.current);
       const data = await createCsvPreview(file, { strictWidth: true });
+      checkPreview(data);
       setPreview(data);
     } catch (e) {
       setNotice(e instanceof Error ? e.message : 'Unable to read CSV.');
