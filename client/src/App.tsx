@@ -39,7 +39,8 @@ export default function App() {
     <Router>
       <DemoBanner />
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={runtimeConfig.isDemo ? <WeeklyDemo /> : <LandingPage />} />
+        {runtimeConfig.isDemo && <Route path="/overview" element={<LandingPage />} />}
         {runtimeConfig.isDemo && <Route path="/exceptions" element={<WeeklyDemo />} />}
         <Route path="/auth" element={<AuthRoute />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />

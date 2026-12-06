@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 test('walks the demo from landing to a saved analytics report on mobile', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#/overview');
   await expect(page.getByLabel('Demo mode notice')).toBeVisible();
 
   await page.getByRole('button', { name: 'Try the live demo' }).first().click();
