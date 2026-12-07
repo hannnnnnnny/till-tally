@@ -9,6 +9,10 @@
 
 Retail analytics without enterprise BI complexity. TillTally turns familiar CSV exports into revenue, margin, product, inventory and channel insights for small retailers, charity shops and independent e-commerce sellers.
 
+[Open the synthetic weekly exceptions demo](https://hannnnnnnny.github.io/till-tally/#/exceptions) · [Watch the 31-second walkthrough](https://hannnnnnnny.github.io/till-tally/verification/weekly-exceptions.mp4)
+
+Start with the red stock alert to see whether the sample shop has enough stock to last until its next delivery. The demo includes the next week's CSV to try as a guest.
+
 It is built around five practical questions:
 
 1. How much did we sell?

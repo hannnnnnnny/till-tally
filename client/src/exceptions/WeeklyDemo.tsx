@@ -73,11 +73,18 @@ export function WeeklyDemo() {
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-6 text-slate-900">
       <h1 className="text-3xl font-bold">Weekly retail exceptions</h1>
-      <p>Synthetic demo · Changes stay in this page and clear on reload.</p>
+      <p>
+        This demo opens with two weeks of sample data. Start with the first alert. Select the
+        product to see which numbers triggered it.
+      </p>
       {samplesData ? <p>{rows.length} matched weekly rows</p> : <p>Loading sample weeks…</p>}
       {samplesData && <ExceptionQueue rows={rows} />}
       <section className="space-y-3 rounded-xl border bg-white p-5">
         <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
+        <p>
+          To try another week, download the sample below. Choose that file, keep its suggested
+          columns and select <strong>Apply weekly import</strong>.
+        </p>
         <a className="underline" href={sampleUrl(samples[2])} download>
           Download the next synthetic week
         </a>
@@ -121,6 +128,9 @@ export function WeeklyDemo() {
         )}
         <p role="status">{notice}</p>
       </section>
+      <p>
+        Reset demo restores the two sample weeks and clears your imports. Reloading does the same.
+      </p>
       <button
         className="underline"
         disabled={!samplesData || busy}
