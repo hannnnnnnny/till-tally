@@ -1,5 +1,0 @@
-sku,week_end,shipped,returned,sales,refunds,cogs,on_hand,snapshot_date,lead_days
-STOCK,2026-06-14,28,0,280,0,140,12,2026-06-14,7
-RETURNS,2026-06-14,28,4,280,40,120,40,2026-06-14,7
-UNKNOWN,2026-06-14,28,0,280,0,140,40,2026-06-14,
-CONTROL,2026-06-14,28,0,280,0,140,40,2026-06-14,7
