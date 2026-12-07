@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { runtimeConfig } from '../config/runtime';
 import { createCsvPreview, type ColumnMapping, type CsvPreview } from '../imports/preview';
+import { ExceptionQueue } from './ExceptionQueue';
 import { appendWeek, fields, type WeeklyRow } from './weekly';
 
 const defaultMapping = Object.fromEntries(fields.map((k) => [k, k]));
@@ -72,6 +73,7 @@ export function WeeklyDemo() {
       <h1 className="text-3xl font-bold">Weekly retail exceptions</h1>
       <p>Synthetic demo · Changes stay in this page and clear on reload.</p>
       {samplesData ? <p>{rows.length} matched weekly rows</p> : <p>Loading sample weeks…</p>}
+      {samplesData && <ExceptionQueue rows={rows} />}
       <section className="space-y-3 rounded-xl border bg-white p-5">
         <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
         <a className="underline" href={sampleUrl(samples[2])} download>

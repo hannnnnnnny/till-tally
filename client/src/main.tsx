@@ -13,7 +13,10 @@ async function bootstrap(): Promise<void> {
 
   // This guest entry uses only its bundled weekly samples. It has no account
   // session or dependency on the legacy dashboard recording.
-  if (runtimeConfig.isDemo && window.location.hash.split('?')[0] === '#/exceptions') {
+  if (
+    runtimeConfig.isDemo &&
+    ['', '#/', '#/exceptions'].includes(window.location.hash.split('?')[0])
+  ) {
     const { WeeklyDemo } = await import('./exceptions/WeeklyDemo');
     createRoot(rootElement).render(
       <StrictMode>
