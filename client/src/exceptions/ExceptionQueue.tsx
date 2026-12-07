@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { ExceptionEvidence } from './ExceptionEvidence';
 import type { WeeklyRow } from './weekly';
-import { assess, priority, type ProductAssessment, type Severity } from './rules';
+import { assess, priority, type Severity } from './rules';
 const label: Record<Severity, string> = {
   red: 'Red · Stock risk',
   yellow: 'Yellow · Warning',
@@ -55,7 +56,7 @@ export function ExceptionQueue({ rows }: { rows: WeeklyRow[] }) {
                         <strong>{a.sku}</strong> · {first.rule}
                         <span className="block text-sm">{first.explanation}</span>
                       </button>
-                      {active?.sku === a.sku && <Detail assessment={a} />}
+                      {active?.sku === a.sku && <ExceptionEvidence assessment={a} />}
                     </li>
                   );
                 })}
@@ -64,15 +65,5 @@ export function ExceptionQueue({ rows }: { rows: WeeklyRow[] }) {
           );
         })}
     </section>
-  );
-}
-function Detail({ assessment: a }: { assessment: ProductAssessment }) {
-  return (
-    <div className="mt-3 border-t pt-3">
-      <h3 className="font-semibold">{a.sku} evidence</h3>
-      <p>
-        Week ending {a.week} compared with {a.priorWeek}.
-      </p>
-    </div>
   );
 }
