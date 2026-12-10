@@ -60,3 +60,15 @@ test('guest can investigate exceptions and reuse a weekly mapping on mobile', as
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await expect(products).toHaveCount(3);
 });
+
+test('raw Shopify exports do not replace the synthetic weekly evidence', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  for (const file of ['orders', 'inventory-all-states', 'inventory-available']) {
+    await page
+      .getByLabel('Choose a synthetic or sanitized weekly CSV')
+      .setInputFiles('sample-data/shopify/' + file + '.csv');
+    await page.getByRole('button', { name: 'Apply weekly import' }).click();
+    await expect(page.getByRole('status')).toContainText('Map each field');
+    await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  }
+});

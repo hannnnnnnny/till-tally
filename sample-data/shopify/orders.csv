@@ -1,0 +1,3 @@
+Name,Created at,Source,Total,Currency,Refunded Amount,Lineitem SKU,Lineitem quantity,Lineitem price,Lineitem fulfillment status,Location
+#DEMO-101,2026-06-12 12:00:00 +0000,pos,30.00,USD,5.00,STOCK,1,10.00,fulfilled,Demo Counter
+#DEMO-101,,,,,,RETURNS,1,20.00,pending,

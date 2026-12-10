@@ -163,3 +163,32 @@ test('explains that a non-CSV header row cannot be previewed', async ({ page }) 
   await expect(page.getByText('CSV file is empty')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Confirm import' })).toBeDisabled();
 });
+
+test('Shopify order suggestions keep POS location and refund amounts out of unrelated fields', async ({
+  page,
+}) => {
+  await mockImportsApi(page, { uploadedCsv: null, failUpload: false });
+  await page.goto('/imports');
+  await page.locator('#csv-file').setInputFiles('sample-data/shopify/orders.csv');
+  await page.getByRole('button', { name: 'Apply suggestions' }).click();
+  await expect(page.locator('#mapping-order_number')).toHaveValue('Name');
+  await expect(page.locator('#mapping-sku')).toHaveValue('Lineitem SKU');
+  for (const field of ['customer_region', 'cost_price', 'total_price']) {
+    await expect(page.locator('#mapping-' + field)).toHaveValue('');
+  }
+  await expect(page.getByRole('button', { name: 'Confirm import' })).toBeDisabled();
+});
+
+test('a prepared Shopify order summary passes Orders preview without line-item data', async ({
+  page,
+}) => {
+  await mockImportsApi(page, { uploadedCsv: null, failUpload: false });
+  await page.goto('/imports');
+  // One summary for the one invented POS order, reported on its UTC calendar date.
+  await chooseCsv(
+    page,
+    'order_number,order_date,channel,total_amount\n#DEMO-101,2026-06-12,IN_STORE,30.00',
+  );
+  await expect(page.getByText('All mapped rows passed preflight validation.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Confirm import' })).toBeEnabled();
+});
