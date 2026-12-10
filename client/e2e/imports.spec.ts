@@ -192,3 +192,20 @@ test('a prepared Shopify order summary passes Orders preview without line-item d
   await expect(page.getByText('All mapped rows passed preflight validation.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Confirm import' })).toBeEnabled();
 });
+
+test('Shopify inventory quantities never become product cost or sale dates', async ({ page }) => {
+  await mockImportsApi(page, { uploadedCsv: null, failUpload: false });
+  await page.goto('/imports');
+  await page.getByRole('button', { name: 'Products', exact: true }).click();
+  for (const format of ['all-states', 'available']) {
+    await page
+      .locator('#csv-file')
+      .setInputFiles('sample-data/shopify/inventory-' + format + '.csv');
+    await page.getByRole('button', { name: 'Apply suggestions' }).click();
+    await expect(page.locator('#mapping-sku')).toHaveValue('SKU');
+    for (const field of ['cost_price', 'current_stock', 'last_sold_at']) {
+      await expect(page.locator('#mapping-' + field)).toHaveValue('');
+    }
+    await expect(page.getByRole('button', { name: 'Confirm import' })).toBeDisabled();
+  }
+});

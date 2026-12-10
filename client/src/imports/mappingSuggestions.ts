@@ -1,6 +1,7 @@
 import {
   createDefaultColumnMapping,
   getImportFieldDefinitions,
+  getShopifyExportMapping,
   type ColumnMapping,
   type CsvPreview,
   type ImportFieldDefinition,
@@ -49,42 +50,12 @@ const FIELD_HEADER_HINTS: Record<ImportMode, Record<string, readonly string[]>> 
   },
 };
 
-const SHOPIFY_ORDER_HEADERS: Record<string, string> = {
-  order_number: 'Name',
-  order_date: 'Created at',
-  total_amount: 'Total',
-  channel: 'Source',
-  discount_amount: 'Discount Amount',
-  sku: 'Lineitem SKU',
-  quantity: 'Lineitem quantity',
-  unit_price: 'Lineitem price',
-};
-
 export function createMappingSuggestions(
   preview: CsvPreview,
   mode: ImportMode,
 ): MappingSuggestion[] {
-  // Shopify order-level and line-level amounts coexist on the same row. Numeric
-  // resemblance cannot identify unit cost, and Location identifies the selling POS.
-  if (
-    mode === 'ORDERS' &&
-    ['Name', 'Lineitem SKU', 'Lineitem quantity'].every((h) => preview.headers.includes(h))
-  ) {
-    return getImportFieldDefinitions(mode).flatMap((field) => {
-      const sourceHeader = SHOPIFY_ORDER_HEADERS[field.key];
-      return preview.headers.includes(sourceHeader)
-        ? [
-            {
-              field,
-              sourceHeader,
-              confidence: 'high' as const,
-              reason: 'Shopify order export header',
-            },
-          ]
-        : [];
-    });
-  }
-  const deterministicMapping = createDefaultColumnMapping(preview, mode);
+  const exportMapping = getShopifyExportMapping(preview.headers, mode);
+  const deterministicMapping = exportMapping ?? createDefaultColumnMapping(preview, mode);
   const selectedHeaders = new Set<string>();
   const suggestions: MappingSuggestion[] = [];
 
@@ -97,10 +68,12 @@ export function createMappingSuggestions(
         field,
         sourceHeader: deterministicHeader,
         confidence: 'high',
-        reason: 'Header alias match',
+        reason: exportMapping ? 'Shopify export header' : 'Header alias match',
       });
       continue;
     }
+
+    if (exportMapping) continue;
 
     const bestCandidate = getBestCandidate(field, preview, mode, selectedHeaders);
 
