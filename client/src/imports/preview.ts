@@ -154,7 +154,42 @@ export function getImportFieldDefinitions(mode: ImportMode): readonly ImportFiel
   return IMPORT_FIELD_DEFINITIONS[mode];
 }
 
+const SHOPIFY_ORDER_HEADERS: Record<string, string> = {
+  order_number: 'Name',
+  order_date: 'Created at',
+  total_amount: 'Total',
+  channel: 'Source',
+  discount_amount: 'Discount Amount',
+  sku: 'Lineitem SKU',
+  quantity: 'Lineitem quantity',
+  unit_price: 'Lineitem price',
+};
+
+// A single Shopify file can contain sale prices, refund amounts and inventory
+// counts. Never infer costs, dates or locations from those values.
+export function getShopifyExportMapping(headers: string[], mode: ImportMode): ColumnMapping | null {
+  const orders = ['Name', 'Lineitem SKU', 'Lineitem quantity'].every((h) => headers.includes(h));
+  const inventory =
+    (headers.includes('Location') && headers.includes('On hand (current)')) ||
+    (headers.includes('Handle') &&
+      headers.some((h) => /^Option ?1 Value$/i.test(h)) &&
+      !headers.includes('Variant SKU'));
+  if (!orders && !inventory) return null;
+  const fields =
+    orders && mode === 'ORDERS'
+      ? SHOPIFY_ORDER_HEADERS
+      : inventory && mode === 'PRODUCTS'
+        ? { sku: 'SKU', name: 'Title' }
+        : {};
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, header]) => headers.includes(header)),
+  );
+}
+
 export function createDefaultColumnMapping(preview: CsvPreview, mode: ImportMode): ColumnMapping {
+  const exportMapping = getShopifyExportMapping(preview.headers, mode);
+  if (exportMapping) return exportMapping;
+
   const selectedHeaders = new Set<string>();
   const mappedHeaders = preview.headers.map((header) => ({
     header,

@@ -1,6 +1,7 @@
 import {
   createDefaultColumnMapping,
   getImportFieldDefinitions,
+  getShopifyExportMapping,
   type ColumnMapping,
   type CsvPreview,
   type ImportFieldDefinition,
@@ -53,7 +54,8 @@ export function createMappingSuggestions(
   preview: CsvPreview,
   mode: ImportMode,
 ): MappingSuggestion[] {
-  const deterministicMapping = createDefaultColumnMapping(preview, mode);
+  const exportMapping = getShopifyExportMapping(preview.headers, mode);
+  const deterministicMapping = exportMapping ?? createDefaultColumnMapping(preview, mode);
   const selectedHeaders = new Set<string>();
   const suggestions: MappingSuggestion[] = [];
 
@@ -66,10 +68,12 @@ export function createMappingSuggestions(
         field,
         sourceHeader: deterministicHeader,
         confidence: 'high',
-        reason: 'Header alias match',
+        reason: exportMapping ? 'Shopify export header' : 'Header alias match',
       });
       continue;
     }
+
+    if (exportMapping) continue;
 
     const bestCandidate = getBestCandidate(field, preview, mode, selectedHeaders);
 
