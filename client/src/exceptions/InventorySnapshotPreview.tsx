@@ -1,0 +1,133 @@
+import { useRef, useState } from 'react';
+import sample from '../../../../sample-data/shopify/inventory-all-states.csv?raw';
+import { checkUpload } from './importLimits';
+import { readSnapshot, selectSnapshot, type SnapshotFile } from './inventorySnapshot';
+
+export function InventorySnapshotPreview() {
+  const [file, setFile] = useState<SnapshotFile | null>(null);
+  const [location, setLocation] = useState('');
+  const [date, setDate] = useState('');
+  const [error, setError] = useState('');
+  const [rows, setRows] = useState<ReturnType<typeof selectSnapshot> | null>(null);
+  const request = useRef(0),
+    attempts = useRef<number[]>([]);
+  async function load(input: File) {
+    const id = ++request.current;
+    setRows(null);
+    setFile(null);
+    setLocation('');
+    setDate('');
+    setError('');
+    try {
+      attempts.current = checkUpload(input, attempts.current);
+      const data = await readSnapshot(input);
+      if (id === request.current) setFile(data);
+    } catch (e) {
+      if (id === request.current) setError(e instanceof Error ? e.message : 'Unable to read CSV.');
+    }
+  }
+  function preview() {
+    if (!file) return;
+    try {
+      setRows(selectSnapshot(file, location, date));
+      setError('');
+    } catch (e) {
+      setRows(null);
+      setError(e instanceof Error ? e.message : 'Unable to preview counts.');
+    }
+  }
+  return (
+    <section
+      aria-label="Shopify inventory preview"
+      className="space-y-3 rounded-xl border bg-white p-5"
+    >
+      <h2 className="text-xl font-semibold">Shopify inventory preview</h2>
+      <p>
+        Compare counted stock with units available to sell at one location. Use the sample or choose
+        a synthetic Shopify All states CSV. This preview stays in this tab.
+      </p>
+      <button
+        className="underline"
+        onClick={() => void load(new File([sample], 'sample.csv', { type: 'text/csv' }))}
+      >
+        Use sample inventory
+      </button>
+      <label className="block">
+        Synthetic All states CSV
+        <input
+          className="block"
+          type="file"
+          accept=".csv"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) void load(f);
+          }}
+        />
+      </label>
+      {file && (
+        <>
+          <label className="block">
+            Inventory location{' '}
+            <select
+              value={location}
+              onChange={(e) => {
+                setLocation(e.target.value);
+                setRows(null);
+                setError('');
+              }}
+            >
+              <option value="">Choose a location</option>
+              {file.locations.map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            Stock-count date{' '}
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => {
+                setDate(e.target.value);
+                setRows(null);
+                setError('');
+              }}
+            />
+          </label>
+          <button
+            className="rounded bg-slate-900 p-2 text-white disabled:opacity-50"
+            disabled={!location || !date}
+            onClick={preview}
+          >
+            Preview counts
+          </button>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {rows && (
+        <table className="w-full text-left">
+          <caption className="text-left font-semibold">
+            {location} · {date}
+          </caption>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>On hand (current)</th>
+              <th>Available to sell</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.sku}>
+                <th scope="row">{r.sku}</th>
+                <td>{r.onHand}</td>
+                <td>{r.available}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}

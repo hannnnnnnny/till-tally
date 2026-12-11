@@ -14,6 +14,8 @@ This portfolio demo uses synthetic weekly USD aggregates and a four-SKU catalog.
 
 **For the guest exception queue, use the included synthetic week.** Its file chooser expects one complete week per file and one row per known demo SKU. Renaming columns saves a mapping; it cannot group order lines, join inventory locations, or establish when stock was counted. The weekly route keeps its data in the page and reads no records from workspace imports or Shopify sync.
 
+**For a read-only stock snapshot**, open **Shopify inventory preview** on the guest page. Choose **Use sample inventory** or select a synthetic English All states CSV. Select one location and enter the date the stock was counted. **Preview counts** shows current on-hand and available units for unique demo SKUs at that location. A missing count or ambiguous match rejects the selected snapshot. Changing the file, location or date clears the displayed result. The preview runs independently of weekly imports.
+
 **For order records in a signed-in workspace**, open **Imports → Orders**, choose a sanitized CSV, then select **Apply suggestions** and inspect the preview. For an English Shopify Orders file with Name, Lineitem SKU and Lineitem quantity, the suggestions identify the order number, order date, source, order total and available line identifiers, quantities and prices. A suggested column still has to pass validation.
 
 - An order-summary import accepts one row per unique order, a verified calendar date in YYYY-MM-DD format, a channel and an order total. Omit item fields for summaries. Shopify timestamps need a deliberate reporting-date choice. Review the channel: raw web and pos source values fall back to OTHER unless explicitly translated. Preserve the order total once.
