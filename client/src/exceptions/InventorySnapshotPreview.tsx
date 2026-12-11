@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import sample from '../../../../sample-data/shopify/inventory-all-states.csv?raw';
+import sample from '../../../sample-data/shopify/inventory-all-states.csv?raw';
 import { checkUpload } from './importLimits';
 import { readSnapshot, selectSnapshot, type SnapshotFile } from './inventorySnapshot';
 
