@@ -12,7 +12,7 @@ export const fields = [
   'snapshot_date',
   'lead_days',
 ] as const;
-const catalog = ['STOCK', 'RETURNS', 'UNKNOWN', 'CONTROL'];
+export const catalog = ['STOCK', 'RETURNS', 'UNKNOWN', 'CONTROL'];
 export type WeeklyRow = ReturnType<typeof readRow>;
 function date(value: string) {
   const day = new Date(value + 'T00:00:00Z');

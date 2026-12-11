@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { runtimeConfig } from '../config/runtime';
 import { createCsvPreview, type ColumnMapping, type CsvPreview } from '../imports/preview';
 import { checkUpload, checkPreview } from './importLimits';
+import { InventorySnapshotPreview } from './InventorySnapshotPreview';
 import { ExceptionQueue } from './ExceptionQueue';
 import { appendWeek, fields, type WeeklyRow } from './weekly';
 
@@ -25,6 +26,7 @@ export function WeeklyDemo() {
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
   const [notice, setNotice] = useState('');
   const attempts = useRef<number[]>([]);
+  const [resetCount, setResetCount] = useState(0);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
@@ -128,6 +130,7 @@ export function WeeklyDemo() {
         )}
         <p role="status">{notice}</p>
       </section>
+      <InventorySnapshotPreview key={resetCount} />
       <p>
         Reset demo restores the two sample weeks and clears your imports. Reloading does the same.
       </p>
@@ -136,6 +139,7 @@ export function WeeklyDemo() {
         disabled={!samplesData || busy}
         onClick={() => {
           if (samplesData) setRows(samplesData);
+          setResetCount((count) => count + 1);
           setMapping(defaultMapping);
           setPreview(null);
           setNotice('Restored both sample weeks.');
