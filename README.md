@@ -13,6 +13,8 @@ Retail analytics without enterprise BI complexity. TillTally turns familiar CSV 
 
 Start with the red stock alert to see whether the sample shop has enough stock to last until its next delivery. The demo includes the next week's CSV to try as a guest.
 
+[Check for double-counted Trade Me sales before combining exports](#counting-shopify-and-trade-me-sales-once).
+
 It is built around five practical questions:
 
 1. How much did we sell?
@@ -271,6 +273,26 @@ till-tally/
 - CSV uploads enforce type and size limits, generated filenames and stripped paths.
 - Import templates avoid customer PII such as names, emails, addresses and payment details.
 - Analytics plans are validated before execution and recorded for auditability.
+
+## Counting Shopify and Trade Me sales once
+
+If Trade Runner sends your Trade Me sales to Shopify, a single purchase can appear in both places. For a weekly tally, use one source when you have verified that it covers all the sales you want to count. If you need both sources, check the original orders before adding their amounts together. The weekly demo expects you to do this check yourself.
+
+Trade Runner creates a Shopify order for the Trade Me sale. On that Shopify order, the `trademe` tag identifies the channel and Notes contains the Trade Me order number. Use that number to look up the exact marketplace order. [Identify the source marketplace on a Shopify order](https://traderunnersupport.omnivore.com.au/identify-the-source-marketplace-on-a-shopify-order)
+
+### Worked example with invented purchases
+
+In one sample week, two shoppers each buy one blue mug for NZ$24. Both purchases are paid in full, with no refunds or delivery charges.
+
+| Where you see it | What you can verify | Units | Sale amount |
+| --- | --- | ---: | ---: |
+| Trade Me order TM-410 | Marketplace receipt for one blue mug | 1 | NZ$24 |
+| Shopify order S-71 | Tagged `trademe`. Notes identifies TM-410 | 1 | NZ$24 |
+| Shopify order S-72 | A separate online-store checkout with its own payment receipt | 1 | NZ$24 |
+
+Adding all three records gives **3 units and NZ$72**. Open TM-410 and S-71, read the exact Trade Me order number in Notes, and confirm the item, quantity and amount against the marketplace receipt. Count that purchase once. Keep S-72 because its receipt confirms a separate purchase. The verified week has **2 purchases, 2 units and NZ$48**.
+
+A product identifier cannot establish which purchase took place. By default the Trade Runner SKU is the Shopify Product ID, and the retailer reference is the Shopify Variant ID. Shopify’s optional merchant SKU is a separate field. Many purchases can share all three identifiers. If the order reference is missing, ambiguous or conflicts with the receipt, hold the questionable records out of the combined tally until verified. A similar time, SKU or amount is insufficient. [Data used from Shopify in Trade Runner](https://traderunnersupport.omnivore.com.au/data-used-from-shopify-in-traderunner)
 
 ## Documentation
 
