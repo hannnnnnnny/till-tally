@@ -812,8 +812,8 @@ function CsvUploadBox({
       {hasTradeMeOrders && (
         <p className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-slate-900">
           This Shopify file contains orders tagged trademe. A separate Trade Me export may include
-          the same sales. Before confirming, compare the Trade Me order number in Shopify Notes
-          with the marketplace receipt. Count each verified purchase once and set aside uncertain
+          the same sales. Before confirming, compare the Trade Me order number in Shopify Notes with
+          the marketplace receipt. Count each verified purchase once and set aside uncertain
           matches. Separate purchases can have the same price.
         </p>
       )}
