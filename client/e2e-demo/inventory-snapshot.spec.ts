@@ -38,13 +38,11 @@ test('zero counts survive and invalid selected rows reject the whole snapshot', 
     [',North,1,1', 'Missing SKU'],
   ];
   for (const [body, error] of cases) {
-    await panel
-      .getByLabel('Synthetic All states CSV')
-      .setInputFiles({
-        name: 'invented.csv',
-        mimeType: 'text/csv',
-        buffer: Buffer.from(header + body),
-      });
+    await panel.getByLabel('Synthetic All states CSV').setInputFiles({
+      name: 'invented.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(header + body),
+    });
     await panel.getByLabel('Inventory location').selectOption('North');
     await panel.getByLabel('Stock-count date').fill('2026-06-14');
     await panel.getByRole('button', { name: 'Preview counts' }).click();
