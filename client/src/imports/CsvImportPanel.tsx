@@ -20,6 +20,7 @@ import {
   createMappedCsvFile,
   getImportFieldDefinitions,
   getMissingRequiredMappedFields,
+  getShopifyExportMapping,
   isImportablePreviewType,
   type ColumnMapping,
   type CsvPreview,
@@ -701,6 +702,16 @@ function CsvUploadBox({
   onUseTemplate,
   onUpload,
 }: CsvUploadBoxProps) {
+  const hasTradeMeOrders = useMemo(() => {
+    if (!csvPreview || mode !== 'ORDERS') return false;
+    const { headers, dataRows } = csvPreview;
+    const tags = headers.indexOf('Tags');
+    if (tags < 0 || tags !== headers.lastIndexOf('Tags')) return false;
+    if (!getShopifyExportMapping(headers, mode)?.order_number) return false;
+    return dataRows.some((row) =>
+      row[tags]?.split(',').some((tag) => tag.trim().toLowerCase() === 'trademe'),
+    );
+  }, [csvPreview, mode]);
   const hasUnconfirmedFailedRows =
     (preflightValidation?.failedRows ?? 0) > 0 && !skipInvalidRowsConfirmed;
   const canImport =
@@ -796,6 +807,15 @@ function CsvUploadBox({
           onTemplateNameChange={onTemplateNameChange}
           onUseTemplate={onUseTemplate}
         />
+      )}
+
+      {hasTradeMeOrders && (
+        <p className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-slate-900">
+          This Shopify file contains orders tagged trademe. A separate Trade Me export may include
+          the same sales. Before confirming, compare the Trade Me order number in Shopify Notes with
+          the marketplace receipt. Count each verified purchase once and set aside uncertain
+          matches. Separate purchases can have the same price.
+        </p>
       )}
 
       {uploadError && (

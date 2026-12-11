@@ -209,3 +209,35 @@ test('Shopify inventory quantities never become product cost or sale dates', asy
     await expect(page.getByRole('button', { name: 'Confirm import' })).toBeDisabled();
   }
 });
+
+test('Orders preview flags exact Trade Me tags only in Shopify order files', async ({ page }) => {
+  await mockImportsApi(page, { uploadedCsv: null, failUpload: false });
+  await page.goto('/imports');
+  const warning = page.getByText('This Shopify file contains orders tagged trademe.', {
+    exact: false,
+  });
+  const headers = 'Name,Lineitem SKU,Lineitem quantity,Tags,Total,Created at,Source';
+  // Independent purchases of the same item at the same price. No order references are supplied.
+  const rows = [
+    'S-71,MUG,1,"gift, trademe",24,2026-06-12,ONLINE',
+    'S-72,MUG,1,web,24,2026-06-12,ONLINE',
+  ];
+  await chooseCsv(page, [headers, ...rows].join('\n'));
+  await expect(warning).toBeVisible();
+  await expect(warning).toContainText('set aside uncertain matches');
+  // Preview just the order summaries after excluding optional line-item fields.
+  await page.locator('#mapping-sku').selectOption('');
+  await page.locator('#mapping-quantity').selectOption('');
+  await expect(page.getByRole('button', { name: 'Confirm import' })).toBeEnabled();
+  await expect(warning).toBeVisible();
+
+  for (const csv of [
+    [headers, 'S-71,MUG,1,trademe-test,24', 'S-72,MUG,1,,24'].join('\n'),
+    'Name,Lineitem SKU,Lineitem quantity,Total\nS-71,MUG,1,24',
+    'Name,Lineitem SKU,Lineitem quantity,Tags,Tags\nS-71,MUG,1,trademe,web',
+    'order_number,order_date,channel,total_amount,Tags\nS-71,2026-06-12,ONLINE,24,trademe',
+  ]) {
+    await chooseCsv(page, csv);
+    await expect(warning).toHaveCount(0);
+  }
+});
