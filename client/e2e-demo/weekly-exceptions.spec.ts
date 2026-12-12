@@ -21,10 +21,14 @@ test('guest can investigate exceptions and reuse a weekly mapping on mobile', as
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'STOCK evidence' })).toBeVisible();
   await expect(queue).toContainText('3 estimated days of cover');
+  await expect(queue).toContainText('stock cover falls about 4 days short');
+  await expect(queue).toContainText('Check whether stock is on the way');
   await products.nth(1).click();
+  await expect(queue).not.toContainText('stock cover falls');
   await expect(queue).toContainText('4 / 28');
   await products.nth(2).click();
   await expect(queue).toContainText('Supply the supplier lead time');
+  await expect(queue).not.toContainText('stock cover falls');
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,

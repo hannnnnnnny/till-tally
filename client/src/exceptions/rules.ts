@@ -33,9 +33,19 @@ function stock(r: WeeklyRow): Finding {
   if (!r.shipped) return missing(rule, 'Zero shipped units give no measurable sales velocity.');
   const velocity = r.shipped / 7;
   const cover = r.stock / velocity;
+  const belowLead = BigInt(r.stock) * 7n < BigInt(r.lead) * BigInt(r.shipped);
+  let action = 'Check the next delivery date and the latest stock count.';
+  if (belowLead) {
+    const gap = r.lead - cover;
+    const days = Math.round(gap);
+    const duration = gap < 1 ? 'less than a day' : `about ${days} ${days === 1 ? 'day' : 'days'}`;
+    action =
+      `At this shipping rate, stock cover falls ${duration} short of the supplier lead time. ` +
+      'Check whether stock is on the way and confirm the earliest delivery date with your supplier.';
+  }
   return {
     rule,
-    severity: BigInt(r.stock) * 7n < BigInt(r.lead) * BigInt(r.shipped) ? 'red' : 'normal',
+    severity: belowLead ? 'red' : 'normal',
     explanation:
       r.stock +
       ' units ÷ (' +
@@ -45,7 +55,7 @@ function stock(r: WeeklyRow): Finding {
       ' estimated days of cover. Supplier lead time is ' +
       r.lead +
       ' days. Alert when cover is below lead time.',
-    action: 'Check the next delivery date and the latest stock count.',
+    action,
   };
 }
 function returns(r: WeeklyRow, p?: WeeklyRow): Finding {
