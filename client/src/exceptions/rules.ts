@@ -55,7 +55,7 @@ function stock(r: WeeklyRow): Finding {
       ' estimated days of cover. Supplier lead time is ' +
       r.lead +
       ' days. Alert when cover is below lead time.',
-    action: 'Check the next delivery date and the latest stock count.',
+    action,
   };
 }
 function returns(r: WeeklyRow, p?: WeeklyRow): Finding {
