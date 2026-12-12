@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type Ref } from 'react';
 import sample from '../../../sample-data/shopify/inventory-all-states.csv?raw';
 import { checkUpload } from './importLimits';
 import { readSnapshot, selectSnapshot, type SnapshotFile } from './inventorySnapshot';
 
-export function InventorySnapshotPreview() {
+export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInputElement> }) {
   const [file, setFile] = useState<SnapshotFile | null>(null);
   const [location, setLocation] = useState('');
   const [date, setDate] = useState('');
@@ -56,6 +56,7 @@ export function InventorySnapshotPreview() {
         Synthetic All states CSV
         <input
           className="block"
+          ref={inputRef}
           type="file"
           accept=".csv"
           onChange={(e) => {

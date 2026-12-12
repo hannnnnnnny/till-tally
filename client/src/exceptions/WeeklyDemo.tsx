@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { runtimeConfig } from '../config/runtime';
 import { createCsvPreview, type ColumnMapping, type CsvPreview } from '../imports/preview';
 import { checkUpload, checkPreview } from './importLimits';
+import { hasSnapshotHeaders } from './inventorySnapshot';
 import { InventorySnapshotPreview } from './InventorySnapshotPreview';
 import { ExceptionQueue } from './ExceptionQueue';
 import { appendWeek, fields, type WeeklyRow } from './weekly';
@@ -25,6 +26,11 @@ export function WeeklyDemo() {
   const [preview, setPreview] = useState<CsvPreview | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
   const [notice, setNotice] = useState('');
+  const inventoryInput = useRef<HTMLInputElement>(null);
+  const isStockFile =
+    preview &&
+    hasSnapshotHeaders(preview.headers) &&
+    !fields.every((field) => preview.headers.includes(mapping[field]));
   const attempts = useRef<number[]>([]);
   const [resetCount, setResetCount] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -104,7 +110,19 @@ export function WeeklyDemo() {
             }}
           />
         </label>
-        {preview && (
+        {isStockFile && (
+          <div className="space-y-2 rounded-md border p-3">
+            <p role="status">
+              This Shopify All states file contains stock counts for a point in time. To compare
+              counts, open the inventory preview and choose this file there. For weekly metrics, use
+              the next synthetic week linked above as your template.
+            </p>
+            <button className="underline" onClick={() => inventoryInput.current?.focus()}>
+              Open Shopify inventory preview
+            </button>
+          </div>
+        )}
+        {preview && !isStockFile && (
           <>
             <p>{preview.rowsTotal} rows available. Confirm the column mapping.</p>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -130,7 +148,7 @@ export function WeeklyDemo() {
         )}
         <p role="status">{notice}</p>
       </section>
-      <InventorySnapshotPreview key={resetCount} />
+      <InventorySnapshotPreview key={resetCount} inputRef={inventoryInput} />
       <p>
         Reset demo restores the two sample weeks and clears your imports. Reloading does the same.
       </p>
