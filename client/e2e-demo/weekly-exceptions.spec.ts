@@ -63,7 +63,7 @@ test('guest can investigate exceptions and reuse a weekly mapping on mobile', as
 
 test('raw Shopify exports do not replace the synthetic weekly evidence', async ({ page }) => {
   await page.goto('/#/exceptions');
-  for (const file of ['orders', 'inventory-all-states', 'inventory-available']) {
+  for (const file of ['orders', 'inventory-available']) {
     await page
       .getByLabel('Choose a synthetic or sanitized weekly CSV')
       .setInputFiles('sample-data/shopify/' + file + '.csv');
@@ -71,4 +71,28 @@ test('raw Shopify exports do not replace the synthetic weekly evidence', async (
     await expect(page.getByRole('status')).toContainText('Map each field');
     await expect(page.getByText('8 matched weekly rows')).toBeVisible();
   }
+});
+
+test('stock file selected for weekly metrics leads to the inventory preview', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const weekly = page.getByLabel('Choose a synthetic or sanitized weekly CSV');
+  const stock = 'sample-data/shopify/inventory-all-states.csv';
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  const alerts = await queue.innerText();
+  await weekly.setInputFiles(stock);
+  await expect(page.getByRole('button', { name: 'Apply weekly import' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open Shopify inventory preview' }).click();
+  const inventory = page.getByLabel('Synthetic All states CSV');
+  await expect(inventory).toBeFocused();
+  await inventory.setInputFiles(stock);
+  await page.getByLabel('Inventory location').selectOption('Demo North');
+  await page.getByLabel('Stock-count date').fill('2026-06-14');
+  await page.getByRole('button', { name: 'Preview counts' }).click();
+  await expect(page.getByRole('row', { name: 'STOCK 8 5' })).toBeVisible();
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  expect(await queue.innerText()).toEqual(alerts);
+  await weekly.setInputFiles(sample);
+  await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
 });

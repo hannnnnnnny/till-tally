@@ -3,13 +3,19 @@ import { checkPreview } from './importLimits';
 import { catalog } from './weekly';
 
 const columns = ['SKU', 'Location', 'On hand (current)', 'Available (not editable)'] as const;
+function uniqueColumn(headers: string[], name: string) {
+  const index = headers.indexOf(name);
+  return index === headers.lastIndexOf(name) ? index : -1;
+}
+export function hasSnapshotHeaders(headers: string[]) {
+  return columns.every((name) => uniqueColumn(headers, name) >= 0);
+}
 export async function readSnapshot(file: File) {
   const csv = await createCsvPreview(file, { strictWidth: true });
   checkPreview(csv);
   const [sku, location, onHand, available] = columns.map((name) => {
-    const index = csv.headers.indexOf(name);
-    if (index < 0 || csv.headers.lastIndexOf(name) !== index)
-      throw Error('Expected exactly one ' + name + ' column in the All states CSV.');
+    const index = uniqueColumn(csv.headers, name);
+    if (index < 0) throw Error('Expected exactly one ' + name + ' column in the All states CSV.');
     return index;
   });
   const locations = new Map<string, string>();
