@@ -10,6 +10,30 @@ The walkthrough was recorded from an isolated build by the independent reviewer.
 
 This portfolio demo uses synthetic weekly USD aggregates and a four-SKU catalog. Cover estimates assume the current shipping rate continues. Rows and mappings stay in page memory. It collects no evidence of real-store demand.
 
+## Weekly Business Brief · Playbook v1
+
+**Did we sell more but earn less?** Compare the two seven-day UTC periods ending on the latest Sunday in the weekly CSV history and the Sunday immediately before it. “Sell more” means higher net sales in USD. “Earn less” means lower gross profit dollars. The separate margin rule measures a percentage. Use the [weekly metric contract](exception-metric-contract.md) and the earlier → later row numbers in **Compare SKUs and check the calculation** to trace each change.
+
+- Sales already include discounts. Subtract merchandise refunds recorded during the period once. Returned unit counts feed the returns rule separately. A refund can relate to an earlier sale, so the comparison stays provisional. The CSV supplies neither a closed returns window nor order cohorts.
+- Subtract net cost of goods sold from net sales. The cost already accounts for reversals on returns. Tax and shipping are excluded. Fees and operating expenses are unavailable, so net profit cannot be calculated. The data has no campaign assignment or counterfactual for measuring promotion impact.
+- Use integer cents. Rank the largest gross profit declines first, then break ties by SKU. If any matched cost is missing, rank by net sales change and keep known SKU profits visible. Compare only SKUs present in both weeks. Missing rows never count as zero.
+- Flag a review only with full catalog and cost coverage, higher net sales and a gross profit decline of at least $1 and at least 10% of the absolute prior gross profit. The dollar floor filters cent noise and applies on its own at zero. This v1 demo policy uses a relative test to scale with prior results. It is separate from the existing ten-percentage-point margin test.
+- Check the leading SKU’s underlying costs, refunds or discounted sales. The link to the first red or yellow exception opens the existing stock or product evidence. The brief never infers a purchase quantity or a cause.
+
+### Reusable test cases
+
+| Synthetic input | Expected decision |
+| --- | --- |
+| June 7 → 14 seed | Net sales $1,120 → $1,080. Gross profit $560 → $540. RETURNS accounts for the decline. Check STOCK first for supply risk. |
+| Import the June 21 download with the suggested mapping | Sales rise $40 as recorded refunds fall. Net costs rise $95, so gross profit falls $55. Review STOCK (−$26), UNKNOWN (−$24), RETURNS (−$5), CONTROL ($0). |
+| Repeat the same amounts a week later | Both changes are zero. No profit review. |
+| Clear STOCK cost | Keep net sales. Mark the affected profit unavailable and request the missing cost. |
+| Omit two SKUs or skip a week | Label a matched subset. With no adjacent pairs, request missing rows. Neither case triggers a business alert. |
+| Net sales rise one cent from a $100 prior gross profit | A $10 profit drop qualifies. A $9.99 drop does not. |
+| Higher net sales with zero or −$100 prior gross profit | The minimum declines are $1 and $10 respectively. |
+
+Run the client tests for the cents and coverage cases and the guest browser suite below for the weekly workflow.
+
 ## Can I use my Shopify exports?
 
 **For the guest exception queue, use the included synthetic week.** Its file chooser expects one complete week per file and one row per known demo SKU. Renaming columns saves a mapping; it cannot group order lines, join inventory locations, or establish when stock was counted. The weekly route keeps its data in the page and reads no records from workspace imports or Shopify sync.

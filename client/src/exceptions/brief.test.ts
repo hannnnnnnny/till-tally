@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { weeklyBrief } from './brief';
+import { assess } from './rules';
+import { catalog, type WeeklyRow } from './weekly';
+
+function period(week: string, changes: Partial<WeeklyRow> = {}) {
+  return catalog.map((sku, index) => ({
+    sku,
+    week,
+    row: index + 2,
+    shipped: 28,
+    returned: 0,
+    stock: 40,
+    snapshot: week,
+    lead: 7,
+    sales: 50,
+    refunds: 0,
+    cogs: 25,
+    ...(index === 0 ? changes : {}),
+  }));
+}
+const prior = period('2026-06-07');
+const latest = (changes?: Partial<WeeklyRow>) => period('2026-06-14', changes);
+const compare = (rows: WeeklyRow[], earlier = prior) => weeklyBrief(assess([...rows, ...earlier]));
+
+test('v1 compares exact cents and ranks losses at the inclusive threshold', () => {
+  const result = compare(latest({ sales: 60.01, refunds: 10, cogs: 35.01 }));
+  assert.equal(result.net, 1n);
+  assert.equal(result.profit, -1000n);
+  assert.equal(result.review, true);
+  assert.equal(result.pairs[0].sku, catalog[0]);
+  assert.equal(compare(latest({ sales: 60.01, refunds: 10, cogs: 35 })).review, false);
+  assert.equal(compare(latest()).review, false);
+  assert.equal(compare(latest({ cogs: 45 })).review, false);
+});
+
+test('zero and negative prior profit use a dollar floor and absolute baseline', () => {
+  const zero = period('2026-06-07', { cogs: 125 });
+  assert.equal(compare(latest({ sales: 51, cogs: 126.99 }), zero).review, false);
+  assert.equal(compare(latest({ sales: 51, cogs: 127 }), zero).review, true);
+  const loss = period('2026-06-07', { cogs: 225 });
+  assert.equal(compare(latest({ sales: 51, cogs: 235 }), loss).review, false);
+  assert.equal(compare(latest({ sales: 51, cogs: 236 }), loss).review, true);
+});
+
+test('missing costs keep net sales and measured SKU profits available', () => {
+  const result = compare(latest({ sales: 55, cogs: null }));
+  assert.equal(result.net, 500n);
+  assert.equal(result.profit, null);
+  assert.equal(result.currentProfit, null);
+  assert.equal(result.previousProfit, 10000n);
+  assert.equal(result.pairs[0].profit, 0n);
+  assert.equal(result.review, false);
+});
+
+test('partial coverage uses the same SKUs and never bridges a missing week', () => {
+  const result = compare(latest({ sales: 60, cogs: 50 }).slice(0, 2));
+  assert.equal(result.previousNet, 10000n);
+  assert.equal(result.net, 1000n);
+  assert.equal(result.profit, -1500n);
+  assert.equal(result.review, false);
+  assert.deepEqual(result.excluded, catalog.slice(2));
+  assert.equal(compare(period('2026-06-21')).pairs.length, 0);
+  assert.equal(compare(latest(), []).pairs.length, 0);
+});

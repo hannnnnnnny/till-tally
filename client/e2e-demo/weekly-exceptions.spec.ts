@@ -100,3 +100,31 @@ test('stock file selected for weekly metrics leads to the inventory preview', as
   await page.getByRole('button', { name: 'Apply weekly import' }).click();
   await expect(page.getByText('12 matched weekly rows')).toBeVisible();
 });
+
+test('guest checks weekly profit evidence and reuses the mapping', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('−$40.00');
+  await expect(brief).toContainText('−$20.00');
+  await brief.getByRole('button', { name: 'Open STOCK evidence' }).click();
+  await expect(page.getByRole('heading', { name: 'STOCK evidence' })).toBeVisible();
+  const csv = (await readFile(sample, 'utf8')).replace('sku,', 'item_code,');
+  const apply = page.getByRole('button', { name: 'Apply weekly import' });
+  await upload(page, csv);
+  await page.getByRole('combobox', { name: 'sku', exact: true }).selectOption('item_code');
+  await apply.click();
+  await expect(brief).toContainText('Net sales rose but gross profit fell');
+  await expect(brief).toContainText('+$40.00');
+  await expect(brief).toContainText('−$55.00');
+  await brief.getByText('Compare SKUs and check the calculation').click();
+  await expect(brief.getByRole('row').nth(1)).toContainText('STOCK');
+  await expect(brief.getByRole('row').nth(1)).toContainText('−$26.00');
+  const next = csv.replaceAll('2026-06-21', '2026-06-28');
+  await upload(page, next);
+  await apply.click();
+  await expect(brief).toContainText('No profit decline');
+  await upload(page, next.replaceAll('2026-06-28', '2026-07-05').replace(',166,', ',,'));
+  await apply.click();
+  await expect(brief).toContainText('Gross profit is incomplete. Check net costs for STOCK');
+  await expect(brief).toContainText('$1,120.00 → $1,120.00');
+});
