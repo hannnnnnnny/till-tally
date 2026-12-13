@@ -24,6 +24,15 @@ function total(values: (bigint | null)[]) {
   return sum;
 }
 
+export function currentTotals(assessments: ProductAssessment[]) {
+  const rows = assessments.flatMap(({ current }) => (current ? [amounts(current)] : []));
+  return {
+    count: rows.length,
+    net: total(rows.map((row) => row.net)),
+    profit: total(rows.map((row) => row.profit)),
+  };
+}
+
 export function weeklyBrief(assessments: ProductAssessment[]) {
   const pairs = assessments.flatMap(({ sku, current, previous }) => {
     if (!current || !previous) return [];

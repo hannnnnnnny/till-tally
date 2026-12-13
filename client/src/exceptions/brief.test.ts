@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { weeklyBrief } from './brief';
+import { currentTotals, weeklyBrief } from './brief';
 import { assess } from './rules';
 import { catalog, type WeeklyRow } from './weekly';
 
@@ -63,4 +63,11 @@ test('partial coverage uses the same SKUs and never bridges a missing week', () 
   assert.deepEqual(result.excluded, catalog.slice(2));
   assert.equal(compare(period('2026-06-21')).pairs.length, 0);
   assert.equal(compare(latest(), []).pairs.length, 0);
+});
+
+test('a gap still permits independent latest-week totals', () => {
+  const rows = period('2026-06-21', { cogs: null, refunds: 2.02 });
+  const assessments = assess([...prior, ...rows]);
+  assert.equal(weeklyBrief(assessments).pairs.length, 0);
+  assert.deepEqual(currentTotals(assessments), { count: 4, net: 19798n, profit: null });
 });

@@ -1,4 +1,4 @@
-import { weeklyBrief } from './brief';
+import { currentTotals, weeklyBrief } from './brief';
 import type { ProductAssessment } from './rules';
 
 function usd(value: bigint | null, change = false) {
@@ -43,7 +43,8 @@ function decision(brief: Brief) {
     return (
       'Partial comparison. Supply both weeks for ' +
       brief.excluded.join(', ') +
-      ' before reviewing the full business.'
+      ' before reviewing the full business.' +
+      (brief.profit === null ? ' Supply missing net costs for the matched rows.' : '')
     );
   if (brief.profit === null)
     return (
@@ -73,6 +74,7 @@ export function WeeklyBrief({
   const brief = weeklyBrief(assessments);
   const { pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } = brief;
   const lead = pairs[0];
+  const latest = currentTotals(assessments);
   return (
     <section
       aria-label="Weekly Business Brief"
@@ -85,10 +87,18 @@ export function WeeklyBrief({
         </p>
       </header>
       {!lead ? (
-        <p>
-          No matching SKUs across these adjacent weeks. Import the missing weekly rows to compare
-          them.
-        </p>
+        <>
+          <p>
+            No matching SKUs across these adjacent weeks. Import the missing weekly rows to compare
+            them.
+          </p>
+          <p>
+            Latest week only · {latest.count} reported SKUs · Net sales {usd(latest.net)} · Gross
+            profit {usd(latest.profit)}
+          </p>
+          {latest.profit === null && <p>Supply missing net costs to calculate gross profit.</p>}
+          <p className="text-sm text-slate-600">Provisional · Refunds count when recorded.</p>
+        </>
       ) : (
         <>
           {brief.excluded.length > 0 && (
