@@ -1,0 +1,183 @@
+import { weeklyBrief } from './brief';
+import type { ProductAssessment } from './rules';
+
+function usd(value: bigint | null, change = false) {
+  if (value === null) return 'Unavailable';
+  const sign = value < 0n ? '−' : change && value > 0n ? '+' : '';
+  const amount = value < 0n ? -value : value;
+  return (
+    sign +
+    '$' +
+    (amount / 100n).toLocaleString('en-US') +
+    '.' +
+    String(amount % 100n).padStart(2, '0')
+  );
+}
+
+function Metric({
+  label,
+  prior,
+  current,
+  delta,
+}: {
+  label: string;
+  prior: bigint | null;
+  current: bigint | null;
+  delta: bigint | null;
+}) {
+  return (
+    <div>
+      <dt className="text-sm text-slate-600">{label}</dt>
+      <dd className="font-semibold text-xl tabular-nums">{usd(delta, true)}</dd>
+      <dd className="text-sm text-slate-600">
+        {usd(prior)} → {usd(current)}
+      </dd>
+    </div>
+  );
+}
+
+type Brief = ReturnType<typeof weeklyBrief>;
+
+function decision(brief: Brief) {
+  if (brief.excluded.length)
+    return (
+      'Partial comparison. Supply both weeks for ' +
+      brief.excluded.join(', ') +
+      ' before reviewing the full business.'
+    );
+  if (brief.profit === null)
+    return (
+      'Gross profit is incomplete. Check net costs for ' +
+      brief.pairs
+        .filter((p) => p.profit === null)
+        .map((p) => p.sku)
+        .join(', ') +
+      '.'
+    );
+  if (brief.review) return 'Net sales rose but gross profit fell. Review the largest losses first.';
+  if (brief.net > 0n && brief.profit < 0n)
+    return 'Sales rose, but the profit decline was too small to flag.';
+  if (brief.profit < 0n) return 'Gross profit fell. Net sales did not increase.';
+  return 'No profit decline to investigate this week.';
+}
+
+export function WeeklyBrief({
+  assessments,
+  openFirst,
+}: {
+  assessments: ProductAssessment[];
+  openFirst: () => void;
+}) {
+  const [first] = assessments;
+  if (!first) return null;
+  const brief = weeklyBrief(assessments);
+  const { pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } = brief;
+  const lead = pairs[0];
+  return (
+    <section
+      aria-label="Weekly Business Brief"
+      className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"
+    >
+      <header>
+        <h2 className="text-xl font-semibold">Weekly Business Brief</h2>
+        <p className="text-sm text-slate-600">
+          Weeks ending {first.priorWeek} → {first.week} · UTC · USD
+        </p>
+      </header>
+      {!lead ? (
+        <p>
+          No matching SKUs across these adjacent weeks. Import the missing weekly rows to compare
+          them.
+        </p>
+      ) : (
+        <>
+          {brief.excluded.length > 0 && (
+            <p className="font-semibold">Matched SKUs only ({pairs.length})</p>
+          )}
+          <dl className="grid gap-3 sm:grid-cols-2">
+            <Metric label="Net sales" prior={previousNet} current={currentNet} delta={net} />
+            <Metric
+              label="Gross profit"
+              prior={previousProfit}
+              current={currentProfit}
+              delta={profit}
+            />
+          </dl>
+          <div className={brief.review ? 'border-l-4 border-amber-500 bg-amber-50 p-3' : ''}>
+            <p className="font-semibold">{decision(brief)}</p>
+            {(brief.review ||
+              assessments.some((item) => item.sku === lead.sku && item.severity === 'yellow')) &&
+              profit !== null &&
+              lead.profit !== null &&
+              lead.profit < 0n && (
+                <p>
+                  {lead.sku} had the largest gross profit decline ({usd(lead.profit)}). Check{' '}
+                  {lead.now.cost! > lead.prior.cost!
+                    ? 'net costs'
+                    : lead.now.refunds > lead.prior.refunds
+                      ? 'refunds'
+                      : 'discounted sales'}{' '}
+                  against both weekly rows.
+                </p>
+              )}
+          </div>
+          <details className="text-sm">
+            <summary className="cursor-pointer font-semibold underline">
+              Compare SKUs and check the calculation
+            </summary>
+            <p className="my-3">
+              Weekly CSV rows, earlier → later. Ranked by{' '}
+              {profit === null ? 'net sales' : 'gross profit'} change, lowest first.
+            </p>
+            <table className="w-full table-fixed text-left tabular-nums [overflow-wrap:anywhere]">
+              <thead>
+                <tr>
+                  <th scope="col">SKU</th>
+                  <th scope="col">Net sales Δ</th>
+                  <th scope="col">Gross profit Δ</th>
+                </tr>
+              </thead>
+              {pairs.map((p) => (
+                <tbody key={p.sku} className="border-t">
+                  <tr>
+                    <th className="py-2" scope="row">
+                      {p.sku}
+                    </th>
+                    <td>{usd(p.net, true)}</td>
+                    <td>{usd(p.profit, true)}</td>
+                  </tr>
+                  <tr>
+                    <td colSpan={3} className="pb-3 text-slate-600">
+                      Rows {p.previous.row} → {p.current.row} · Discounted sales{' '}
+                      {usd(p.prior.sales)} → {usd(p.now.sales)} · Refunds {usd(p.prior.refunds)} →{' '}
+                      {usd(p.now.refunds)} · Net cost of goods {usd(p.prior.cost)} →{' '}
+                      {usd(p.now.cost)}
+                    </td>
+                  </tr>
+                </tbody>
+              ))}
+            </table>
+            <p>
+              Net sales subtract merchandise refunds once from discounted sales. Gross profit
+              subtracts net cost of goods sold, including cost reversals on returns. Tax and
+              shipping are excluded. Fees and operating expenses are unavailable.
+            </p>
+            <p className="mt-2">
+              Playbook v1 flags higher net sales with gross profit down at least $1 and 10% of the
+              absolute prior gross profit. From zero profit, only the dollar threshold applies. A
+              full comparison requires all four SKUs and both weeks of costs.
+            </p>
+          </details>
+          <p className="text-sm text-slate-600">
+            Provisional · Refunds count when recorded and may relate to earlier sales.
+          </p>
+        </>
+      )}
+      {(first.severity === 'red' || first.severity === 'yellow') && (
+        <button className="font-medium underline" onClick={openFirst}>
+          Open {first.sku} evidence
+        </button>
+      )}
+    </section>
+  );
+}

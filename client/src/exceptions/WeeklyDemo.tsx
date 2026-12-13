@@ -81,10 +81,7 @@ export function WeeklyDemo() {
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-6 text-slate-900">
       <h1 className="text-3xl font-bold">Weekly retail exceptions</h1>
-      <p>
-        This demo opens with two weeks of sample data. Start with the first alert. Select the
-        product to see which numbers triggered it.
-      </p>
+      <p>Compare two sample weeks, then open a product to check the numbers behind its alert.</p>
       {samplesData ? <p>{rows.length} matched weekly rows</p> : <p>Loading sample weeks…</p>}
       {samplesData && <ExceptionQueue rows={rows} />}
       <section className="space-y-3 rounded-xl border bg-white p-5">
