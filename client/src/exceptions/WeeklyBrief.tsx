@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { currentTotals, weeklyBrief } from './brief';
 import type { ProductAssessment } from './rules';
 
@@ -62,17 +63,20 @@ function decision(brief: Brief) {
   return 'No profit decline to investigate this week.';
 }
 
-export function WeeklyBrief({
-  assessments,
-  openFirst,
-}: {
-  assessments: ProductAssessment[];
-  openFirst: () => void;
-}) {
+export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] }) {
+  const comparison = useRef<HTMLDetailsElement>(null);
+  const leadRows = useRef<HTMLTableSectionElement>(null);
+  function openEvidence() {
+    if (!comparison.current || !leadRows.current) return;
+    comparison.current.open = true;
+    leadRows.current.focus();
+    leadRows.current.scrollIntoView({ block: 'center' });
+  }
   const [first] = assessments;
   if (!first) return null;
   const brief = weeklyBrief(assessments);
-  const { pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } = brief;
+  const { breakdown, pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } =
+    brief;
   const lead = pairs[0];
   const latest = currentTotals(assessments);
   return (
@@ -115,23 +119,20 @@ export function WeeklyBrief({
           </dl>
           <div className={brief.review ? 'border-l-4 border-amber-500 bg-amber-50 p-3' : ''}>
             <p className="font-semibold">{decision(brief)}</p>
-            {(brief.review ||
-              assessments.some((item) => item.sku === lead.sku && item.severity === 'yellow')) &&
-              profit !== null &&
-              lead.profit !== null &&
-              lead.profit < 0n && (
+            {breakdown && (
+              <>
                 <p>
                   {lead.sku} had the largest gross profit decline ({usd(lead.profit)}). Check{' '}
-                  {lead.now.cost! > lead.prior.cost!
-                    ? 'net costs'
-                    : lead.now.refunds > lead.prior.refunds
-                      ? 'refunds'
-                      : 'discounted sales'}{' '}
-                  against both weekly rows.
+                  {new Intl.ListFormat('en').format(breakdown.checks)} ({usd(breakdown.lowest)}
+                  {breakdown.checks.length > 1 ? ' each' : ''}).
                 </p>
-              )}
+                <button type="button" className="mt-2 font-medium underline" onClick={openEvidence}>
+                  Open {lead.sku} gross profit evidence
+                </button>
+              </>
+            )}
           </div>
-          <details className="text-sm">
+          <details ref={comparison} className="text-sm">
             <summary className="cursor-pointer font-semibold underline">
               Compare SKUs and check the calculation
             </summary>
@@ -148,7 +149,13 @@ export function WeeklyBrief({
                 </tr>
               </thead>
               {pairs.map((p) => (
-                <tbody key={p.sku} className="border-t">
+                <tbody
+                  key={p.sku}
+                  ref={p === lead ? leadRows : undefined}
+                  tabIndex={p === lead ? -1 : undefined}
+                  aria-label={p.sku + ' weekly comparison'}
+                  className="border-t focus:outline-2 focus:outline-slate-800"
+                >
                   <tr>
                     <th className="py-2" scope="row">
                       {p.sku}
@@ -158,6 +165,14 @@ export function WeeklyBrief({
                   </tr>
                   <tr>
                     <td colSpan={3} className="pb-3 text-slate-600">
+                      {p === lead && breakdown && (
+                        <p className="mb-1 font-medium text-slate-900">
+                          Gross profit contributions ·{' '}
+                          {breakdown.components
+                            .map(({ name, amount }) => name + ' ' + usd(amount, true))
+                            .join(' · ')}
+                        </p>
+                      )}
                       Rows {p.previous.row} → {p.current.row} · Discounted sales{' '}
                       {usd(p.prior.sales)} → {usd(p.now.sales)} · Refunds {usd(p.prior.refunds)} →{' '}
                       {usd(p.now.refunds)} · Net cost of goods {usd(p.prior.cost)} →{' '}
@@ -182,11 +197,6 @@ export function WeeklyBrief({
             Provisional · Refunds count when recorded and may relate to earlier sales.
           </p>
         </>
-      )}
-      {(first.severity === 'red' || first.severity === 'yellow') && (
-        <button className="font-medium underline" onClick={openFirst}>
-          Open {first.sku} evidence
-        </button>
       )}
     </section>
   );
