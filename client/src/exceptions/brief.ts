@@ -24,6 +24,19 @@ function total(values: (bigint | null)[]) {
   return sum;
 }
 
+function profitBreakdown(prior: ReturnType<typeof amounts>, now: ReturnType<typeof amounts>) {
+  if (prior.cost === null || now.cost === null) return null;
+  // Refunds and costs are deductions, so an increase reduces gross profit.
+  const components = [
+    { name: 'discounted sales', amount: now.sales - prior.sales },
+    { name: 'refunds', amount: prior.refunds - now.refunds },
+    { name: 'net COGS', amount: prior.cost - now.cost },
+  ];
+  const lowest = components.reduce((min, part) => (part.amount < min ? part.amount : min), 0n);
+  const checks = components.filter((part) => part.amount === lowest).map((part) => part.name);
+  return { components, checks, lowest };
+}
+
 export function currentTotals(assessments: ProductAssessment[]) {
   const rows = assessments.flatMap(({ current }) => (current ? [amounts(current)] : []));
   return {
@@ -71,7 +84,15 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     baseline !== null &&
     profit <= -100n &&
     -profit * 10n >= baseline;
+  const lead = pairs[0];
+  const explainDecline =
+    excluded.length === 0 &&
+    profit !== null &&
+    lead?.profit != null &&
+    lead.profit < 0n &&
+    (review || assessments.some((item) => item.sku === lead.sku && item.severity === 'yellow'));
   return {
+    breakdown: explainDecline ? profitBreakdown(lead.prior, lead.now) : null,
     pairs,
     excluded,
     previousNet,

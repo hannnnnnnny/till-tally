@@ -49,6 +49,7 @@ test('missing costs keep net sales and measured SKU profits available', () => {
   assert.equal(result.net, 500n);
   assert.equal(result.profit, null);
   assert.equal(result.currentProfit, null);
+  assert.equal(result.breakdown, null);
   assert.equal(result.previousProfit, 10000n);
   assert.equal(result.pairs[0].profit, 0n);
   assert.equal(result.review, false);
@@ -61,6 +62,7 @@ test('partial coverage uses the same SKUs and never bridges a missing week', () 
   assert.equal(result.profit, -1500n);
   assert.equal(result.review, false);
   assert.deepEqual(result.excluded, catalog.slice(2));
+  assert.equal(result.breakdown, null);
   assert.equal(compare(period('2026-06-21')).pairs.length, 0);
   assert.equal(compare(latest(), []).pairs.length, 0);
 });
@@ -70,4 +72,21 @@ test('a gap still permits independent latest-week totals', () => {
   const assessments = assess([...prior, ...rows]);
   assert.equal(weeklyBrief(assessments).pairs.length, 0);
   assert.deepEqual(currentTotals(assessments), { count: 4, net: 19798n, profit: null });
+});
+
+test('profit checks use signed cents and retain every equally negative contribution', () => {
+  const tied = compare(latest({ sales: 65.01, refunds: 15, cogs: 40 }));
+  assert.deepEqual(tied.breakdown?.checks, ['refunds', 'net COGS']);
+  assert.equal(tied.breakdown?.lowest, -1500n);
+  const costs = compare(latest({ sales: 65.01, refunds: 15, cogs: 40.01 }));
+  assert.deepEqual(costs.breakdown?.checks, ['net COGS']);
+  const fallingSales = latest({ sales: 30, refunds: 0, cogs: 20 });
+  fallingSales[1].sales = 71;
+  fallingSales[1].cogs = 46;
+  const result = compare(fallingSales);
+  assert.deepEqual(result.breakdown?.checks, ['discounted sales']);
+  assert.deepEqual(
+    result.breakdown?.components.map((part) => part.amount),
+    [-2000n, 0n, 500n],
+  );
 });

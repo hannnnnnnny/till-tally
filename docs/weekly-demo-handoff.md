@@ -18,7 +18,7 @@ This portfolio demo uses synthetic weekly USD aggregates and a four-SKU catalog.
 - Subtract net cost of goods sold from net sales. The cost already accounts for reversals on returns. Tax and shipping are excluded. Fees and operating expenses are unavailable, so net profit cannot be calculated. The data has no campaign assignment or counterfactual for measuring promotion impact.
 - Use integer cents. Rank the largest gross profit declines first, then break ties by SKU. If any matched cost is missing, rank by net sales change and keep known SKU profits visible. Compare only SKUs present in both weeks. Missing rows never count as zero.
 - Flag a review only with full catalog and cost coverage, higher net sales and a gross profit decline of at least $1 and at least 10% of the absolute prior gross profit. The dollar floor filters cent noise and applies on its own at zero. This v1 demo policy uses a relative test to scale with prior results. It is separate from the existing ten-percentage-point margin test.
-- Check the leading SKU’s underlying costs, refunds or discounted sales. The link to the first red or yellow exception opens the existing stock or product evidence. The brief never infers a purchase quantity or a cause.
+- Open the leading SKU’s gross profit evidence to compare its two source rows. The signed contributions are later minus earlier discounted sales, earlier minus later refunds, and earlier minus later net COGS. Check the most negative amount first, including all tied factors. The exception queue below retains its own priority. The brief never infers a purchase quantity or a cause.
 
 ### Reusable test cases
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { WeeklyBrief } from './WeeklyBrief';
 import { ExceptionEvidence } from './ExceptionEvidence';
 import type { WeeklyRow } from './weekly';
@@ -17,21 +17,13 @@ const accent: Record<Severity, string> = {
 };
 
 export function ExceptionQueue({ rows }: { rows: WeeklyRow[] }) {
-  const firstButton = useRef<HTMLButtonElement>(null);
   const assessments = assess(rows);
   const [selected, setSelected] = useState<string | null>(null);
   const active = assessments.find((a) => a.sku === selected && a.severity !== 'normal');
   const issues = assessments.filter((a) => a.severity !== 'normal');
   return (
     <>
-      <WeeklyBrief
-        assessments={assessments}
-        openFirst={() => {
-          setSelected(issues[0].sku);
-          firstButton.current?.focus();
-          firstButton.current?.scrollIntoView({ block: 'start' });
-        }}
-      />
+      <WeeklyBrief assessments={assessments} />
       <section aria-label="Prioritized exceptions" className="space-y-4">
         {assessments.length === 0 ? (
           <p>No weekly observations available.</p>
@@ -59,7 +51,6 @@ export function ExceptionQueue({ rows }: { rows: WeeklyRow[] }) {
                         className={'rounded-lg border border-l-4 bg-white p-4 ' + accent[s]}
                       >
                         <button
-                          ref={a === issues[0] ? firstButton : undefined}
                           type="button"
                           className="w-full text-left focus-visible:outline-2"
                           aria-expanded={active?.sku === a.sku}
