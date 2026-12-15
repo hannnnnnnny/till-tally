@@ -126,11 +126,13 @@ test('guest checks weekly profit evidence and reuses the mapping', async ({ page
   const next = csv.replaceAll('2026-06-21', '2026-06-28');
   await upload(page, next);
   await apply.click();
-  await expect(brief).toContainText('No profit decline');
+  await expect(brief).toContainText('Overall gross profit was unchanged.');
   await upload(page, next.replaceAll('2026-06-28', '2026-07-05').replace(',166,', ',,'));
   await apply.click();
   await expect(brief).toContainText('Gross profit is incomplete. Check net costs for STOCK');
   await expect(brief).toContainText('$1,120.00 → $1,120.00');
+  await expect(brief.getByRole('heading', { name: 'Product follow-up' })).toHaveCount(0);
+  await expect(brief.getByRole('button', { name: /gross profit evidence/ })).toHaveCount(0);
 });
 
 test('profit evidence follows the largest decline even without a SKU alert', async ({ page }) => {
@@ -167,4 +169,44 @@ test('profit evidence follows the largest decline even without a SKU alert', asy
   await expect(first).toContainText('STOCK');
   await first.press('Enter');
   await expect(queue.getByRole('heading', { name: 'STOCK evidence' })).toBeVisible();
+});
+
+test('overall profit can rise while a product needs follow-up', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  const header = 'sku,week_end,shipped,returned,sales,refunds,cogs,on_hand,snapshot_date,lead_days';
+  for (const week of ['2026-06-21', '2026-06-28']) {
+    const latest = week === '2026-06-28';
+    await upload(
+      page,
+      [
+        header,
+        `STOCK,${week},28,0,500,0,375,40,${week},7`,
+        `RETURNS,${week},28,0,500,0,${latest ? 450 : 375},40,${week},7`,
+        `UNKNOWN,${week},28,0,500,0,375,40,${week},7`,
+        `CONTROL,${week},28,0,${latest ? '650,0,395' : '500,0,375'},40,${week},7`,
+      ].join('\n'),
+    );
+    await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  }
+  await expect(brief).toContainText('+$150.00');
+  await expect(brief).toContainText('+$55.00');
+  await expect(brief).toContainText('Overall gross profit rose.');
+  await expect(brief).not.toContainText('No profit decline');
+  await expect(brief.getByRole('heading', { name: 'Product follow-up' })).toBeVisible();
+  await expect(
+    brief.getByText(/RETURNS had the largest gross profit decline.*−\$75\.00/),
+  ).toBeVisible();
+  await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
+  const evidence = brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' });
+  await expect(evidence).toBeFocused();
+  await expect(evidence).toContainText('Net cost of goods $375.00 → $450.00');
+
+  await upload(page, header + '\nRETURNS,2026-07-05,28,0,500,0,510,40,2026-07-05,7');
+  await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  await expect(brief).toContainText('Matched SKUs only (1)');
+  await expect(brief).toContainText('Partial comparison');
+  await expect(brief).not.toContainText('Overall gross profit');
+  await expect(brief.getByRole('heading', { name: 'Product follow-up' })).toHaveCount(0);
+  await expect(brief.getByRole('button', { name: /gross profit evidence/ })).toHaveCount(0);
 });

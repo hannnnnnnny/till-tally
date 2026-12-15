@@ -56,11 +56,11 @@ function decision(brief: Brief) {
         .join(', ') +
       '.'
     );
-  if (brief.review) return 'Net sales rose but gross profit fell. Review the largest losses first.';
+  if (brief.review) return 'Net sales rose but gross profit fell overall.';
   if (brief.net > 0n && brief.profit < 0n)
-    return 'Sales rose, but the profit decline was too small to flag.';
-  if (brief.profit < 0n) return 'Gross profit fell. Net sales did not increase.';
-  return 'No profit decline to investigate this week.';
+    return 'Net sales rose. The overall gross profit decline was below the review threshold.';
+  if (brief.profit < 0n) return 'Overall gross profit fell. Net sales did not increase.';
+  return brief.profit > 0n ? 'Overall gross profit rose.' : 'Overall gross profit was unchanged.';
 }
 
 export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] }) {
@@ -120,7 +120,8 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
           <div className={brief.review ? 'border-l-4 border-amber-500 bg-amber-50 p-3' : ''}>
             <p className="font-semibold">{decision(brief)}</p>
             {breakdown && (
-              <>
+              <div className="mt-3">
+                <h3 className="font-semibold">Product follow-up</h3>
                 <p>
                   {lead.sku} had the largest gross profit decline ({usd(lead.profit)}). Check{' '}
                   {new Intl.ListFormat('en').format(breakdown.checks)} ({usd(breakdown.lowest)}
@@ -129,7 +130,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
                 <button type="button" className="mt-2 font-medium underline" onClick={openEvidence}>
                   Open {lead.sku} gross profit evidence
                 </button>
-              </>
+              </div>
             )}
           </div>
           <details ref={comparison} className="text-sm">
