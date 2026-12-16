@@ -90,3 +90,23 @@ test('profit checks use signed cents and retain every equally negative contribut
     [-2000n, 0n, 500n],
   );
 });
+
+test('stock risk alone cannot authorize a profit check, even with a warning on another SKU', () => {
+  const rows = latest({ stock: 12, cogs: 29 });
+  const stockOnly = compare(rows);
+  assert.equal(stockOnly.pairs[0].profit, -400n);
+  assert.equal(stockOnly.breakdown, null);
+
+  rows[1].returned = 4;
+  assert.equal(compare(rows).breakdown, null);
+  rows[0].returned = 4;
+  assert.deepEqual(compare(rows).breakdown?.checks, ['net COGS']);
+});
+
+test('combined stock and margin alerts still require full coverage and costs', () => {
+  const rows = latest({ stock: 12, cogs: 30 });
+  assert.deepEqual(compare(rows).breakdown?.checks, ['net COGS']);
+  assert.equal(compare(rows.slice(0, 2)).breakdown, null);
+  rows[1].cogs = null;
+  assert.equal(compare(rows).breakdown, null);
+});
