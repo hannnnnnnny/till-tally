@@ -85,12 +85,14 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     profit <= -100n &&
     -profit * 10n >= baseline;
   const lead = pairs[0];
+  // A red stock alert can outrank a yellow margin or returns finding in the queue.
+  const leadAssessment = assessments.find((item) => item.sku === lead?.sku);
   const explainDecline =
     excluded.length === 0 &&
     profit !== null &&
     lead?.profit != null &&
     lead.profit < 0n &&
-    (review || assessments.some((item) => item.sku === lead.sku && item.severity === 'yellow'));
+    (review || leadAssessment?.findings.some((finding) => finding.severity === 'yellow'));
   return {
     breakdown: explainDecline ? profitBreakdown(lead.prior, lead.now) : null,
     pairs,
