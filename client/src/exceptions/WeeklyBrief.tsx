@@ -2,7 +2,9 @@ import { useRef } from 'react';
 import { currentTotals, weeklyBrief } from './brief';
 import type { ProductAssessment } from './rules';
 
+import { CopyBrief } from './CopyBrief';
 import {
+  summaryText,
   check,
   contributions,
   decision,
@@ -50,6 +52,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
     brief;
   const lead = brief.followUp;
   const latest = currentTotals(assessments);
+  const summary = summaryText(brief, latest, first.priorWeek, first.week);
   return (
     <section
       aria-label="Weekly Business Brief"
@@ -194,6 +197,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
           </ul>
         </div>
       )}
+      <CopyBrief key={summary} text={summary} />
     </section>
   );
 }
