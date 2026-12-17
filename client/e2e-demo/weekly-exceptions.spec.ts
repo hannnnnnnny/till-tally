@@ -357,3 +357,21 @@ test('missing costs identify each affected file and row without flagging zero', 
   }
   await expect(brief).not.toContainText('follow-up');
 });
+
+test('queue counts use one priority per SKU and distinguish data gaps from all normal', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(queue).toContainText('3 products · Stock risk 1 · Warnings 1 · Data gaps 1');
+  await page.getByLabel('Choose a synthetic or sanitized weekly CSV').setInputFiles(sample);
+  await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  await expect(queue).toContainText('1 product · Stock risk 0 · Warnings 0 · Data gaps 1');
+  await applyWeek(
+    page,
+    '06-28',
+    usual.map(([sku]) => [sku, 500, 250]),
+  );
+  await expect(queue).toContainText('No alerts or data gaps among assessed products');
+  await expect(queue.getByRole('button')).toHaveCount(0);
+});
