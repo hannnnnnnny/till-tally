@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { WeeklyBrief } from './WeeklyBrief';
 import { ExceptionEvidence } from './ExceptionEvidence';
 import type { WeeklyRow } from './weekly';
-import { assess, priority, type Severity } from './rules';
+import { assess, priority, type ProductAssessment, type Severity } from './rules';
 const label: Record<Severity, string> = {
   red: 'Red · Stock risk',
   yellow: 'Yellow · Warning',
@@ -18,6 +18,11 @@ const accent: Record<Severity, string> = {
 
 export function ExceptionQueue({ rows }: { rows: WeeklyRow[] }) {
   const assessments = assess(rows);
+  return <WeeklyReview key={assessments[0]?.week} assessments={assessments} />;
+}
+
+// Opening evidence is a choice for this week. A new week starts collapsed.
+function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
   const [selected, setSelected] = useState<string | null>(null);
   const active = assessments.find((a) => a.sku === selected && a.severity !== 'normal');
   // Count products once, using the same highest-priority finding as the list.

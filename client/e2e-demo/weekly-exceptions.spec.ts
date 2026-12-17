@@ -375,3 +375,20 @@ test('queue counts use one priority per SKU and distinguish data gaps from all n
   await expect(queue).toContainText('No alerts or data gaps among assessed products');
   await expect(queue.getByRole('button')).toHaveCount(0);
 });
+
+test('opening a stock risk belongs to that week even if the same SKU is red next week', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  const stock = queue.getByRole('button', { name: /STOCK · Stock cover/ });
+  await stock.press('Space');
+  await expect(stock).toHaveAttribute('aria-expanded', 'true');
+  await applyWeek(page, '06-21', [['STOCK', 500, 400, 12], ...usual.slice(1)]);
+  await expect(stock).toHaveAttribute('aria-expanded', 'false');
+  await expect(queue.getByRole('heading', { name: 'STOCK evidence' })).toHaveCount(0);
+  await stock.press('Enter');
+  await expect(queue).toContainText('Current week · 2026-06-21');
+  await stock.press('Space');
+  await expect(stock).toHaveAttribute('aria-expanded', 'false');
+});
