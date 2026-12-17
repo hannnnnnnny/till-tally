@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { currentTotals, weeklyBrief } from './brief';
+import { summaryText } from './briefText';
 import { assess } from './rules';
 import { catalog, type WeeklyRow } from './weekly';
 
@@ -182,4 +183,26 @@ test('cost gaps reference only measured periods, preserving zeros and latest-onl
   assert.deepEqual(compare(rows, earlier).missingCosts, [earlier[0], rows[0]]);
   assert.deepEqual(compare(rows, []).missingCosts, [rows[0]]);
   assert.equal(compare(latest({ cogs: 0 })).missingCosts.length, 0);
+});
+
+function handoff(rows: WeeklyRow[]) {
+  const items = assess([...prior, ...rows]);
+  return summaryText(weeklyBrief(items), currentTotals(items), items[0].priorWeek, items[0].week);
+}
+
+test('summary keeps partial changes scoped and omits unsupported findings', () => {
+  const text = handoff(latest({ cogs: null }).slice(0, 2));
+  assert.match(text, /Matched SKUs only \(2\)/);
+  assert.match(text, /Net sales change \$0.00 · Gross profit change Unavailable/);
+  assert.ok(text.includes('Net COGS unavailable · ' + catalog[0] + ' 2026-06-14'));
+  assert.doesNotMatch(text, /follow-up|Overall|CSV row/);
+});
+
+test('summary follows the actionable product without including raw source data', () => {
+  const rows = latest({ sales: 20, cogs: 10 });
+  rows[1].cogs = 34;
+  const text = handoff(rows);
+  assert.ok(text.includes('Product follow-up · ' + catalog[1]));
+  assert.ok(text.includes('Check net COGS (−$9.00)'));
+  assert.doesNotMatch(text, /STOCK|shipped|on_hand|snapshot_date|row 3/);
 });
