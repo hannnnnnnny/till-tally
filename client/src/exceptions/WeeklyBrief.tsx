@@ -120,7 +120,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
             Latest week only · {latest.count} reported SKUs · Net sales {usd(latest.net)} · Gross
             profit {usd(latest.profit)}
           </p>
-          {latest.profit === null && <p>Supply missing net costs to calculate gross profit.</p>}
+
           <p className="text-sm text-slate-600">Provisional · Refunds count when recorded.</p>
         </>
       ) : (
@@ -241,6 +241,19 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
             Provisional · Refunds count when recorded and may relate to earlier sales.
           </p>
         </>
+      )}
+      {brief.missingCosts.length > 0 && (
+        <div className="text-sm">
+          <p className="font-semibold">Net COGS unavailable · Check these weekly CSV rows</p>
+          <ul>
+            {brief.missingCosts.map((row) => (
+              <li key={row.sku + row.week}>
+                {row.sku} · {row.week === first.week ? 'Latest' : 'Earlier'} {row.week} · row{' '}
+                {row.row}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

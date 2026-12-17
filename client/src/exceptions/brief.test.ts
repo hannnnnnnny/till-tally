@@ -174,3 +174,12 @@ test('missing products go on the list for each date that lacks them', () => {
   assert.equal(result.previousNet, 5000n);
   assert.equal(result.pairs.length, 1);
 });
+
+test('cost gaps reference only measured periods, preserving zeros and latest-only rows', () => {
+  const rows = latest({ cogs: null });
+  const earlier = period('2026-06-07', { cogs: null });
+  rows[1].cogs = 0;
+  assert.deepEqual(compare(rows, earlier).missingCosts, [earlier[0], rows[0]]);
+  assert.deepEqual(compare(rows, []).missingCosts, [rows[0]]);
+  assert.equal(compare(latest({ cogs: 0 })).missingCosts.length, 0);
+});
