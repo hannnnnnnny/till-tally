@@ -327,3 +327,33 @@ test('disjoint weeks recover to a dated partial comparison as missing rows arriv
   await expect(brief).toContainText('$250.00 → $250.00');
   await expect(brief).not.toContainText('Overall gross profit');
 });
+
+test('missing costs identify each affected file and row without flagging zero', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', [
+    ['STOCK', 500, null],
+    usual[1],
+    ['UNKNOWN', 500, null],
+    ['CONTROL', 500, 0],
+  ]);
+  await applyWeek(page, '06-28', [
+    usual[0],
+    ['RETURNS', 500, null],
+    ['UNKNOWN', 500, null],
+    ['CONTROL', 500, 0],
+  ]);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('Unavailable');
+  await expect(brief.getByRole('listitem')).toHaveCount(4);
+  for (const line of [
+    'STOCK · Earlier 2026-06-21 · row 2',
+    'RETURNS · Latest 2026-06-28 · row 3',
+    'UNKNOWN · Earlier 2026-06-21 · row 4',
+    'UNKNOWN · Latest 2026-06-28 · row 4',
+  ]) {
+    await expect(brief.getByText(line)).toBeVisible();
+  }
+  await expect(brief).not.toContainText('follow-up');
+});
