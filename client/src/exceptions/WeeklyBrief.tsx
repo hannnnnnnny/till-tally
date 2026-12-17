@@ -2,18 +2,15 @@ import { useRef } from 'react';
 import { currentTotals, weeklyBrief } from './brief';
 import type { ProductAssessment } from './rules';
 
-function usd(value: bigint | null, change = false) {
-  if (value === null) return 'Unavailable';
-  const sign = value < 0n ? '−' : change && value > 0n ? '+' : '';
-  const amount = value < 0n ? -value : value;
-  return (
-    sign +
-    '$' +
-    (amount / 100n).toLocaleString('en-US') +
-    '.' +
-    String(amount % 100n).padStart(2, '0')
-  );
-}
+import {
+  check,
+  contributions,
+  decision,
+  latestOnly,
+  noComparison,
+  productAction,
+  usd,
+} from './briefText';
 
 function Metric({
   label,
@@ -35,49 +32,6 @@ function Metric({
       </dd>
     </div>
   );
-}
-
-type Brief = ReturnType<typeof weeklyBrief>;
-
-function check(change: NonNullable<Brief['breakdown']>) {
-  const factors = new Intl.ListFormat('en').format(change.checks);
-  return (
-    'Check ' +
-    factors +
-    ' (' +
-    usd(change.lowest) +
-    (change.checks.length > 1 ? ' each' : '') +
-    ').'
-  );
-}
-
-function contributions(change: NonNullable<Brief['breakdown']>) {
-  return change.components.map(({ name, amount }) => name + ' ' + usd(amount, true)).join(' · ');
-}
-
-function decision(brief: Brief) {
-  if (brief.excluded.length)
-    return (
-      'Partial comparison. ' +
-      brief.missingRows
-        .map(({ week, skus }) => 'Add rows for ' + week + ' · ' + skus.join(', ') + '.')
-        .join(' ') +
-      (brief.profit === null ? ' Supply missing net costs for the matched rows.' : '')
-    );
-  if (brief.profit === null)
-    return (
-      'Gross profit is incomplete. Check net costs for ' +
-      brief.pairs
-        .filter((p) => p.profit === null)
-        .map((p) => p.sku)
-        .join(', ') +
-      '.'
-    );
-  if (brief.review) return 'Net sales rose but gross profit fell overall.';
-  if (brief.net > 0n && brief.profit < 0n)
-    return 'Net sales rose. The overall gross profit decline was below the review threshold.';
-  if (brief.profit < 0n) return 'Overall gross profit fell. Net sales did not increase.';
-  return brief.profit > 0n ? 'Overall gross profit rose.' : 'Overall gross profit was unchanged.';
 }
 
 export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] }) {
@@ -109,17 +63,8 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
       </header>
       {!pairs.length ? (
         <>
-          <p>
-            {brief.hasPrior
-              ? 'Both weeks have rows but no SKUs in common. Supply matching products to compare them.'
-              : 'No rows for the prior week. Import the week ending ' +
-                first.priorWeek +
-                ' to compare.'}
-          </p>
-          <p>
-            Latest week only · {latest.count} reported SKUs · Net sales {usd(latest.net)} · Gross
-            profit {usd(latest.profit)}
-          </p>
+          <p>{noComparison(brief, first.priorWeek)}</p>
+          <p>{latestOnly(latest)}</p>
 
           <p className="text-sm text-slate-600">Provisional · Refunds count when recorded.</p>
         </>
@@ -165,13 +110,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
             {lead && breakdown && (
               <div className="mt-3">
                 <h3 className="font-semibold">Product follow-up</h3>
-                <p>
-                  {lead.sku}{' '}
-                  {lead === pairs[0]
-                    ? 'had the largest gross profit decline'
-                    : 'had a gross profit decline with a warning'}{' '}
-                  ({usd(lead.profit)}). {check(breakdown)}
-                </p>
+                <p>{productAction(brief)}</p>
                 <button type="button" className="mt-2 font-medium underline" onClick={openEvidence}>
                   Open {lead.sku} gross profit evidence
                 </button>

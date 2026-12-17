@@ -1,0 +1,114 @@
+import type { weeklyBrief, currentTotals } from './brief';
+
+export function usd(value: bigint | null, change = false) {
+  if (value === null) return 'Unavailable';
+  const sign = value < 0n ? '−' : change && value > 0n ? '+' : '';
+  const amount = value < 0n ? -value : value;
+  return (
+    sign +
+    '$' +
+    (amount / 100n).toLocaleString('en-US') +
+    '.' +
+    String(amount % 100n).padStart(2, '0')
+  );
+}
+
+type Brief = ReturnType<typeof weeklyBrief>;
+
+export function check(change: NonNullable<Brief['breakdown']>) {
+  const factors = new Intl.ListFormat('en').format(change.checks);
+  return (
+    'Check ' +
+    factors +
+    ' (' +
+    usd(change.lowest) +
+    (change.checks.length > 1 ? ' each' : '') +
+    ').'
+  );
+}
+
+export function contributions(change: NonNullable<Brief['breakdown']>) {
+  return change.components.map(({ name, amount }) => name + ' ' + usd(amount, true)).join(' · ');
+}
+
+export function decision(brief: Brief) {
+  if (brief.excluded.length)
+    return (
+      'Partial comparison. ' +
+      brief.missingRows
+        .map(({ week, skus }) => 'Add rows for ' + week + ' · ' + skus.join(', ') + '.')
+        .join(' ') +
+      (brief.profit === null ? ' Supply missing net costs for the matched rows.' : '')
+    );
+  if (brief.profit === null)
+    return (
+      'Gross profit is incomplete. Check net costs for ' +
+      brief.pairs
+        .filter((p) => p.profit === null)
+        .map((p) => p.sku)
+        .join(', ') +
+      '.'
+    );
+  if (brief.review) return 'Net sales rose but gross profit fell overall.';
+  if (brief.net > 0n && brief.profit < 0n)
+    return 'Net sales rose. The overall gross profit decline was below the review threshold.';
+  if (brief.profit < 0n) return 'Overall gross profit fell. Net sales did not increase.';
+  return brief.profit > 0n ? 'Overall gross profit rose.' : 'Overall gross profit was unchanged.';
+}
+
+export function noComparison(brief: Brief, priorWeek: string) {
+  return brief.hasPrior
+    ? 'Both weeks have rows but no SKUs in common. Supply matching products to compare them.'
+    : 'No rows for the prior week. Import the week ending ' + priorWeek + ' to compare.';
+}
+
+export function productAction(brief: Brief) {
+  const { followUp, breakdown } = brief;
+  if (!followUp || !breakdown) return '';
+  const label =
+    followUp === brief.pairs[0]
+      ? ' had the largest gross profit decline'
+      : ' had a gross profit decline with a warning';
+  return followUp.sku + label + ' (' + usd(followUp.profit) + '). ' + check(breakdown);
+}
+
+export function latestOnly(latest: ReturnType<typeof currentTotals>) {
+  return (
+    'Latest week only · ' +
+    latest.count +
+    ' reported SKUs · Net sales ' +
+    usd(latest.net) +
+    ' · Gross profit ' +
+    usd(latest.profit)
+  );
+}
+
+export function summaryText(
+  brief: Brief,
+  latest: ReturnType<typeof currentTotals>,
+  priorWeek: string,
+  week: string,
+) {
+  const lines = ['Weeks ending ' + priorWeek + ' → ' + week + ' · UTC · USD'];
+  if (!brief.pairs.length) {
+    lines.push(noComparison(brief, priorWeek), latestOnly(latest));
+  } else {
+    if (brief.excluded.length) lines.push('Matched SKUs only (' + brief.pairs.length + ')');
+    lines.push(
+      'Net sales change ' +
+        usd(brief.net, true) +
+        ' · Gross profit change ' +
+        usd(brief.profit, true),
+      decision(brief),
+    );
+    if (brief.business) lines.push('Business follow-up · ' + check(brief.business));
+    if (brief.followUp) lines.push('Product follow-up · ' + productAction(brief));
+  }
+  if (brief.missingCosts.length)
+    lines.push(
+      'Net COGS unavailable · ' +
+        brief.missingCosts.map((row) => row.sku + ' ' + row.week).join(', '),
+    );
+  lines.push('Provisional · Refunds count when recorded.');
+  return lines.join('\n');
+}
