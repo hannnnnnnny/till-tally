@@ -230,3 +230,222 @@ test('urgent stock keeps the same product follow-up and separate stock evidence'
   await expect(evidence).toContainText('3 estimated days of cover. Supplier lead time is 7 days');
   await expect(evidence).toContainText('Gross margin decline · yellow');
 });
+
+type GuestRow = [sku: string, sales: number, cost: number | null, stock?: number, refunds?: number];
+const usual: GuestRow[] = ['STOCK', 'RETURNS', 'UNKNOWN', 'CONTROL'].map((sku) => [sku, 500, 375]);
+
+async function applyWeek(page: Page, day: string, rows: GuestRow[]) {
+  const week = '2026-' + day;
+  await upload(
+    page,
+    [
+      'sku,week_end,shipped,returned,sales,refunds,cogs,on_hand,snapshot_date,lead_days',
+      ...rows.map(([sku, sales, cost, stock = 40, refunds = 0]) =>
+        [sku, week, 28, 0, sales, refunds, cost, stock, week, 7].join(','),
+      ),
+    ].join('\n'),
+  );
+  await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  await expect(page.getByRole('status')).toContainText('Imported');
+}
+
+test('a smaller qualifying loss keeps its own evidence below the largest loss', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', [['STOCK', 1000, 750], ...usual.slice(1)]);
+  await applyWeek(page, '06-28', [
+    ['STOCK', 600, 450],
+    ['RETURNS', 500, 450],
+    usual[2],
+    ['CONTROL', 1300, 850],
+  ]);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('$2,500.00 → $2,900.00');
+  await expect(brief).toContainText('$625.00 → $775.00');
+  await expect(brief).toContainText('Check net COGS (−$75.00)');
+  await expect(brief).not.toContainText('RETURNS had the largest gross profit decline');
+  await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
+  const target = brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' });
+  await expect(target).toBeFocused();
+  await expect(target).toContainText('Net cost of goods $375.00 → $450.00');
+  await expect(target).toContainText('net COGS −$75.00');
+  const first = brief.getByRole('row').nth(1);
+  await expect(first).toContainText('STOCK');
+  await expect(first).toContainText('−$100.00');
+});
+
+test('a material cost increase with flat sales has an auditable business check', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(
+    page,
+    '06-28',
+    usual.map(([sku]) => [sku, 500, 400]),
+  );
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('$500.00 → $400.00');
+  await expect(brief).toContainText('Check net COGS (−$100.00)');
+  await expect(brief).not.toContainText('Product follow-up');
+  await brief.getByText('Check business totals', { exact: true }).press('Enter');
+  await expect(
+    brief.getByText('discounted sales $0.00 · refunds $0.00 · net COGS −$100.00 = −$100.00'),
+  ).toBeVisible();
+  await brief.getByText('Compare SKUs and check the calculation').press('Enter');
+  await expect(brief.getByRole('rowgroup', { name: /weekly comparison/ })).toHaveCount(4);
+});
+
+test('a skipped week requests the immediately preceding Sunday and keeps latest totals', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-28', usual);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('Import the week ending 2026-06-21');
+  await expect(brief).not.toContainText('2026-06-14');
+  await expect(brief).toContainText(
+    'Latest week only · 4 reported SKUs · Net sales $2,000.00 · Gross profit $500.00',
+  );
+  await expect(brief.getByRole('button', { name: /profit evidence/ })).toHaveCount(0);
+});
+
+test('disjoint weeks recover to a dated partial comparison as missing rows arrive', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual.slice(0, 2));
+  await applyWeek(page, '06-28', usual.slice(2));
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('Both weeks have rows but no SKUs in common');
+  await applyWeek(page, '06-28', [usual[1]]);
+  await applyWeek(page, '06-21', [usual[2]]);
+  await expect(brief).toContainText('Matched SKUs only (2)');
+  await expect(brief).toContainText('Add rows for 2026-06-21 · CONTROL');
+  await expect(brief).toContainText('Add rows for 2026-06-28 · STOCK');
+  await expect(brief).toContainText('$250.00 → $250.00');
+  await expect(brief).not.toContainText('Overall gross profit');
+});
+
+test('missing costs identify each affected file and row without flagging zero', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', [
+    ['STOCK', 500, null],
+    usual[1],
+    ['UNKNOWN', 500, null],
+    ['CONTROL', 500, 0],
+  ]);
+  await applyWeek(page, '06-28', [
+    usual[0],
+    ['RETURNS', 500, null],
+    ['UNKNOWN', 500, null],
+    ['CONTROL', 500, 0],
+  ]);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('Unavailable');
+  await expect(brief.getByRole('listitem')).toHaveCount(4);
+  for (const line of [
+    'STOCK · Earlier 2026-06-21 · row 2',
+    'RETURNS · Latest 2026-06-28 · row 3',
+    'UNKNOWN · Earlier 2026-06-21 · row 4',
+    'UNKNOWN · Latest 2026-06-28 · row 4',
+  ]) {
+    await expect(brief.getByText(line)).toBeVisible();
+  }
+  await expect(brief).not.toContainText('follow-up');
+});
+
+test('queue counts use one priority per SKU and distinguish data gaps from all normal', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(queue).toContainText('3 products · Stock risk 1 · Warnings 1 · Data gaps 1');
+  await page.getByLabel('Choose a synthetic or sanitized weekly CSV').setInputFiles(sample);
+  await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  await expect(queue).toContainText('1 product · Stock risk 0 · Warnings 0 · Data gaps 1');
+  await applyWeek(
+    page,
+    '06-28',
+    usual.map(([sku]) => [sku, 500, 250]),
+  );
+  await expect(queue).toContainText('No alerts or data gaps among assessed products');
+  await expect(queue.getByRole('button')).toHaveCount(0);
+});
+
+test('opening a stock risk belongs to that week even if the same SKU is red next week', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  const stock = queue.getByRole('button', { name: /STOCK · Stock cover/ });
+  await stock.press('Space');
+  await expect(stock).toHaveAttribute('aria-expanded', 'true');
+  await applyWeek(page, '06-21', [['STOCK', 500, 400, 12], ...usual.slice(1)]);
+  await expect(stock).toHaveAttribute('aria-expanded', 'false');
+  await expect(queue.getByRole('heading', { name: 'STOCK evidence' })).toHaveCount(0);
+  await stock.press('Enter');
+  await expect(queue).toContainText('Current week · 2026-06-21');
+  await stock.press('Space');
+  await expect(stock).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('copy shares only the displayed period, verified changes and applicable check', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(
+    page,
+    '06-28',
+    usual.map(([sku]) => [sku, 500, 400]),
+  );
+  await expect(page.locator('body')).not.toHaveAttribute('data-copied', /.+/);
+  await page.getByRole('button', { name: 'Copy weekly summary' }).press('Enter');
+  await expect(page.getByText('Weekly summary copied.')).toBeVisible();
+  expect(await page.locator('body').getAttribute('data-copied')).toBe(
+    [
+      'Weeks ending 2026-06-21 → 2026-06-28 · UTC · USD',
+      'Net sales change $0.00 · Gross profit change −$100.00',
+      'Overall gross profit fell. Net sales did not increase.',
+      'Business follow-up · Check net COGS (−$100.00).',
+      'Provisional · Refunds count when recorded.',
+    ].join('\n'),
+  );
+});
+
+test('clipboard fallback is selectable and refreshed on another import', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  const copy = page.getByRole('button', { name: 'Copy weekly summary' });
+  await copy.click();
+  const manual = page.getByRole('textbox', { name: 'Weekly summary' });
+  await expect(manual).toHaveValue(/Product follow-up · RETURNS/);
+  await manual.focus();
+  expect(
+    await manual.evaluate(
+      (node: HTMLTextAreaElement) => node.selectionEnd - node.selectionStart === node.value.length,
+    ),
+  ).toBe(true);
+  await applyWeek(page, '06-28', [['CONTROL', 500, null]]);
+  await expect(manual).toHaveCount(0);
+  await copy.click();
+  await expect(manual).toHaveValue(/Import the week ending 2026-06-21/);
+  await expect(manual).toHaveValue(/Gross profit Unavailable/);
+  await expect(manual).toHaveValue(/Net COGS unavailable · CONTROL 2026-06-28/);
+  await expect(manual).not.toHaveValue(/change|follow-up|on_hand/);
+});

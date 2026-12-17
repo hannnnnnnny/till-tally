@@ -24,7 +24,19 @@ function total(values: (bigint | null)[]) {
   return sum;
 }
 
-function profitBreakdown(prior: ReturnType<typeof amounts>, now: ReturnType<typeof amounts>) {
+type Amounts = ReturnType<typeof amounts>;
+function businessTotals(rows: Amounts[]) {
+  return {
+    sales: rows.reduce((sum, row) => sum + row.sales, 0n),
+    refunds: rows.reduce((sum, row) => sum + row.refunds, 0n),
+    cost: total(rows.map((row) => row.cost)),
+  };
+}
+
+function profitBreakdown(
+  prior: Pick<Amounts, 'sales' | 'refunds' | 'cost'>,
+  now: Pick<Amounts, 'sales' | 'refunds' | 'cost'>,
+) {
   if (prior.cost === null || now.cost === null) return null;
   // Refunds and costs are deductions, so an increase reduces gross profit.
   const components = [
@@ -47,13 +59,15 @@ export function currentTotals(assessments: ProductAssessment[]) {
 }
 
 export function weeklyBrief(assessments: ProductAssessment[]) {
-  const pairs = assessments.flatMap(({ sku, current, previous }) => {
+  const hasPrior = assessments.some((item) => item.previous);
+  const pairs = assessments.flatMap(({ sku, current, previous, findings }) => {
     if (!current || !previous) return [];
     const now = amounts(current);
     const prior = amounts(previous);
     return [
       {
         sku,
+        warning: findings.some((finding) => finding.severity === 'yellow'),
         current,
         previous,
         now,
@@ -64,6 +78,20 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     ];
   });
   const excluded = catalog.filter((sku) => !pairs.some((pair) => pair.sku === sku));
+  const missingRows =
+    assessments.length && excluded.length
+      ? (['previous', 'current'] as const).flatMap((side) => {
+          const week = side === 'previous' ? assessments[0].priorWeek : assessments[0].week;
+          const skus = excluded.filter(
+            (sku) => !assessments.some((item) => item.sku === sku && item[side]),
+          );
+          return skus.length ? [{ week, skus }] : [];
+        })
+      : [];
+  const costRows = pairs.length
+    ? pairs.flatMap((pair) => [pair.previous, pair.current])
+    : assessments.flatMap((item) => (item.current ? [item.current] : []));
+  const missingCosts = costRows.filter((row) => row.cogs === null);
   const previousProfit = total(pairs.map(({ prior }) => prior.profit));
   const currentProfit = total(pairs.map(({ now }) => now.profit));
   const previousNet = pairs.reduce((sum, pair) => sum + pair.prior.net, 0n);
@@ -77,24 +105,25 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
   });
   const baseline =
     previousProfit !== null && previousProfit < 0n ? -previousProfit : previousProfit;
-  const review =
+  const materialDecline =
     excluded.length === 0 &&
-    net > 0n &&
     profit !== null &&
     baseline !== null &&
     profit <= -100n &&
     -profit * 10n >= baseline;
-  const lead = pairs[0];
-  // A red stock alert can outrank a yellow margin or returns finding in the queue.
-  const leadAssessment = assessments.find((item) => item.sku === lead?.sku);
-  const explainDecline =
-    excluded.length === 0 &&
-    profit !== null &&
-    lead?.profit != null &&
-    lead.profit < 0n &&
-    (review || leadAssessment?.findings.some((finding) => finding.severity === 'yellow'));
+  const review = materialDecline && net > 0n;
+  const businessReview = materialDecline && net <= 0n;
+  // Keep the evidence ranked by loss, even when a different product needs attention.
+  const followUp =
+    excluded.length === 0 && profit !== null
+      ? pairs.find((pair) => pair.profit !== null && pair.profit < 0n && (review || pair.warning))
+      : undefined;
   return {
-    breakdown: explainDecline ? profitBreakdown(lead.prior, lead.now) : null,
+    missingCosts,
+    missingRows,
+    hasPrior,
+    followUp,
+    breakdown: followUp ? profitBreakdown(followUp.prior, followUp.now) : null,
     pairs,
     excluded,
     previousNet,
@@ -104,5 +133,11 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     net,
     profit,
     review,
+    business: businessReview
+      ? profitBreakdown(
+          businessTotals(pairs.map((pair) => pair.prior)),
+          businessTotals(pairs.map((pair) => pair.now)),
+        )
+      : null,
   };
 }

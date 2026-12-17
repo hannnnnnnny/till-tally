@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { currentTotals, weeklyBrief } from './brief';
+import { summaryText } from './briefText';
 import { assess } from './rules';
 import { catalog, type WeeklyRow } from './weekly';
 
@@ -109,4 +110,99 @@ test('combined stock and margin alerts still require full coverage and costs', (
   assert.equal(compare(rows.slice(0, 2)).breakdown, null);
   rows[1].cogs = null;
   assert.equal(compare(rows).breakdown, null);
+});
+
+test('the largest eligible loss wins without moving the ranking or borrowing a warning', () => {
+  const rows = latest({ sales: 20, cogs: 10 });
+  rows[1].cogs = 31;
+  rows[2].cogs = 34;
+  const result = compare(rows);
+  assert.equal(result.review, false);
+  assert.equal(result.pairs[0].sku, catalog[0]);
+  assert.equal(result.followUp?.sku, catalog[2]);
+  assert.equal(result.breakdown?.lowest, -900n);
+  rows[3].cogs = null;
+  assert.equal(compare(rows).followUp, undefined);
+  assert.equal(compare(rows.slice(0, 3)).followUp, undefined);
+});
+
+test('a business review requires non-rising sales and both materiality floors', () => {
+  assert.equal(compare(latest({ cogs: 34.99 })).business, null);
+  assert.ok(compare(latest({ cogs: 35 })).business);
+  assert.ok(compare(latest({ sales: 40 })).business);
+  assert.equal(compare(latest({ sales: 50.01, cogs: 36 })).business, null);
+  const zero = period('2026-06-07', { cogs: 125 });
+  assert.equal(compare(latest({ cogs: 125.99 }), zero).business, null);
+  assert.ok(compare(latest({ cogs: 126 }), zero).business);
+  const loss = period('2026-06-07', { cogs: 225 });
+  assert.equal(compare(latest({ cogs: 234.99 }), loss).business, null);
+  assert.ok(compare(latest({ cogs: 235 }), loss).business);
+});
+
+test('business bridge reconciles offsets in cents and requires costs across all four pairs', () => {
+  const rows = latest({ sales: 54.01, refunds: 14.01, cogs: 27 });
+  rows[1].sales = 47;
+  rows[1].cogs = 21;
+  const result = compare(rows);
+  const parts = result.business!.components.map((part) => part.amount);
+  assert.deepEqual(parts, [101n, -1401n, 200n]);
+  assert.equal(
+    parts.reduce((a, b) => a + b),
+    result.profit,
+  );
+  assert.deepEqual(result.business?.checks, ['refunds']);
+  assert.equal(compare(rows.slice(0, 2)).business, null);
+  rows[2].cogs = null;
+  assert.equal(compare(rows).business, null);
+  const tie = compare(latest({ sales: 45, refunds: 5 }));
+  assert.deepEqual(tie.business?.checks, ['discounted sales', 'refunds']);
+});
+
+test('a skipped Sunday and two disjoint weeks are distinct empty comparisons', () => {
+  const skipped = compare(period('2026-06-21'));
+  assert.equal(skipped.hasPrior, false);
+  const disjoint = compare(latest().slice(0, 2), prior.slice(2));
+  assert.equal(disjoint.hasPrior, true);
+  assert.equal(disjoint.pairs.length, 0);
+});
+
+test('missing products go on the list for each date that lacks them', () => {
+  const result = compare(latest().slice(1, 3), prior.slice(0, 2));
+  assert.deepEqual(result.missingRows, [
+    { week: '2026-06-07', skus: [catalog[2], catalog[3]] },
+    { week: '2026-06-14', skus: [catalog[0], catalog[3]] },
+  ]);
+  assert.equal(result.previousNet, 5000n);
+  assert.equal(result.pairs.length, 1);
+});
+
+test('cost gaps reference only measured periods, preserving zeros and latest-only rows', () => {
+  const rows = latest({ cogs: null });
+  const earlier = period('2026-06-07', { cogs: null });
+  rows[1].cogs = 0;
+  assert.deepEqual(compare(rows, earlier).missingCosts, [earlier[0], rows[0]]);
+  assert.deepEqual(compare(rows, []).missingCosts, [rows[0]]);
+  assert.equal(compare(latest({ cogs: 0 })).missingCosts.length, 0);
+});
+
+function handoff(rows: WeeklyRow[]) {
+  const items = assess([...prior, ...rows]);
+  return summaryText(weeklyBrief(items), currentTotals(items), items[0].priorWeek, items[0].week);
+}
+
+test('summary keeps partial changes scoped and omits unsupported findings', () => {
+  const text = handoff(latest({ cogs: null }).slice(0, 2));
+  assert.match(text, /Matched SKUs only \(2\)/);
+  assert.match(text, /Net sales change \$0.00 · Gross profit change Unavailable/);
+  assert.ok(text.includes('Net COGS unavailable · ' + catalog[0] + ' 2026-06-14'));
+  assert.doesNotMatch(text, /follow-up|Overall|CSV row/);
+});
+
+test('summary follows the actionable product without including raw source data', () => {
+  const rows = latest({ sales: 20, cogs: 10 });
+  rows[1].cogs = 34;
+  const text = handoff(rows);
+  assert.ok(text.includes('Product follow-up · ' + catalog[1]));
+  assert.ok(text.includes('Check net COGS (−$9.00)'));
+  assert.doesNotMatch(text, /STOCK|shipped|on_hand|snapshot_date|row 3/);
 });

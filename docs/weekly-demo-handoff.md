@@ -10,15 +10,18 @@ The walkthrough was recorded from an isolated build by the independent reviewer.
 
 This portfolio demo uses synthetic weekly USD aggregates and a four-SKU catalog. Cover estimates assume the current shipping rate continues. Rows and mappings stay in page memory. It collects no evidence of real-store demand.
 
-## Weekly Business Brief · Playbook v1
+## Weekly Business Brief · Playbook v2
 
 **Did we sell more but earn less?** Compare the two seven-day UTC periods ending on the latest Sunday in the weekly CSV history and the Sunday immediately before it. “Sell more” means higher net sales in USD. “Earn less” means lower gross profit dollars. The separate margin rule measures a percentage. Use the [weekly metric contract](exception-metric-contract.md) and the earlier → later row numbers in **Compare SKUs and check the calculation** to trace each change.
 
 - Sales already include discounts. Subtract merchandise refunds recorded during the period once. Returned unit counts feed the returns rule separately. A refund can relate to an earlier sale, so the comparison stays provisional. The CSV supplies neither a closed returns window nor order cohorts.
 - Subtract net cost of goods sold from net sales. The cost already accounts for reversals on returns. Tax and shipping are excluded. Fees and operating expenses are unavailable, so net profit cannot be calculated. The data has no campaign assignment or counterfactual for measuring promotion impact.
 - Use integer cents. Rank the largest gross profit declines first, then break ties by SKU. If any matched cost is missing, rank by net sales change and keep known SKU profits visible. Compare only SKUs present in both weeks. Missing rows never count as zero.
-- Flag a review only with full catalog and cost coverage, higher net sales and a gross profit decline of at least $1 and at least 10% of the absolute prior gross profit. The dollar floor filters cent noise and applies on its own at zero. This v1 demo policy uses a relative test to scale with prior results. It is separate from the existing ten-percentage-point margin test.
-- Open the leading SKU’s gross profit evidence to compare its two source rows. The signed contributions are later minus earlier discounted sales, earlier minus later refunds, and earlier minus later net COGS. Check the most negative amount first, including all tied factors. The exception queue below retains its own priority. The brief never infers a purchase quantity or a cause.
+- Require all four SKUs and complete costs for either type of follow-up. A business-wide decline is material at $1 or more **and** at least 10% of the absolute prior gross profit. With a zero baseline only the dollar floor applies. This is separate from the margin rule, which measures percentage points.
+- If net sales rise and gross profit falls materially, review the largest product loss even without a product warning. With flat or falling net sales and a material decline, open **Check business totals** to reconcile the change across all four products.
+- Outside the higher-sales review, the product follow-up picks the largest loss with its own yellow returns or margin finding. A red stock finding still comes first in the queue. Open the named product’s evidence to focus its source rows without changing the ranking.
+- For either scope, add later minus earlier discounted sales, earlier minus later refunds, and earlier minus later net COGS. Check the most negative contribution first, including ties. These amounts explain the arithmetic. They cannot establish a promotion effect or a supplier price change.
+- **Copy weekly summary** writes the dates, supported changes or latest totals, applicable checks and missing inputs as plain text to your clipboard. If clipboard access fails, select the text manually. No file rows are copied or sent. Opening a new reporting week closes prior evidence.
 
 ### Reusable test cases
 
@@ -31,6 +34,10 @@ This portfolio demo uses synthetic weekly USD aggregates and a four-SKU catalog.
 | Omit two SKUs or skip a week | Label a matched subset. With no adjacent pairs, request missing rows. Neither case triggers a business alert. |
 | Net sales rise one cent from a $100 prior gross profit | A $10 profit drop qualifies. A $9.99 drop does not. |
 | Higher net sales with zero or −$100 prior gross profit | The minimum declines are $1 and $10 respectively. |
+| STOCK falls $100 with stable margin, RETURNS falls $75 with margin 25% → 10%, total profit rises $150 | STOCK ranks first. Open RETURNS and check its $375 → $450 cost. |
+| Four products each at $500 sales, zero refunds and $375 cost, then $400 cost | Flat net sales. Business gross profit $500 → $400. Net COGS contributes −$100. |
+| June 14 then 28, or adjacent weeks with disjoint SKUs | Request June 21 in the first case and matching products in the second. Keep only latest totals. |
+| A blank cost and a measured zero | Identify the blank by SKU, week and CSV row. Keep the measured zero. |
 
 Run the client tests for the cents and coverage cases and the guest browser suite below for the weekly workflow.
 
