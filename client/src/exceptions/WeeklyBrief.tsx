@@ -39,6 +39,22 @@ function Metric({
 
 type Brief = ReturnType<typeof weeklyBrief>;
 
+function check(change: NonNullable<Brief['breakdown']>) {
+  const factors = new Intl.ListFormat('en').format(change.checks);
+  return (
+    'Check ' +
+    factors +
+    ' (' +
+    usd(change.lowest) +
+    (change.checks.length > 1 ? ' each' : '') +
+    ').'
+  );
+}
+
+function contributions(change: NonNullable<Brief['breakdown']>) {
+  return change.components.map(({ name, amount }) => name + ' ' + usd(amount, true)).join(' · ');
+}
+
 function decision(brief: Brief) {
   if (brief.excluded.length)
     return (
@@ -117,8 +133,31 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
               delta={profit}
             />
           </dl>
-          <div className={brief.review ? 'border-l-4 border-amber-500 bg-amber-50 p-3' : ''}>
+          <div
+            className={
+              brief.review || brief.business ? 'border-l-4 border-amber-500 bg-amber-50 p-3' : ''
+            }
+          >
             <p className="font-semibold">{decision(brief)}</p>
+            {brief.business && (
+              <div className="mt-3">
+                <h3 className="font-semibold">Business follow-up</h3>
+                <p>{check(brief.business)}</p>
+                <details className="mt-1 text-sm">
+                  <summary className="cursor-pointer font-medium underline">
+                    Check business totals
+                  </summary>
+                  <p className="mt-2">Gross profit change across all four SKUs</p>
+                  <p className="font-medium tabular-nums">
+                    {contributions(brief.business)} = {usd(profit, true)}
+                  </p>
+                  <p>
+                    Sales use later minus earlier amounts. Refunds and net costs use earlier minus
+                    later amounts because they reduce gross profit.
+                  </p>
+                </details>
+              </div>
+            )}
             {lead && breakdown && (
               <div className="mt-3">
                 <h3 className="font-semibold">Product follow-up</h3>
@@ -127,9 +166,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
                   {lead === pairs[0]
                     ? 'had the largest gross profit decline'
                     : 'had a gross profit decline with a warning'}{' '}
-                  ({usd(lead.profit)}). Check {new Intl.ListFormat('en').format(breakdown.checks)} (
-                  {usd(breakdown.lowest)}
-                  {breakdown.checks.length > 1 ? ' each' : ''}).
+                  ({usd(lead.profit)}). {check(breakdown)}
                 </p>
                 <button type="button" className="mt-2 font-medium underline" onClick={openEvidence}>
                   Open {lead.sku} gross profit evidence
@@ -172,10 +209,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
                     <td colSpan={3} className="pb-3 text-slate-600">
                       {p === lead && breakdown && (
                         <p className="mb-1 font-medium text-slate-900">
-                          Gross profit contributions ·{' '}
-                          {breakdown.components
-                            .map(({ name, amount }) => name + ' ' + usd(amount, true))
-                            .join(' · ')}
+                          Gross profit contributions · {contributions(breakdown)}
                         </p>
                       )}
                       Rows {p.previous.row} → {p.current.row} · Discounted sales{' '}
@@ -193,9 +227,10 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
               shipping are excluded. Fees and operating expenses are unavailable.
             </p>
             <p className="mt-2">
-              Playbook v1 flags higher net sales with gross profit down at least $1 and 10% of the
-              absolute prior gross profit. From zero profit, only the dollar threshold applies. A
-              full comparison requires all four SKUs and both weeks of costs.
+              Playbook v2 reviews gross profit declines of at least $1 and 10% of absolute prior
+              gross profit. With higher net sales, check the largest product loss. Otherwise, check
+              business totals. From zero profit, only the dollar threshold applies. A full
+              comparison requires all four SKUs and both weeks of costs.
             </p>
           </details>
           <p className="text-sm text-slate-600">
