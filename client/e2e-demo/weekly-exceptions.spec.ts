@@ -392,3 +392,60 @@ test('opening a stock risk belongs to that week even if the same SKU is red next
   await stock.press('Space');
   await expect(stock).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('copy shares only the displayed period, verified changes and applicable check', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(
+    page,
+    '06-28',
+    usual.map(([sku]) => [sku, 500, 400]),
+  );
+  await expect(page.locator('body')).not.toHaveAttribute('data-copied', /.+/);
+  await page.getByRole('button', { name: 'Copy weekly summary' }).press('Enter');
+  await expect(page.getByText('Weekly summary copied.')).toBeVisible();
+  expect(await page.locator('body').getAttribute('data-copied')).toBe(
+    [
+      'Weeks ending 2026-06-21 → 2026-06-28 · UTC · USD',
+      'Net sales change $0.00 · Gross profit change −$100.00',
+      'Overall gross profit fell. Net sales did not increase.',
+      'Business follow-up · Check net COGS (−$100.00).',
+      'Provisional · Refunds count when recorded.',
+    ].join('\n'),
+  );
+});
+
+test('clipboard fallback is selectable and refreshed on another import', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  const copy = page.getByRole('button', { name: 'Copy weekly summary' });
+  await copy.click();
+  const manual = page.getByRole('textbox', { name: 'Weekly summary' });
+  await expect(manual).toHaveValue(/Product follow-up · RETURNS/);
+  await manual.focus();
+  expect(
+    await manual.evaluate(
+      (node: HTMLTextAreaElement) => node.selectionEnd - node.selectionStart === node.value.length,
+    ),
+  ).toBe(true);
+  await applyWeek(page, '06-28', [['CONTROL', 500, null]]);
+  await expect(manual).toHaveCount(0);
+  await copy.click();
+  await expect(manual).toHaveValue(/Import the week ending 2026-06-21/);
+  await expect(manual).toHaveValue(/Gross profit Unavailable/);
+  await expect(manual).toHaveValue(/Net COGS unavailable · CONTROL 2026-06-28/);
+  await expect(manual).not.toHaveValue(/change|follow-up|on_hand/);
+});
