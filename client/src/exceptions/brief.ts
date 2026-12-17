@@ -78,6 +78,16 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     ];
   });
   const excluded = catalog.filter((sku) => !pairs.some((pair) => pair.sku === sku));
+  const missingRows =
+    assessments.length && excluded.length
+      ? (['previous', 'current'] as const).flatMap((side) => {
+          const week = side === 'previous' ? assessments[0].priorWeek : assessments[0].week;
+          const skus = excluded.filter(
+            (sku) => !assessments.some((item) => item.sku === sku && item[side]),
+          );
+          return skus.length ? [{ week, skus }] : [];
+        })
+      : [];
   const previousProfit = total(pairs.map(({ prior }) => prior.profit));
   const currentProfit = total(pairs.map(({ now }) => now.profit));
   const previousNet = pairs.reduce((sum, pair) => sum + pair.prior.net, 0n);
@@ -105,6 +115,7 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
       ? pairs.find((pair) => pair.profit !== null && pair.profit < 0n && (review || pair.warning))
       : undefined;
   return {
+    missingRows,
     hasPrior,
     followUp,
     breakdown: followUp ? profitBreakdown(followUp.prior, followUp.now) : null,

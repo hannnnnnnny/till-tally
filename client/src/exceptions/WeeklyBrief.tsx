@@ -58,9 +58,10 @@ function contributions(change: NonNullable<Brief['breakdown']>) {
 function decision(brief: Brief) {
   if (brief.excluded.length)
     return (
-      'Partial comparison. Supply both weeks for ' +
-      brief.excluded.join(', ') +
-      ' before reviewing the full business.' +
+      'Partial comparison. ' +
+      brief.missingRows
+        .map(({ week, skus }) => 'Add rows for ' + week + ' · ' + skus.join(', ') + '.')
+        .join(' ') +
       (brief.profit === null ? ' Supply missing net costs for the matched rows.' : '')
     );
   if (brief.profit === null)

@@ -164,3 +164,13 @@ test('a skipped Sunday and two disjoint weeks are distinct empty comparisons', (
   assert.equal(disjoint.hasPrior, true);
   assert.equal(disjoint.pairs.length, 0);
 });
+
+test('missing products go on the list for each date that lacks them', () => {
+  const result = compare(latest().slice(1, 3), prior.slice(0, 2));
+  assert.deepEqual(result.missingRows, [
+    { week: '2026-06-07', skus: [catalog[2], catalog[3]] },
+    { week: '2026-06-14', skus: [catalog[0], catalog[3]] },
+  ]);
+  assert.equal(result.previousNet, 5000n);
+  assert.equal(result.pairs.length, 1);
+});
