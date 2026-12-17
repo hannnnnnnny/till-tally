@@ -230,3 +230,47 @@ test('urgent stock keeps the same product follow-up and separate stock evidence'
   await expect(evidence).toContainText('3 estimated days of cover. Supplier lead time is 7 days');
   await expect(evidence).toContainText('Gross margin decline · yellow');
 });
+
+type GuestRow = [sku: string, sales: number, cost: number | null, stock?: number, refunds?: number];
+const usual: GuestRow[] = ['STOCK', 'RETURNS', 'UNKNOWN', 'CONTROL'].map((sku) => [sku, 500, 375]);
+
+async function applyWeek(page: Page, day: string, rows: GuestRow[]) {
+  const week = '2026-' + day;
+  await upload(
+    page,
+    [
+      'sku,week_end,shipped,returned,sales,refunds,cogs,on_hand,snapshot_date,lead_days',
+      ...rows.map(([sku, sales, cost, stock = 40, refunds = 0]) =>
+        [sku, week, 28, 0, sales, refunds, cost, stock, week, 7].join(','),
+      ),
+    ].join('\n'),
+  );
+  await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  await expect(page.getByRole('status')).toContainText('Imported');
+}
+
+test('a smaller qualifying loss keeps its own evidence below the largest loss', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', [['STOCK', 1000, 750], ...usual.slice(1)]);
+  await applyWeek(page, '06-28', [
+    ['STOCK', 600, 450],
+    ['RETURNS', 500, 450],
+    usual[2],
+    ['CONTROL', 1300, 850],
+  ]);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('$2,500.00 → $2,900.00');
+  await expect(brief).toContainText('$625.00 → $775.00');
+  await expect(brief).toContainText('Check net COGS (−$75.00)');
+  await expect(brief).not.toContainText('RETURNS had the largest gross profit decline');
+  await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
+  const target = brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' });
+  await expect(target).toBeFocused();
+  await expect(target).toContainText('Net cost of goods $375.00 → $450.00');
+  await expect(target).toContainText('net COGS −$75.00');
+  const first = brief.getByRole('row').nth(1);
+  await expect(first).toContainText('STOCK');
+  await expect(first).toContainText('−$100.00');
+});
