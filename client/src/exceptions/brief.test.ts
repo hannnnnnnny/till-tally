@@ -124,3 +124,16 @@ test('the largest eligible loss wins without moving the ranking or borrowing a w
   assert.equal(compare(rows).followUp, undefined);
   assert.equal(compare(rows.slice(0, 3)).followUp, undefined);
 });
+
+test('a business review requires non-rising sales and both materiality floors', () => {
+  assert.equal(compare(latest({ cogs: 34.99 })).businessReview, false);
+  assert.equal(compare(latest({ cogs: 35 })).businessReview, true);
+  assert.equal(compare(latest({ sales: 40 })).businessReview, true);
+  assert.equal(compare(latest({ sales: 50.01, cogs: 36 })).businessReview, false);
+  const zero = period('2026-06-07', { cogs: 125 });
+  assert.equal(compare(latest({ cogs: 125.99 }), zero).businessReview, false);
+  assert.equal(compare(latest({ cogs: 126 }), zero).businessReview, true);
+  const loss = period('2026-06-07', { cogs: 225 });
+  assert.equal(compare(latest({ cogs: 234.99 }), loss).businessReview, false);
+  assert.equal(compare(latest({ cogs: 235 }), loss).businessReview, true);
+});

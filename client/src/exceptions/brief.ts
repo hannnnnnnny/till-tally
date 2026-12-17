@@ -78,13 +78,14 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
   });
   const baseline =
     previousProfit !== null && previousProfit < 0n ? -previousProfit : previousProfit;
-  const review =
+  const materialDecline =
     excluded.length === 0 &&
-    net > 0n &&
     profit !== null &&
     baseline !== null &&
     profit <= -100n &&
     -profit * 10n >= baseline;
+  const review = materialDecline && net > 0n;
+  const businessReview = materialDecline && net <= 0n;
   // Keep the evidence ranked by loss, even when a different product needs attention.
   const followUp =
     excluded.length === 0 && profit !== null
@@ -102,5 +103,6 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     net,
     profit,
     review,
+    businessReview,
   };
 }
