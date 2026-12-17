@@ -24,7 +24,19 @@ function total(values: (bigint | null)[]) {
   return sum;
 }
 
-function profitBreakdown(prior: ReturnType<typeof amounts>, now: ReturnType<typeof amounts>) {
+type Amounts = ReturnType<typeof amounts>;
+function businessTotals(rows: Amounts[]) {
+  return {
+    sales: rows.reduce((sum, row) => sum + row.sales, 0n),
+    refunds: rows.reduce((sum, row) => sum + row.refunds, 0n),
+    cost: total(rows.map((row) => row.cost)),
+  };
+}
+
+function profitBreakdown(
+  prior: Pick<Amounts, 'sales' | 'refunds' | 'cost'>,
+  now: Pick<Amounts, 'sales' | 'refunds' | 'cost'>,
+) {
   if (prior.cost === null || now.cost === null) return null;
   // Refunds and costs are deductions, so an increase reduces gross profit.
   const components = [
@@ -103,6 +115,11 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     net,
     profit,
     review,
-    businessReview,
+    business: businessReview
+      ? profitBreakdown(
+          businessTotals(pairs.map((pair) => pair.prior)),
+          businessTotals(pairs.map((pair) => pair.now)),
+        )
+      : null,
   };
 }

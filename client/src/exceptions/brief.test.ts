@@ -126,14 +126,33 @@ test('the largest eligible loss wins without moving the ranking or borrowing a w
 });
 
 test('a business review requires non-rising sales and both materiality floors', () => {
-  assert.equal(compare(latest({ cogs: 34.99 })).businessReview, false);
-  assert.equal(compare(latest({ cogs: 35 })).businessReview, true);
-  assert.equal(compare(latest({ sales: 40 })).businessReview, true);
-  assert.equal(compare(latest({ sales: 50.01, cogs: 36 })).businessReview, false);
+  assert.equal(compare(latest({ cogs: 34.99 })).business, null);
+  assert.ok(compare(latest({ cogs: 35 })).business);
+  assert.ok(compare(latest({ sales: 40 })).business);
+  assert.equal(compare(latest({ sales: 50.01, cogs: 36 })).business, null);
   const zero = period('2026-06-07', { cogs: 125 });
-  assert.equal(compare(latest({ cogs: 125.99 }), zero).businessReview, false);
-  assert.equal(compare(latest({ cogs: 126 }), zero).businessReview, true);
+  assert.equal(compare(latest({ cogs: 125.99 }), zero).business, null);
+  assert.ok(compare(latest({ cogs: 126 }), zero).business);
   const loss = period('2026-06-07', { cogs: 225 });
-  assert.equal(compare(latest({ cogs: 234.99 }), loss).businessReview, false);
-  assert.equal(compare(latest({ cogs: 235 }), loss).businessReview, true);
+  assert.equal(compare(latest({ cogs: 234.99 }), loss).business, null);
+  assert.ok(compare(latest({ cogs: 235 }), loss).business);
+});
+
+test('business bridge reconciles offsets in cents and requires costs across all four pairs', () => {
+  const rows = latest({ sales: 54.01, refunds: 14.01, cogs: 27 });
+  rows[1].sales = 47;
+  rows[1].cogs = 21;
+  const result = compare(rows);
+  const parts = result.business!.components.map((part) => part.amount);
+  assert.deepEqual(parts, [101n, -1401n, 200n]);
+  assert.equal(
+    parts.reduce((a, b) => a + b),
+    result.profit,
+  );
+  assert.deepEqual(result.business?.checks, ['refunds']);
+  assert.equal(compare(rows.slice(0, 2)).business, null);
+  rows[2].cogs = null;
+  assert.equal(compare(rows).business, null);
+  const tie = compare(latest({ sales: 45, refunds: 5 }));
+  assert.deepEqual(tie.business?.checks, ['discounted sales', 'refunds']);
 });
