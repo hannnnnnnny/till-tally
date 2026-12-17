@@ -274,3 +274,25 @@ test('a smaller qualifying loss keeps its own evidence below the largest loss', 
   await expect(first).toContainText('STOCK');
   await expect(first).toContainText('−$100.00');
 });
+
+test('a material cost increase with flat sales has an auditable business check', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(
+    page,
+    '06-28',
+    usual.map(([sku]) => [sku, 500, 400]),
+  );
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('$500.00 → $400.00');
+  await expect(brief).toContainText('Check net COGS (−$100.00)');
+  await expect(brief).not.toContainText('Product follow-up');
+  await brief.getByText('Check business totals', { exact: true }).press('Enter');
+  await expect(
+    brief.getByText('discounted sales $0.00 · refunds $0.00 · net COGS −$100.00 = −$100.00'),
+  ).toBeVisible();
+  await brief.getByText('Compare SKUs and check the calculation').press('Enter');
+  await expect(brief.getByRole('rowgroup', { name: /weekly comparison/ })).toHaveCount(4);
+});
