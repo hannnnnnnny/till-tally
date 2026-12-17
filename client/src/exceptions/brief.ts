@@ -59,6 +59,7 @@ export function currentTotals(assessments: ProductAssessment[]) {
 }
 
 export function weeklyBrief(assessments: ProductAssessment[]) {
+  const hasPrior = assessments.some((item) => item.previous);
   const pairs = assessments.flatMap(({ sku, current, previous, findings }) => {
     if (!current || !previous) return [];
     const now = amounts(current);
@@ -104,6 +105,7 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
       ? pairs.find((pair) => pair.profit !== null && pair.profit < 0n && (review || pair.warning))
       : undefined;
   return {
+    hasPrior,
     followUp,
     breakdown: followUp ? profitBreakdown(followUp.prior, followUp.now) : null,
     pairs,

@@ -156,3 +156,11 @@ test('business bridge reconciles offsets in cents and requires costs across all 
   const tie = compare(latest({ sales: 45, refunds: 5 }));
   assert.deepEqual(tie.business?.checks, ['discounted sales', 'refunds']);
 });
+
+test('a skipped Sunday and two disjoint weeks are distinct empty comparisons', () => {
+  const skipped = compare(period('2026-06-21'));
+  assert.equal(skipped.hasPrior, false);
+  const disjoint = compare(latest().slice(0, 2), prior.slice(2));
+  assert.equal(disjoint.hasPrior, true);
+  assert.equal(disjoint.pairs.length, 0);
+});

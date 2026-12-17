@@ -109,8 +109,11 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
       {!pairs.length ? (
         <>
           <p>
-            No matching SKUs across these adjacent weeks. Import the missing weekly rows to compare
-            them.
+            {brief.hasPrior
+              ? 'Both weeks have rows but no SKUs in common. Supply matching products to compare them.'
+              : 'No rows for the prior week. Import the week ending ' +
+                first.priorWeek +
+                ' to compare.'}
           </p>
           <p>
             Latest week only · {latest.count} reported SKUs · Net sales {usd(latest.net)} · Gross
