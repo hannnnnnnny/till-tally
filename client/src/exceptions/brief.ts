@@ -47,13 +47,14 @@ export function currentTotals(assessments: ProductAssessment[]) {
 }
 
 export function weeklyBrief(assessments: ProductAssessment[]) {
-  const pairs = assessments.flatMap(({ sku, current, previous }) => {
+  const pairs = assessments.flatMap(({ sku, current, previous, findings }) => {
     if (!current || !previous) return [];
     const now = amounts(current);
     const prior = amounts(previous);
     return [
       {
         sku,
+        warning: findings.some((finding) => finding.severity === 'yellow'),
         current,
         previous,
         now,
@@ -84,17 +85,14 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     baseline !== null &&
     profit <= -100n &&
     -profit * 10n >= baseline;
-  const lead = pairs[0];
-  // A red stock alert can outrank a yellow margin or returns finding in the queue.
-  const leadAssessment = assessments.find((item) => item.sku === lead?.sku);
-  const explainDecline =
-    excluded.length === 0 &&
-    profit !== null &&
-    lead?.profit != null &&
-    lead.profit < 0n &&
-    (review || leadAssessment?.findings.some((finding) => finding.severity === 'yellow'));
+  // Keep the evidence ranked by loss, even when a different product needs attention.
+  const followUp =
+    excluded.length === 0 && profit !== null
+      ? pairs.find((pair) => pair.profit !== null && pair.profit < 0n && (review || pair.warning))
+      : undefined;
   return {
-    breakdown: explainDecline ? profitBreakdown(lead.prior, lead.now) : null,
+    followUp,
+    breakdown: followUp ? profitBreakdown(followUp.prior, followUp.now) : null,
     pairs,
     excluded,
     previousNet,

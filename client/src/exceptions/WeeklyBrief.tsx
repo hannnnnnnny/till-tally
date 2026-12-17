@@ -77,7 +77,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
   const brief = weeklyBrief(assessments);
   const { breakdown, pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } =
     brief;
-  const lead = pairs[0];
+  const lead = brief.followUp;
   const latest = currentTotals(assessments);
   return (
     <section
@@ -90,7 +90,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
           Weeks ending {first.priorWeek} → {first.week} · UTC · USD
         </p>
       </header>
-      {!lead ? (
+      {!pairs.length ? (
         <>
           <p>
             No matching SKUs across these adjacent weeks. Import the missing weekly rows to compare
@@ -119,12 +119,16 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
           </dl>
           <div className={brief.review ? 'border-l-4 border-amber-500 bg-amber-50 p-3' : ''}>
             <p className="font-semibold">{decision(brief)}</p>
-            {breakdown && (
+            {lead && breakdown && (
               <div className="mt-3">
                 <h3 className="font-semibold">Product follow-up</h3>
                 <p>
-                  {lead.sku} had the largest gross profit decline ({usd(lead.profit)}). Check{' '}
-                  {new Intl.ListFormat('en').format(breakdown.checks)} ({usd(breakdown.lowest)}
+                  {lead.sku}{' '}
+                  {lead === pairs[0]
+                    ? 'had the largest gross profit decline'
+                    : 'had a gross profit decline with a warning'}{' '}
+                  ({usd(lead.profit)}). Check {new Intl.ListFormat('en').format(breakdown.checks)} (
+                  {usd(breakdown.lowest)}
                   {breakdown.checks.length > 1 ? ' each' : ''}).
                 </p>
                 <button type="button" className="mt-2 font-medium underline" onClick={openEvidence}>

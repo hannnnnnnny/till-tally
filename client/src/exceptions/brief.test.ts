@@ -110,3 +110,17 @@ test('combined stock and margin alerts still require full coverage and costs', (
   rows[1].cogs = null;
   assert.equal(compare(rows).breakdown, null);
 });
+
+test('the largest eligible loss wins without moving the ranking or borrowing a warning', () => {
+  const rows = latest({ sales: 20, cogs: 10 });
+  rows[1].cogs = 31;
+  rows[2].cogs = 34;
+  const result = compare(rows);
+  assert.equal(result.review, false);
+  assert.equal(result.pairs[0].sku, catalog[0]);
+  assert.equal(result.followUp?.sku, catalog[2]);
+  assert.equal(result.breakdown?.lowest, -900n);
+  rows[3].cogs = null;
+  assert.equal(compare(rows).followUp, undefined);
+  assert.equal(compare(rows.slice(0, 3)).followUp, undefined);
+});
