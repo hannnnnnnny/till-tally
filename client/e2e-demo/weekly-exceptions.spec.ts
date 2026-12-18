@@ -586,3 +586,25 @@ test('the same filename can retry immediately and remapping clears a stale error
   await expect(retry).toHaveCount(0);
   await expect(page.getByText('12 matched weekly rows')).toBeVisible();
 });
+
+test('import receipt separates zero from missing costs and only counts accepted rows', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const [header, stock, returns] = (await readFile(sample, 'utf8')).split('\n');
+  const partial = [header, stock.replace(',166,', ',0,'), returns.replace(',165,', ',,')].join(
+    '\n',
+  );
+  await submitWeekly(page, partial);
+  const status = page.getByRole('status');
+  await expect(status).toContainText(
+    'Imported 2 rows for 2026-06-21. Missing net COGS for RETURNS. Measured zero costs: 1.',
+  );
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('Partial comparison');
+  await expect(brief).not.toContainText('Business follow-up');
+  await submitWeekly(page, [header, stock, returns].join('\n'));
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(status).toContainText('Replaced 2 rows for 2026-06-21. No missing net COGS.');
+  await expect(page.getByText('10 matched weekly rows')).toBeVisible();
+});
