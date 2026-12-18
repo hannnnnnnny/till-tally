@@ -63,7 +63,7 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
     row,
   };
 }
-export function appendWeek(existing: WeeklyRow[], preview: WeeklyPreview, mapping: ColumnMapping) {
+export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
   if (!preview.rowsTotal || preview.rowsTotal > 1000)
     throw Error('Choose a CSV with 1–1,000 data rows.');
   const indices = fields.map((field) => preview.headers.indexOf(mapping[field] ?? ''));
@@ -73,20 +73,49 @@ export function appendWeek(existing: WeeklyRow[], preview: WeeklyPreview, mappin
     new Set(preview.headers).size !== preview.headers.length
   )
     throw Error('Map each field to a distinct, uniquely named column.');
-  const seen = new Set(existing.map((r) => r.week + '/' + r.sku));
+  const seen = new Map<string, number>();
   const incoming = preview.dataRows.map((cells, i) => {
     const values = Object.fromEntries(
       fields.map((field, j) => [field, cells[indices[j]] ?? '']),
     ) as Record<(typeof fields)[number], string>;
     const row = readRow(values, preview.sourceLines[i]);
     const key = row.week + '/' + row.sku;
-    if (seen.has(key))
+    const first = seen.get(key);
+    if (first !== undefined)
       throw Error(
-        'Duplicate SKU and week on row ' + row.row + '. This week may already be imported.',
+        'Duplicate ' +
+          row.sku +
+          ' for ' +
+          row.week +
+          ' in this file on lines ' +
+          first +
+          ' and ' +
+          row.row +
+          '. Keep one row for this SKU and week.',
       );
-    seen.add(key);
+    seen.set(key, row.row);
     return row;
   });
   if (new Set(incoming.map((r) => r.week)).size !== 1) throw Error('Import one week per file.');
+  return incoming;
+}
+
+export function appendWeek(existing: WeeklyRow[], preview: WeeklyPreview, mapping: ColumnMapping) {
+  const incoming = readWeek(preview, mapping);
+  for (const row of incoming) {
+    const saved = existing.find((r) => r.week === row.week && r.sku === row.sku);
+    if (saved)
+      throw Error(
+        'Duplicate ' +
+          row.sku +
+          ' for ' +
+          row.week +
+          ' on incoming line ' +
+          row.row +
+          ' matches a saved key from line ' +
+          saved.row +
+          '.',
+      );
+  }
   return [...existing, ...incoming];
 }
