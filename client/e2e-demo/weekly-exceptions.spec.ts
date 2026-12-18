@@ -565,3 +565,24 @@ test('rejecting the next CSV keeps both open weekly evidence and a stock preview
   await expect(panel.getByRole('row').last().getByRole('cell')).toHaveText(['8', '5']);
   await expect(page.getByText('12 matched weekly rows')).toBeVisible();
 });
+
+test('the same filename can retry immediately and remapping clears a stale error', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv.replace(',165,', ',bad,'));
+  const retry = page.getByRole('button', { name: 'Return to weekly file chooser' });
+  await retry.press('Enter');
+  await expect(page.getByLabel('Choose a synthetic or sanitized weekly CSV')).toBeFocused();
+  await upload(page, csv.replace('sku,', 'product_code,'), 'same.csv');
+  const apply = page.getByRole('button', { name: 'Apply weekly import' });
+  await apply.press('Enter');
+  await expect(page.getByRole('status')).toContainText('Map each field');
+  await page.getByRole('combobox', { name: 'sku', exact: true }).selectOption('product_code');
+  await expect(page.getByText(/Not imported/)).toHaveCount(0);
+  await apply.press('Enter');
+  await expect(page.getByRole('status')).toContainText('Imported');
+  await expect(retry).toHaveCount(0);
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+});
