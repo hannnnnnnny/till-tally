@@ -449,3 +449,35 @@ test('clipboard fallback is selectable and refreshed on another import', async (
   await expect(manual).toHaveValue(/Net COGS unavailable · CONTROL 2026-06-28/);
   await expect(manual).not.toHaveValue(/change|follow-up|on_hand/);
 });
+
+test('the missing cost links to the start of the current CSV record after blank lines', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8'))
+    .replace('RETURNS,', '\nRETURNS,')
+    .replace(',165,', ',,');
+  await upload(page, csv);
+  await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('RETURNS · Latest 2026-06-21 · row 4');
+  await brief.getByText('Compare SKUs and check the calculation').press('Enter');
+  await expect(brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' })).toContainText(
+    'Rows 3 → 4',
+  );
+});
+
+test('width and quote failures never commit a prefix of a weekly upload', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8')).replace('RETURNS,', '\nRETURNS,');
+  const apply = page.getByRole('button', { name: 'Apply weekly import' });
+  for (const [broken, reason] of [
+    [csv.replace(',165,', ','), 'Line 4 has 9 columns. Expected 10'],
+    [csv.replace('RETURNS', '"RETURNS'), 'Unclosed quoted field in the record starting on line 4'],
+  ]) {
+    await upload(page, broken);
+    await expect(page.getByRole('status')).toContainText(reason);
+    await expect(apply).toHaveCount(0);
+    await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  }
+});
