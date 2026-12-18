@@ -608,3 +608,36 @@ test('import receipt separates zero from missing costs and only counts accepted 
   await expect(status).toContainText('Replaced 2 rows for 2026-06-21. No missing net COGS.');
   await expect(page.getByText('10 matched weekly rows')).toBeVisible();
 });
+
+test('keyboard review keeps feedback through picker cancellation and starts with cancel', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  const status = page.getByRole('status');
+  const input = page.getByLabel('Choose a synthetic or sanitized weekly CSV');
+  await upload(page, csv.replace(',165,', ','), 'same.csv');
+  await expect(status).toBeFocused();
+  await input.dispatchEvent('cancel');
+  await expect(status).toContainText('Expected 10');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Return to weekly file chooser' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(input).toBeFocused();
+  await submitWeekly(page, csv);
+  await expect(status).toBeFocused();
+  await expect(status).toContainText('Imported 4 rows for 2026-06-21');
+  await submitWeekly(page, csv.replace(',165,', ',167,'));
+  await expect(page.getByRole('heading', { name: 'Replace 4 rows for 2026-06-21?' })).toBeFocused();
+  await input.dispatchEvent('cancel');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Cancel correction' })).toBeFocused();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(status).toBeFocused();
+  await expect(status).toContainText('Correction cancelled');
+});
