@@ -481,3 +481,35 @@ test('width and quote failures never commit a prefix of a weekly upload', async 
     await expect(page.getByText('8 matched weekly rows')).toBeVisible();
   }
 });
+
+async function submitWeekly(page: Page, csv: string) {
+  await upload(page, csv, 'same.csv');
+  await page.getByRole('button', { name: 'Apply weekly import' }).press('Enter');
+}
+
+test('weekly collisions distinguish identical retries, file duplicates and partial overlaps', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  const [header, stock, returns, unknown, control] = csv.trim().split('\n');
+  const status = page.getByRole('status');
+  await submitWeekly(page, csv);
+  await submitWeekly(
+    page,
+    [header, control, unknown, returns, '', stock.replace('166', '166.00')].join('\n'),
+  );
+  await expect(status).toContainText(
+    'Duplicate week 2026-06-21. All 4 rows match the saved values. Nothing changed.',
+  );
+  await submitWeekly(page, [header, stock, '', stock].join('\n'));
+  await expect(status).toContainText(
+    'Duplicate STOCK for 2026-06-21 in this file on lines 2 and 4',
+  );
+  await submitWeekly(page, [header, '', stock].join('\n'));
+  await expect(status).toContainText(
+    'STOCK for 2026-06-21 on incoming line 3 matches a saved key from line 2',
+  );
+  await expect(page.getByRole('button', { name: /Confirm replacement/ })).toHaveCount(0);
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+});
