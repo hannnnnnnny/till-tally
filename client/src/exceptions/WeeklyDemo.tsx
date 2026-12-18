@@ -6,17 +6,17 @@ import { checkUpload } from './importLimits';
 import { hasSnapshotHeaders } from './inventorySnapshot';
 import { InventorySnapshotPreview } from './InventorySnapshotPreview';
 import { ExceptionQueue } from './ExceptionQueue';
-import { appendWeek, fields, type WeeklyRow } from './weekly';
+import { readWeek, planWeek, fields, type WeeklyRow } from './weekly';
 
 const defaultMapping = Object.fromEntries(fields.map((k) => [k, k]));
 const samples = ['2026-06-07', '2026-06-14', '2026-06-21'];
 const sampleUrl = (day: string) => runtimeConfig.assetUrl('samples/week-' + day + '.csv');
 async function seed() {
-  let rows: WeeklyRow[] = [];
+  const rows: WeeklyRow[] = [];
   for (const day of samples.slice(0, 2)) {
     const result = await fetch(sampleUrl(day));
     if (!result.ok) throw Error('Sample data unavailable. Reload to retry.');
-    rows = appendWeek(rows, weeklyPreview(await result.text()), defaultMapping);
+    rows.push(...readWeek(weeklyPreview(await result.text()), defaultMapping));
   }
   return rows;
 }
@@ -66,8 +66,19 @@ export function WeeklyDemo() {
   function apply() {
     if (!preview) return;
     try {
-      const result = appendWeek(rows, preview, mapping);
-      setRows(result);
+      const result = planWeek(rows, preview, mapping);
+      if (result.kind === 'unchanged') {
+        setNotice(
+          'Duplicate week ' +
+            result.week +
+            '. All ' +
+            result.incoming.length +
+            ' rows match the saved values. Nothing changed.',
+        );
+        setPreview(null);
+        return;
+      }
+      setRows([...rows, ...result.incoming]);
       setNotice(
         'Imported ' + preview.rowsTotal + ' rows. Your mapping is ready for the next week.',
       );

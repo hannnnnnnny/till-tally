@@ -100,22 +100,43 @@ export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
   return incoming;
 }
 
-export function appendWeek(existing: WeeklyRow[], preview: WeeklyPreview, mapping: ColumnMapping) {
+const measuredFields = [
+  'shipped',
+  'returned',
+  'sales',
+  'refunds',
+  'cogs',
+  'stock',
+  'snapshot',
+  'lead',
+] as const;
+
+export function planWeek(existing: WeeklyRow[], preview: WeeklyPreview, mapping: ColumnMapping) {
   const incoming = readWeek(preview, mapping);
-  for (const row of incoming) {
-    const saved = existing.find((r) => r.week === row.week && r.sku === row.sku);
-    if (saved)
-      throw Error(
-        'Duplicate ' +
-          row.sku +
-          ' for ' +
-          row.week +
-          ' on incoming line ' +
-          row.row +
-          ' matches a saved key from line ' +
-          saved.row +
-          '.',
-      );
+  const week = incoming[0].week;
+  const saved = existing.filter((r) => r.week === week);
+  const matches = incoming.flatMap((row) => {
+    const previous = saved.find((r) => r.sku === row.sku);
+    return previous ? [{ previous, row }] : [];
+  });
+  if (!matches.length) return { kind: 'append', week, incoming } as const;
+  const complete = matches.length === saved.length && matches.length === incoming.length;
+  if (
+    complete &&
+    matches.every(({ previous, row }) => measuredFields.every((key) => row[key] === previous[key]))
+  ) {
+    return { kind: 'unchanged', week, incoming } as const;
   }
-  return [...existing, ...incoming];
+  const { previous, row } = matches[0];
+  throw Error(
+    'Duplicate ' +
+      row.sku +
+      ' for ' +
+      week +
+      ' on incoming line ' +
+      row.row +
+      ' matches a saved key from line ' +
+      previous.row +
+      '. Choose only new SKUs.',
+  );
 }
