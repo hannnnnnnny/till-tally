@@ -1,0 +1,39 @@
+import Papa from 'papaparse';
+import { checkPreview } from './importLimits';
+
+export type WeeklyPreview = ReturnType<typeof weeklyPreview>;
+
+// Count physical lines consumed by the parser before removing empty records.
+export function weeklyPreview(input: string) {
+  const text = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const headers: string[] = [];
+  const dataRows: string[][] = [];
+  const sourceLines: number[] = [];
+  let cursor = 0;
+  let line = 1;
+  Papa.parse<string[]>(text, {
+    newline: '\n',
+    step({ data, meta, errors }) {
+      const start = line;
+      const record = text.slice(cursor, meta.cursor);
+      line += (record.match(/\n/g) ?? []).length;
+      cursor = meta.cursor;
+      const error = errors.find((e) => e.type !== 'Delimiter');
+      if (error) throw Error(error.message);
+      const cells = data.map((value) => value.trim());
+      if (!cells.some(Boolean)) return;
+      if (!headers.length) {
+        cells.forEach((cell, i) => headers.push(cell || 'Column ' + (i + 1)));
+        return;
+      }
+      if (cells.length !== headers.length)
+        throw Error('Column count differs from header on row ' + start);
+      sourceLines.push(start);
+      dataRows.push(cells);
+    },
+  });
+  if (!headers.length) throw Error('CSV file is empty');
+  const preview = { headers, dataRows, sourceLines, rowsTotal: dataRows.length };
+  checkPreview(preview);
+  return preview;
+}
