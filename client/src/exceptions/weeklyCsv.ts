@@ -3,6 +3,22 @@ import { checkPreview } from './importLimits';
 
 export type WeeklyPreview = ReturnType<typeof weeklyPreview>;
 
+// Papa accepts literal quotes in unquoted fields. Reject these ambiguous records
+// even in extra columns so a malformed export cannot appear to be verified.
+function hasBareQuote(record: string, delimiter: string) {
+  let quoted = false;
+  for (let i = 0; i < record.length; i++) {
+    if (record[i] !== '"') continue;
+    if (quoted && record[i + 1] === '"') {
+      i++;
+      continue;
+    }
+    if (!quoted && i > 0 && record[i - 1] !== delimiter) return true;
+    quoted = !quoted;
+  }
+  return false;
+}
+
 // Count physical lines consumed by the parser before removing empty records.
 export function weeklyPreview(input: string) {
   const text = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -19,9 +35,9 @@ export function weeklyPreview(input: string) {
       line += (record.match(/\n/g) ?? []).length;
       cursor = meta.cursor;
       const error = errors.find((e) => e.type !== 'Delimiter');
-      if (error) {
+      if (error || hasBareQuote(record, meta.delimiter)) {
         const reason =
-          error.code === 'MissingQuotes' ? 'Unclosed quoted field' : 'Invalid CSV quoting';
+          error?.code === 'MissingQuotes' ? 'Unclosed quoted field' : 'Invalid CSV quoting';
         throw Error(
           reason +
             ' in the record starting on line ' +

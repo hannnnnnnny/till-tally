@@ -36,3 +36,8 @@ test('only truly blank lines can be skipped without validating a record', () => 
   assert.throws(() => weeklyPreview('a,b,c\n1,2,3\n,\n4,5,6'), /Line 3 has 2 columns/);
   assert.throws(() => weeklyPreview(',,\n1,2,3'), /Missing weekly CSV headers on line 1/);
 });
+
+test('quotes embedded in an unquoted value are invalid even with an extra field', () => {
+  assert.throws(() => weeklyPreview('a,b,c\n1,2,br"oken'), /Invalid CSV quoting.*line 2/);
+  assert.deepEqual(weeklyPreview('a,b,c\n1,2,"a, ""b"""').dataRows, [['1', '2', 'a, "b"']]);
+});
