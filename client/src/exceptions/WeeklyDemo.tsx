@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { runtimeConfig } from '../config/runtime';
-import { createCsvPreview, type ColumnMapping, type CsvPreview } from '../imports/preview';
-import { checkUpload, checkPreview } from './importLimits';
+import type { ColumnMapping } from '../imports/preview';
+import { weeklyPreview, type WeeklyPreview } from './weeklyCsv';
+import { checkUpload } from './importLimits';
 import { hasSnapshotHeaders } from './inventorySnapshot';
 import { InventorySnapshotPreview } from './InventorySnapshotPreview';
 import { ExceptionQueue } from './ExceptionQueue';
@@ -15,15 +16,14 @@ async function seed() {
   for (const day of samples.slice(0, 2)) {
     const result = await fetch(sampleUrl(day));
     if (!result.ok) throw Error('Sample data unavailable. Reload to retry.');
-    const file = new File([await result.text()], day + '.csv');
-    rows = appendWeek(rows, await createCsvPreview(file), defaultMapping);
+    rows = appendWeek(rows, weeklyPreview(await result.text()), defaultMapping);
   }
   return rows;
 }
 export function WeeklyDemo() {
   const [samplesData, setSamplesData] = useState<WeeklyRow[] | null>(null);
   const [rows, setRows] = useState<WeeklyRow[]>([]);
-  const [preview, setPreview] = useState<CsvPreview | null>(null);
+  const [preview, setPreview] = useState<WeeklyPreview | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
   const [notice, setNotice] = useState('');
   const inventoryInput = useRef<HTMLInputElement>(null);
@@ -56,9 +56,7 @@ export function WeeklyDemo() {
     setNotice('');
     try {
       attempts.current = checkUpload(file, attempts.current);
-      const data = await createCsvPreview(file, { strictWidth: true });
-      checkPreview(data);
-      setPreview(data);
+      setPreview(weeklyPreview(await file.text()));
     } catch (e) {
       setNotice(e instanceof Error ? e.message : 'Unable to read CSV.');
     } finally {

@@ -1,5 +1,6 @@
-import type { CsvPreview, ColumnMapping } from '../imports/preview';
+import type { ColumnMapping } from '../imports/preview';
 
+import type { WeeklyPreview } from './weeklyCsv';
 export const fields = [
   'sku',
   'week_end',
@@ -62,7 +63,7 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
     row,
   };
 }
-export function appendWeek(existing: WeeklyRow[], preview: CsvPreview, mapping: ColumnMapping) {
+export function appendWeek(existing: WeeklyRow[], preview: WeeklyPreview, mapping: ColumnMapping) {
   if (!preview.rowsTotal || preview.rowsTotal > 1000)
     throw Error('Choose a CSV with 1–1,000 data rows.');
   const indices = fields.map((field) => preview.headers.indexOf(mapping[field] ?? ''));
@@ -77,11 +78,11 @@ export function appendWeek(existing: WeeklyRow[], preview: CsvPreview, mapping: 
     const values = Object.fromEntries(
       fields.map((field, j) => [field, cells[indices[j]] ?? '']),
     ) as Record<(typeof fields)[number], string>;
-    const row = readRow(values, i + 2);
+    const row = readRow(values, preview.sourceLines[i]);
     const key = row.week + '/' + row.sku;
     if (seen.has(key))
       throw Error(
-        'Duplicate SKU and week on row ' + (i + 2) + '. This week may already be imported.',
+        'Duplicate SKU and week on row ' + row.row + '. This week may already be imported.',
       );
     seen.add(key);
     return row;
