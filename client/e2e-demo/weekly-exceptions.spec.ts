@@ -542,3 +542,26 @@ test('a correction requires confirmation and changes only its own week', async (
     'Net cost of goods $175.00 → $165.00',
   );
 });
+
+test('rejecting the next CSV keeps both open weekly evidence and a stock preview', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await queue.getByRole('button').first().press('Enter');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  await panel.getByRole('button', { name: 'Use sample inventory' }).click();
+  await panel.getByLabel('Inventory location').selectOption('Demo North');
+  await panel.getByLabel('Stock-count date').fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).click();
+  await upload(page, csv.replaceAll('06-21', '06-28').replace(',165,', ','));
+  await expect(page.getByText(/Not imported.*Weekly history is unchanged/)).toBeVisible();
+  await expect(brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' })).toBeVisible();
+  await expect(queue.getByRole('heading', { name: 'UNKNOWN evidence' })).toBeVisible();
+  await expect(panel.getByRole('row').last().getByRole('cell')).toHaveText(['8', '5']);
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+});
