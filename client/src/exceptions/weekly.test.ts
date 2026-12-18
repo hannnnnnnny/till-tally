@@ -21,3 +21,25 @@ test('a duplicate within the upload takes precedence over a saved key', () => {
   );
   assert.equal(saved.length, 2);
 });
+
+test('the same week can use different order, spacing, decimal formatting and source lines', () => {
+  const plan = planWeek(saved, preview('', returns, ' ' + stock.replace('166', '166.00')), mapping);
+  assert.equal(plan.kind, 'unchanged');
+  assert.deepEqual(
+    saved.map((r) => r.row),
+    [2, 3],
+  );
+});
+
+test('overlaps do not append part of a file or conflate missing costs with zero', () => {
+  const missing = returns.replace(',166,', ',,');
+  const zero = returns.replace(',166,', ',0,');
+  const before = readWeek(preview(missing), mapping);
+  assert.throws(() => planWeek(before, preview(zero), mapping), /Duplicate/);
+  assert.equal(before[0].cogs, null);
+  const extra = returns.replace('RETURNS', 'CONTROL');
+  assert.throws(() => planWeek(saved, preview(extra, stock), mapping), /Duplicate/);
+  assert.throws(() => planWeek(saved, preview(stock, returns, extra), mapping), /Duplicate/);
+  assert.equal(planWeek(saved, preview(extra), mapping).kind, 'append');
+  assert.equal(saved.length, 2);
+});
