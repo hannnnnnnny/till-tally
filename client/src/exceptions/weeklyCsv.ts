@@ -30,8 +30,9 @@ export function weeklyPreview(input: string) {
         );
       }
       const cells = data.map((value) => value.trim());
-      if (!cells.some(Boolean)) return;
+      if (!record.trim()) return;
       if (!headers.length) {
+        if (!cells.some(Boolean)) throw Error('Missing weekly CSV headers on line ' + start + '.');
         cells.forEach((cell, i) => headers.push(cell || 'Column ' + (i + 1)));
         return;
       }

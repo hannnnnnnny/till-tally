@@ -31,3 +31,8 @@ test('escaped quotes work and malformed records have a safe start location', () 
   );
   assert.throws(() => weeklyPreview('a,b\n1,"bad"x'), /Invalid CSV quoting.*line 2/);
 });
+
+test('only truly blank lines can be skipped without validating a record', () => {
+  assert.throws(() => weeklyPreview('a,b,c\n1,2,3\n,\n4,5,6'), /Line 3 has 2 columns/);
+  assert.throws(() => weeklyPreview(',,\n1,2,3'), /Missing weekly CSV headers on line 1/);
+});
