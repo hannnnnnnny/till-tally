@@ -4,11 +4,22 @@ Open the [synthetic demo](https://hannnnnnnny.github.io/till-tally/) or watch th
 
 The guest workspace opens with four synthetic SKUs over two weeks. STOCK has 12 units and ships 4 per day, giving 3 estimated days of cover against a 7-day lead time. RETURNS rose from 0/28 to 4/28. UNKNOWN lacks supplier lead time. CONTROL meets the normal criteria and stays out of the queue.
 
-Open a product to check the arithmetic and matched CSV rows. Download the next synthetic week and import it. The mapping stays in this tab for subsequent weekly uploads. A duplicate or invalid row rejects the entire file. Reset restores the eight seeded rows; reloading also clears guest changes.
+Open a product to check the arithmetic and matched CSV rows. Download the next synthetic week and import it. The mapping stays in this tab for subsequent weekly uploads. The importer checks the whole file before changing any rows. Reset restores the eight seeded rows. Reloading also clears guest changes.
 
 The walkthrough was recorded from an isolated build by the independent reviewer. The mobile check used a separate 375 × 812 guest. Coverage includes keyboard access, mapping reuse, atomic rejection, cross-guest isolation and file limits. The [milestone tracker](https://github.com/hannnnnnnny/till-tally/issues/238) links the individual PRs, CI and published-browser result.
 
 This portfolio demo uses synthetic weekly USD aggregates and a four-SKU catalog. Cover estimates assume the current shipping rate continues. Rows and mappings stay in page memory. It collects no evidence of real-store demand.
+
+## Retry or correct a weekly CSV
+
+Use the guest route `/#/exceptions` and the downloaded synthetic June 21 sample. This walkthrough uses a fresh tab. Leave the two starting weeks in place.
+
+1. Insert a blank line before RETURNS and remove its 165 cost while keeping both commas. Choose the file and select **Apply weekly import**. The receipt lists four accepted rows for June 21 and the missing RETURNS cost. The brief points to line 4. Line numbers count blank lines and newlines inside quoted fields, starting at the first physical line of each record. A measured zero is a valid cost.
+2. Select the same file again. An exact match across every saved SKU and measured field leaves history unchanged, even after reordering rows or changing 165 to 165.00. Repeating a key twice in one file rejects both copies. A partial overlap cannot replace a week. Supply only new SKUs to append missing rows.
+3. Remove one comma from the RETURNS row. The error names the first bad line, observed width and expected width. Tab to **Return to weekly file chooser** and press Enter. Choose the corrected file under the same name. Cancelling the picker keeps the prior message. Changing a mapping clears a stale validation error.
+4. Restore the original 165 cost with all four SKUs and apply. Check the proposed date, count, old and new values and source lines. The first button is **Cancel correction**. To save instead, choose **Confirm replacement for 2026-06-21**. Only that imported week changes. The two starting weeks are read-only. A new file selection discards an unconfirmed proposal.
+
+A correction must cover exactly the SKUs already saved for that date. The comparison uses mapped weekly inputs only. Extra columns and source line positions are excluded from equality. All edits last only for this guest tab.
 
 ## Weekly Business Brief · Playbook v2
 
