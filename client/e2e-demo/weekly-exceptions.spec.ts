@@ -641,3 +641,29 @@ test('keyboard review keeps feedback through picker cancellation and starts with
   await expect(status).toBeFocused();
   await expect(status).toContainText('Correction cancelled');
 });
+
+test('a corrected multiline CSV refreshes source line numbers across the brief', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv);
+  const [header, stock, returns, unknown, control] = csv.trim().split('\n');
+  const changed =
+    '\uFEFF' +
+    [
+      header + ',extra',
+      stock + ',"a ""quoted""\r\nvalue"',
+      '',
+      returns.replace(',165,', ',,') + ',',
+      unknown + ',',
+      control + ',',
+    ].join('\r\n');
+  await submitWeekly(page, changed);
+  const review = page.getByRole('region', { name: 'Review weekly correction' });
+  await expect(review).toContainText('saved line 3 (165) → incoming line 5 (Unavailable)');
+  await review.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('RETURNS · Latest 2026-06-21 · row 5');
+  await expect(brief).not.toContainText('RETURNS · Latest 2026-06-21 · row 3');
+});
