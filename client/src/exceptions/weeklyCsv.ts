@@ -27,7 +27,15 @@ export function weeklyPreview(input: string) {
         return;
       }
       if (cells.length !== headers.length)
-        throw Error('Column count differs from header on row ' + start);
+        throw Error(
+          'Line ' +
+            start +
+            ' has ' +
+            cells.length +
+            ' columns. Expected ' +
+            headers.length +
+            ' from the header.',
+        );
       sourceLines.push(start);
       dataRows.push(cells);
     },

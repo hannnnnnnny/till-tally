@@ -13,3 +13,12 @@ test('record references count physical lines including blank and quoted lines', 
   ]);
   assert.deepEqual(weeklyPreview('a,b\n1,2\n3,4').sourceLines, [2, 3]);
 });
+
+test('the first bad width names its line and both counts without dropping trailing fields', () => {
+  assert.deepEqual(weeklyPreview('a,b,c\n1,2,').dataRows, [['1', '2', '']]);
+  assert.throws(
+    () => weeklyPreview('a,b,c\n1,2,\n\n1,2\n1,2,3,4'),
+    /Line 4 has 2 columns. Expected 3/,
+  );
+  assert.throws(() => weeklyPreview('a,b\n1,2,3'), /Line 2 has 3 columns. Expected 2/);
+});
