@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fields, readWeek, planWeek } from './weekly';
+import { fields, readWeek, replaceWeek, planWeek } from './weekly';
 import { weeklyPreview } from './weeklyCsv';
 
 const header = fields.join(',');
@@ -42,4 +42,35 @@ test('overlaps do not append part of a file or conflate missing costs with zero'
   assert.throws(() => planWeek(saved, preview(stock, returns, extra), mapping), /Duplicate/);
   assert.equal(planWeek(saved, preview(extra), mapping).kind, 'append');
   assert.equal(saved.length, 2);
+});
+
+test('replacement is a proposal until confirmed and preserves every other week', () => {
+  const later = readWeek(preview(stock.replaceAll('06-21', '06-28')), mapping);
+  const existing = [...saved, ...later];
+  const file = preview(returns, stock.replace('166', '0'));
+  const plan = planWeek(existing, file, mapping);
+  assert.equal(plan.kind, 'replace');
+  assert.equal(existing[0].cogs, 166);
+  assert.deepEqual(plan.changes, [
+    { sku: 'STOCK', key: 'cogs', before: 166, after: 0, savedLine: 2, line: 3 },
+  ]);
+  const next = replaceWeek(existing, plan);
+  assert.equal(next.length, 3);
+  assert.ok(next.includes(later[0]));
+  assert.equal(next.find((row) => row.week === plan.week && row.sku === 'STOCK')?.cogs, 0);
+  assert.throws(() => planWeek(existing, file, mapping, ['2026-06-21']), /read-only/);
+  assert.throws(
+    () => planWeek(existing, preview(returns, stock.replace('166', 'bad')), mapping),
+    /cogs/,
+  );
+  assert.throws(
+    () =>
+      planWeek(
+        existing,
+        preview(stock, later[0].sku + ',2026-06-28,28,0,280,0,166,40,2026-06-28,7'),
+        mapping,
+      ),
+    /one week/,
+  );
+  assert.deepEqual(existing, [...saved, ...later]);
 });
