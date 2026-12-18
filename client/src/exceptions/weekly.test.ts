@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { fields, readWeek, replaceWeek, planWeek } from './weekly';
+import { weeklyPreview } from './weeklyCsv';
+
+const header = fields.join(',');
+const stock = 'STOCK,2026-06-21,28,0,280,0,166,40,2026-06-21,7';
+const returns = stock.replace('STOCK', 'RETURNS');
+const mapping = Object.fromEntries(fields.map((f) => [f, f]));
+const preview = (...rows: string[]) => weeklyPreview([header, ...rows].join('\n'));
+const saved = readWeek(preview(stock, returns), mapping);
+
+test('a duplicate within the upload takes precedence over a saved key', () => {
+  assert.throws(
+    () => planWeek(saved, preview(stock, returns, '', stock), mapping),
+    /Duplicate STOCK for 2026-06-21 in this file on lines 2 and 5/,
+  );
+  assert.throws(
+    () => planWeek(saved, preview('', returns), mapping),
+    /RETURNS for 2026-06-21 on incoming line 3.*saved.*line 3/,
+  );
+  assert.equal(saved.length, 2);
+});
+
+test('the same week can use different order, spacing, decimal formatting and source lines', () => {
+  const plan = planWeek(saved, preview('', returns, ' ' + stock.replace('166', '166.00')), mapping);
+  assert.equal(plan.kind, 'unchanged');
+  assert.deepEqual(
+    saved.map((r) => r.row),
+    [2, 3],
+  );
+});
+
+test('overlaps do not append part of a file or conflate missing costs with zero', () => {
+  const missing = returns.replace(',166,', ',,');
+  const zero = returns.replace(',166,', ',0,');
+  const before = readWeek(preview(missing), mapping);
+  assert.equal(planWeek(before, preview(zero), mapping).kind, 'replace');
+  assert.equal(before[0].cogs, null);
+  const extra = returns.replace('RETURNS', 'CONTROL');
+  assert.throws(() => planWeek(saved, preview(extra, stock), mapping), /Duplicate/);
+  assert.throws(() => planWeek(saved, preview(stock, returns, extra), mapping), /Duplicate/);
+  assert.equal(planWeek(saved, preview(extra), mapping).kind, 'append');
+  assert.equal(saved.length, 2);
+});
+
+test('replacement is a proposal until confirmed and preserves every other week', () => {
+  const later = readWeek(preview(stock.replaceAll('06-21', '06-28')), mapping);
+  const existing = [...saved, ...later];
+  const file = preview(returns, stock.replace('166', '0'));
+  const plan = planWeek(existing, file, mapping);
+  assert.equal(plan.kind, 'replace');
+  assert.equal(existing[0].cogs, 166);
+  assert.deepEqual(plan.changes, [
+    { sku: 'STOCK', key: 'cogs', before: 166, after: 0, savedLine: 2, line: 3 },
+  ]);
+  const next = replaceWeek(existing, plan);
+  assert.equal(next.length, 3);
+  assert.ok(next.includes(later[0]));
+  assert.equal(next.find((row) => row.week === plan.week && row.sku === 'STOCK')?.cogs, 0);
+  assert.throws(() => planWeek(existing, file, mapping, ['2026-06-21']), /read-only/);
+  assert.throws(
+    () => planWeek(existing, preview(returns, stock.replace('166', 'bad')), mapping),
+    /cogs/,
+  );
+  assert.throws(
+    () =>
+      planWeek(
+        existing,
+        preview(stock, later[0].sku + ',2026-06-28,28,0,280,0,166,40,2026-06-28,7'),
+        mapping,
+      ),
+    /one week/,
+  );
+  assert.deepEqual(existing, [...saved, ...later]);
+});

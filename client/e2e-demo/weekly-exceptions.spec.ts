@@ -449,3 +449,221 @@ test('clipboard fallback is selectable and refreshed on another import', async (
   await expect(manual).toHaveValue(/Net COGS unavailable · CONTROL 2026-06-28/);
   await expect(manual).not.toHaveValue(/change|follow-up|on_hand/);
 });
+
+test('the missing cost links to the start of the current CSV record after blank lines', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8'))
+    .replace('RETURNS,', '\nRETURNS,')
+    .replace(',165,', ',,');
+  await upload(page, csv);
+  await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('RETURNS · Latest 2026-06-21 · row 4');
+  await brief.getByText('Compare SKUs and check the calculation').press('Enter');
+  await expect(brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' })).toContainText(
+    'Rows 3 → 4',
+  );
+});
+
+test('width and quote failures never commit a prefix of a weekly upload', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8')).replace('RETURNS,', '\nRETURNS,');
+  const apply = page.getByRole('button', { name: 'Apply weekly import' });
+  for (const [broken, reason] of [
+    [csv.replace(',165,', ','), 'Line 4 has 9 columns. Expected 10'],
+    [csv.replace('RETURNS', '"RETURNS'), 'Unclosed quoted field in the record starting on line 4'],
+  ]) {
+    await upload(page, broken);
+    await expect(page.getByRole('status')).toContainText(reason);
+    await expect(apply).toHaveCount(0);
+    await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  }
+});
+
+async function submitWeekly(page: Page, csv: string) {
+  await upload(page, csv, 'same.csv');
+  await page.getByRole('button', { name: 'Apply weekly import' }).press('Enter');
+}
+
+test('weekly collisions distinguish identical retries, file duplicates and partial overlaps', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  const [header, stock, returns, unknown, control] = csv.trim().split('\n');
+  const status = page.getByRole('status');
+  await submitWeekly(page, csv);
+  await submitWeekly(
+    page,
+    [header, control, unknown, returns, '', stock.replace('166', '166.00')].join('\n'),
+  );
+  await expect(status).toContainText(
+    'Duplicate week 2026-06-21. All 4 rows match the saved values. Nothing changed.',
+  );
+  await submitWeekly(page, [header, stock, '', stock].join('\n'));
+  await expect(status).toContainText(
+    'Duplicate STOCK for 2026-06-21 in this file on lines 2 and 4',
+  );
+  await submitWeekly(page, [header, '', stock].join('\n'));
+  await expect(status).toContainText(
+    'STOCK for 2026-06-21 on incoming line 3 matches a saved key from line 2',
+  );
+  await expect(page.getByRole('button', { name: /Confirm replacement/ })).toHaveCount(0);
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+});
+
+test('a correction requires confirmation and changes only its own week', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  const corrected = csv.replace(',165,', ',175,');
+  await submitWeekly(page, csv);
+  await submitWeekly(page, csv.replaceAll('06-21', '06-28'));
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  const confirm = page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' });
+  const before = await brief.innerText();
+  await submitWeekly(page, corrected);
+  await expect(page.getByRole('region', { name: 'Review weekly correction' })).toContainText(
+    'RETURNS · cogs · saved line 3 (165) → incoming line 3 (175)',
+  );
+  await page.getByRole('button', { name: 'Cancel correction' }).press('Enter');
+  expect(await brief.innerText()).toBe(before);
+  await submitWeekly(page, corrected);
+  await upload(page, csv.replace(',165,', ','), 'same.csv');
+  await expect(page.getByRole('status')).toContainText('Expected 10');
+  await expect(confirm).toHaveCount(0);
+  expect(await brief.innerText()).toBe(before);
+  await submitWeekly(page, corrected);
+  await confirm.press('Enter');
+  await expect(page.getByText('16 matched weekly rows')).toBeVisible();
+  await brief.getByText('Compare SKUs and check the calculation').press('Enter');
+  await expect(brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' })).toContainText(
+    'Net cost of goods $175.00 → $165.00',
+  );
+});
+
+test('rejecting the next CSV keeps both open weekly evidence and a stock preview', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await queue.getByRole('button').first().press('Enter');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  await panel.getByRole('button', { name: 'Use sample inventory' }).click();
+  await panel.getByLabel('Inventory location').selectOption('Demo North');
+  await panel.getByLabel('Stock-count date').fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).click();
+  await upload(page, csv.replaceAll('06-21', '06-28').replace(',165,', ','));
+  await expect(page.getByText(/Not imported.*Weekly history is unchanged/)).toBeVisible();
+  await expect(brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' })).toBeVisible();
+  await expect(queue.getByRole('heading', { name: 'UNKNOWN evidence' })).toBeVisible();
+  await expect(panel.getByRole('row').last().getByRole('cell')).toHaveText(['8', '5']);
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+});
+
+test('the same filename can retry immediately and remapping clears a stale error', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv.replace(',165,', ',bad,'));
+  const retry = page.getByRole('button', { name: 'Return to weekly file chooser' });
+  await retry.press('Enter');
+  await expect(page.getByLabel('Choose a synthetic or sanitized weekly CSV')).toBeFocused();
+  await upload(page, csv.replace('sku,', 'product_code,'), 'same.csv');
+  const apply = page.getByRole('button', { name: 'Apply weekly import' });
+  await apply.press('Enter');
+  await expect(page.getByRole('status')).toContainText('Map each field');
+  await page.getByRole('combobox', { name: 'sku', exact: true }).selectOption('product_code');
+  await expect(page.getByText(/Not imported/)).toHaveCount(0);
+  await apply.press('Enter');
+  await expect(page.getByRole('status')).toContainText('Imported');
+  await expect(retry).toHaveCount(0);
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+});
+
+test('import receipt separates zero from missing costs and only counts accepted rows', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const [header, stock, returns] = (await readFile(sample, 'utf8')).split('\n');
+  const partial = [header, stock.replace(',166,', ',0,'), returns.replace(',165,', ',,')].join(
+    '\n',
+  );
+  await submitWeekly(page, partial);
+  const status = page.getByRole('status');
+  await expect(status).toContainText(
+    'Imported 2 rows for 2026-06-21. Missing net COGS for RETURNS. Measured zero costs: 1.',
+  );
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('Partial comparison');
+  await expect(brief).not.toContainText('Business follow-up');
+  await submitWeekly(page, [header, stock, returns].join('\n'));
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(status).toContainText('Replaced 2 rows for 2026-06-21. No missing net COGS.');
+  await expect(page.getByText('10 matched weekly rows')).toBeVisible();
+});
+
+test('keyboard review keeps feedback through picker cancellation and starts with cancel', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  const status = page.getByRole('status');
+  const input = page.getByLabel('Choose a synthetic or sanitized weekly CSV');
+  await upload(page, csv.replace(',165,', ','), 'same.csv');
+  await expect(status).toBeFocused();
+  await input.dispatchEvent('cancel');
+  await expect(status).toContainText('Expected 10');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Return to weekly file chooser' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(input).toBeFocused();
+  await submitWeekly(page, csv);
+  await expect(status).toBeFocused();
+  await expect(status).toContainText('Imported 4 rows for 2026-06-21');
+  await submitWeekly(page, csv.replace(',165,', ',167,'));
+  await expect(page.getByRole('heading', { name: 'Replace 4 rows for 2026-06-21?' })).toBeFocused();
+  await input.dispatchEvent('cancel');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Cancel correction' })).toBeFocused();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(status).toBeFocused();
+  await expect(status).toContainText('Correction cancelled');
+});
+
+test('a corrected multiline CSV refreshes source line numbers across the brief', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv);
+  const [header, stock, returns, unknown, control] = csv.trim().split('\n');
+  const changed =
+    '\uFEFF' +
+    [
+      header + ',extra',
+      stock + ',"a ""quoted""\r\nvalue"',
+      '',
+      returns.replace(',165,', ',,') + ',',
+      unknown + ',',
+      control + ',',
+    ].join('\r\n');
+  await submitWeekly(page, changed);
+  const review = page.getByRole('region', { name: 'Review weekly correction' });
+  await expect(review).toContainText('saved line 3 (165) → incoming line 5 (Unavailable)');
+  await review.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('RETURNS · Latest 2026-06-21 · row 5');
+  await expect(brief).not.toContainText('RETURNS · Latest 2026-06-21 · row 3');
+});

@@ -13,7 +13,7 @@ export function checkUpload(file: File, priorAttempts: number[], now = Date.now(
     throw Error('Choose a CSV file of 256 KiB or less.');
   return [...recent, now];
 }
-export function checkPreview(preview: CsvPreview) {
+export function checkPreview(preview: Pick<CsvPreview, 'rowsTotal' | 'headers'>) {
   if (preview.rowsTotal > 1000 || !preview.rowsTotal)
     throw Error('Choose a CSV with 1–1,000 data rows.');
   if (preview.headers.length > 24 || preview.headers.some((h) => h.length > 64))

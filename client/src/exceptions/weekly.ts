@@ -1,5 +1,6 @@
-import type { CsvPreview, ColumnMapping } from '../imports/preview';
+import type { ColumnMapping } from '../imports/preview';
 
+import type { WeeklyPreview } from './weeklyCsv';
 export const fields = [
   'sku',
   'week_end',
@@ -62,7 +63,7 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
     row,
   };
 }
-export function appendWeek(existing: WeeklyRow[], preview: CsvPreview, mapping: ColumnMapping) {
+export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
   if (!preview.rowsTotal || preview.rowsTotal > 1000)
     throw Error('Choose a CSV with 1–1,000 data rows.');
   const indices = fields.map((field) => preview.headers.indexOf(mapping[field] ?? ''));
@@ -72,20 +73,118 @@ export function appendWeek(existing: WeeklyRow[], preview: CsvPreview, mapping: 
     new Set(preview.headers).size !== preview.headers.length
   )
     throw Error('Map each field to a distinct, uniquely named column.');
-  const seen = new Set(existing.map((r) => r.week + '/' + r.sku));
+  const seen = new Map<string, number>();
   const incoming = preview.dataRows.map((cells, i) => {
     const values = Object.fromEntries(
       fields.map((field, j) => [field, cells[indices[j]] ?? '']),
     ) as Record<(typeof fields)[number], string>;
-    const row = readRow(values, i + 2);
+    const row = readRow(values, preview.sourceLines[i]);
     const key = row.week + '/' + row.sku;
-    if (seen.has(key))
+    const first = seen.get(key);
+    if (first !== undefined)
       throw Error(
-        'Duplicate SKU and week on row ' + (i + 2) + '. This week may already be imported.',
+        'Duplicate ' +
+          row.sku +
+          ' for ' +
+          row.week +
+          ' in this file on lines ' +
+          first +
+          ' and ' +
+          row.row +
+          '. Keep one row for this SKU and week.',
       );
-    seen.add(key);
+    seen.set(key, row.row);
     return row;
   });
   if (new Set(incoming.map((r) => r.week)).size !== 1) throw Error('Import one week per file.');
-  return [...existing, ...incoming];
+  return incoming;
+}
+
+const measuredFields = [
+  'shipped',
+  'returned',
+  'sales',
+  'refunds',
+  'cogs',
+  'stock',
+  'snapshot',
+  'lead',
+] as const;
+
+export function planWeek(
+  existing: WeeklyRow[],
+  preview: WeeklyPreview,
+  mapping: ColumnMapping,
+  protectedWeeks: readonly string[] = [],
+) {
+  const incoming = readWeek(preview, mapping);
+  const week = incoming[0].week;
+  const saved = existing.filter((r) => r.week === week);
+  const matches = incoming.flatMap((row) => {
+    const previous = saved.find((r) => r.sku === row.sku);
+    return previous ? [{ previous, row }] : [];
+  });
+  if (!matches.length) return { kind: 'append', week, incoming } as const;
+  const complete = matches.length === saved.length && matches.length === incoming.length;
+  if (complete) {
+    const changes = matches.flatMap(({ previous, row }) =>
+      measuredFields
+        .filter((key) => row[key] !== previous[key])
+        .map((key) => ({
+          sku: row.sku,
+          key,
+          before: previous[key],
+          after: row[key],
+          savedLine: previous.row,
+          line: row.row,
+        })),
+    );
+    if (!changes.length) return { kind: 'unchanged', week, incoming } as const;
+    if (!protectedWeeks.includes(week))
+      return { kind: 'replace', week, incoming, changes } as const;
+  }
+  const { previous, row } = matches[0];
+  const next = protectedWeeks.includes(week)
+    ? 'The two starting sample weeks are read-only. Choose a later week.'
+    : 'For additions, include only new SKUs. To correct this week, include exactly the saved SKUs: ' +
+      saved.map((r) => r.sku).join(', ') +
+      '.';
+  throw Error(
+    'Duplicate ' +
+      row.sku +
+      ' for ' +
+      week +
+      ' on incoming line ' +
+      row.row +
+      ' matches a saved key from line ' +
+      previous.row +
+      '. ' +
+      next,
+  );
+}
+
+export type Replacement = Extract<ReturnType<typeof planWeek>, { kind: 'replace' }>;
+export function replaceWeek(existing: WeeklyRow[], plan: Replacement) {
+  return [...existing.filter((row) => row.week !== plan.week), ...plan.incoming];
+}
+
+export function importReceipt(action: 'Imported' | 'Replaced', incoming: WeeklyRow[]) {
+  const count = incoming.length;
+  const missing = incoming.filter((r) => r.cogs === null).map((r) => r.sku);
+  const zeros = incoming.filter((r) => r.cogs === 0).length;
+  const costs = missing.length
+    ? 'Missing net COGS for ' + missing.join(', ') + '.'
+    : 'No missing net COGS.';
+  return (
+    action +
+    ' ' +
+    count +
+    (count === 1 ? ' row' : ' rows') +
+    ' for ' +
+    incoming[0].week +
+    '. ' +
+    costs +
+    (zeros ? ' Measured zero costs: ' + zeros + '.' : '') +
+    ' Your mapping is ready for the next week.'
+  );
 }
