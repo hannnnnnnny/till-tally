@@ -7,6 +7,7 @@ import { hasSnapshotHeaders } from './inventorySnapshot';
 import { InventorySnapshotPreview } from './InventorySnapshotPreview';
 import { ExceptionQueue } from './ExceptionQueue';
 import {
+  importReceipt,
   readWeek,
   planWeek,
   replaceWeek,
@@ -107,9 +108,7 @@ export function WeeklyDemo() {
         return;
       }
       setRows([...rows, ...result.incoming]);
-      setNotice(
-        'Imported ' + preview.rowsTotal + ' rows. Your mapping is ready for the next week.',
-      );
+      setNotice(importReceipt('Imported', result.incoming));
       setPreview(null);
     } catch (e) {
       failed(e);
@@ -222,13 +221,7 @@ export function WeeklyDemo() {
                 className="rounded bg-slate-900 p-2 text-white"
                 onClick={() => {
                   setRows(replaceWeek(rows, replacement));
-                  setNotice(
-                    'Replaced ' +
-                      replacement.incoming.length +
-                      ' rows for ' +
-                      replacement.week +
-                      '.',
-                  );
+                  setNotice(importReceipt('Replaced', replacement.incoming));
                   setReplacement(null);
                 }}
               >

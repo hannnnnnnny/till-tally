@@ -167,3 +167,24 @@ export type Replacement = Extract<ReturnType<typeof planWeek>, { kind: 'replace'
 export function replaceWeek(existing: WeeklyRow[], plan: Replacement) {
   return [...existing.filter((row) => row.week !== plan.week), ...plan.incoming];
 }
+
+export function importReceipt(action: 'Imported' | 'Replaced', incoming: WeeklyRow[]) {
+  const count = incoming.length;
+  const missing = incoming.filter((r) => r.cogs === null).map((r) => r.sku);
+  const zeros = incoming.filter((r) => r.cogs === 0).length;
+  const costs = missing.length
+    ? 'Missing net COGS for ' + missing.join(', ') + '.'
+    : 'No missing net COGS.';
+  return (
+    action +
+    ' ' +
+    count +
+    (count === 1 ? ' row' : ' rows') +
+    ' for ' +
+    incoming[0].week +
+    '. ' +
+    costs +
+    (zeros ? ' Measured zero costs: ' + zeros + '.' : '') +
+    ' Your mapping is ready for the next week.'
+  );
+}
