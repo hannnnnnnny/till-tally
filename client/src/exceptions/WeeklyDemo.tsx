@@ -6,7 +6,14 @@ import { checkUpload } from './importLimits';
 import { hasSnapshotHeaders } from './inventorySnapshot';
 import { InventorySnapshotPreview } from './InventorySnapshotPreview';
 import { ExceptionQueue } from './ExceptionQueue';
-import { readWeek, planWeek, fields, type WeeklyRow } from './weekly';
+import {
+  readWeek,
+  planWeek,
+  replaceWeek,
+  type Replacement,
+  fields,
+  type WeeklyRow,
+} from './weekly';
 
 const defaultMapping = Object.fromEntries(fields.map((k) => [k, k]));
 const samples = ['2026-06-07', '2026-06-14', '2026-06-21'];
@@ -25,6 +32,7 @@ export function WeeklyDemo() {
   const [rows, setRows] = useState<WeeklyRow[]>([]);
   const [preview, setPreview] = useState<WeeklyPreview | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
+  const [replacement, setReplacement] = useState<Replacement | null>(null);
   const [notice, setNotice] = useState('');
   const inventoryInput = useRef<HTMLInputElement>(null);
   const isStockFile =
@@ -51,6 +59,7 @@ export function WeeklyDemo() {
     };
   }, []);
   async function previewFile(file: File) {
+    setReplacement(null);
     setPreview(null);
     setBusy(true);
     setNotice('');
@@ -67,8 +76,12 @@ export function WeeklyDemo() {
     if (!preview) return;
     try {
       const result = planWeek(rows, preview, mapping, samples.slice(0, 2));
-      if (result.kind === 'replace')
-        throw Error('Changed values for ' + result.week + '. Nothing changed.');
+      if (result.kind === 'replace') {
+        setPreview(null);
+        setReplacement(result);
+        setNotice('');
+        return;
+      }
       if (result.kind === 'unchanged') {
         setNotice(
           'Duplicate week ' +
@@ -99,7 +112,9 @@ export function WeeklyDemo() {
         <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
         <p>
           To try another week, download the sample below. Choose that file, keep its suggested
-          columns and select <strong>Apply weekly import</strong>.
+          columns and select <strong>Apply weekly import</strong>. To correct an imported week,
+          choose a corrected file with exactly the same SKUs. Review changes before replacing that
+          week.
         </p>
         <a className="underline" href={sampleUrl(samples[2])} download>
           Download the next synthetic week
@@ -154,6 +169,57 @@ export function WeeklyDemo() {
             </button>
           </>
         )}
+        {replacement && (
+          <section
+            aria-label="Review weekly correction"
+            className="space-y-2 rounded border p-3 text-sm"
+          >
+            <h3 className="font-semibold">
+              Replace {replacement.incoming.length} rows for {replacement.week}?
+            </h3>
+            <p>
+              No changes yet. Only this week will be replaced. Check the saved and incoming values.
+            </p>
+            <ul className="space-y-1">
+              {replacement.changes.map((change) => (
+                <li key={change.sku + change.key}>
+                  {change.sku} · {change.key} · saved line {change.savedLine} (
+                  {change.before ?? 'Unavailable'}) → incoming line {change.line} (
+                  {change.after ?? 'Unavailable'})
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                className="rounded border p-2"
+                onClick={() => {
+                  setReplacement(null);
+                  setNotice('Correction cancelled. Weekly history is unchanged.');
+                }}
+              >
+                Cancel correction
+              </button>
+              <button
+                type="button"
+                className="rounded bg-slate-900 p-2 text-white"
+                onClick={() => {
+                  setRows(replaceWeek(rows, replacement));
+                  setNotice(
+                    'Replaced ' +
+                      replacement.incoming.length +
+                      ' rows for ' +
+                      replacement.week +
+                      '.',
+                  );
+                  setReplacement(null);
+                }}
+              >
+                Confirm replacement for {replacement.week}
+              </button>
+            </div>
+          </section>
+        )}
         <p role="status">{notice}</p>
       </section>
       <InventorySnapshotPreview key={resetCount} inputRef={inventoryInput} />
@@ -166,6 +232,7 @@ export function WeeklyDemo() {
         onClick={() => {
           if (samplesData) setRows(samplesData);
           setResetCount((count) => count + 1);
+          setReplacement(null);
           setMapping(defaultMapping);
           setPreview(null);
           setNotice('Restored both sample weeks.');
