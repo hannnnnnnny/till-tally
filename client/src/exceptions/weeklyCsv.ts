@@ -19,7 +19,16 @@ export function weeklyPreview(input: string) {
       line += (record.match(/\n/g) ?? []).length;
       cursor = meta.cursor;
       const error = errors.find((e) => e.type !== 'Delimiter');
-      if (error) throw Error(error.message);
+      if (error) {
+        const reason =
+          error.code === 'MissingQuotes' ? 'Unclosed quoted field' : 'Invalid CSV quoting';
+        throw Error(
+          reason +
+            ' in the record starting on line ' +
+            start +
+            '. Close quoted fields and double any quotes inside them.',
+        );
+      }
       const cells = data.map((value) => value.trim());
       if (!cells.some(Boolean)) return;
       if (!headers.length) {

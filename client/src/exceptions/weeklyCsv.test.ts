@@ -22,3 +22,12 @@ test('the first bad width names its line and both counts without dropping traili
   );
   assert.throws(() => weeklyPreview('a,b\n1,2,3'), /Line 2 has 3 columns. Expected 2/);
 });
+
+test('escaped quotes work and malformed records have a safe start location', () => {
+  assert.equal(weeklyPreview('a,b\n1,"say ""yes"""').dataRows[0][1], 'say "yes"');
+  assert.throws(
+    () => weeklyPreview('a,b\n1,ok\n\n2,"bad\n3,value'),
+    /Unclosed quoted field.*line 4/,
+  );
+  assert.throws(() => weeklyPreview('a,b\n1,"bad"x'), /Invalid CSV quoting.*line 2/);
+});
