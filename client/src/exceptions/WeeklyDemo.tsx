@@ -33,7 +33,19 @@ export function WeeklyDemo() {
   const [preview, setPreview] = useState<WeeklyPreview | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
   const [replacement, setReplacement] = useState<Replacement | null>(null);
-  const [notice, setNotice] = useState('');
+  const [notice, setFeedback] = useState<{ text: string; retry: boolean } | null>(null);
+  function setNotice(text: string, retry = false) {
+    setFeedback(text ? { text, retry } : null);
+  }
+  function failed(error: unknown) {
+    const detail = error instanceof Error ? error.message : 'Unable to read this CSV.';
+    setNotice(
+      'Not imported. ' +
+        detail +
+        ' Weekly history is unchanged. Check the mapping or choose the corrected file again.',
+      true,
+    );
+  }
   const inventoryInput = useRef<HTMLInputElement>(null);
   const isStockFile =
     preview &&
@@ -67,7 +79,7 @@ export function WeeklyDemo() {
       attempts.current = checkUpload(file, attempts.current);
       setPreview(weeklyPreview(await file.text()));
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Unable to read CSV.');
+      failed(e);
     } finally {
       setBusy(false);
     }
@@ -99,7 +111,7 @@ export function WeeklyDemo() {
       );
       setPreview(null);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Import failed.');
+      failed(e);
     }
   }
   return (
@@ -220,7 +232,11 @@ export function WeeklyDemo() {
             </div>
           </section>
         )}
-        <p role="status">{notice}</p>
+        {notice && (
+          <p role="status" className="rounded border p-3 text-sm">
+            {notice.text}
+          </p>
+        )}
       </section>
       <InventorySnapshotPreview key={resetCount} inputRef={inventoryInput} />
       <p>
