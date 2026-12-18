@@ -47,6 +47,12 @@ export function WeeklyDemo() {
       true,
     );
   }
+  const feedback = useRef<HTMLParagraphElement>(null);
+  const correctionTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (replacement) correctionTitle.current?.focus();
+    else if (notice) feedback.current?.focus();
+  }, [notice, replacement]);
   const weeklyInput = useRef<HTMLInputElement>(null);
   const inventoryInput = useRef<HTMLInputElement>(null);
   const isStockFile =
@@ -166,6 +172,7 @@ export function WeeklyDemo() {
                 <label key={field}>
                   {field}{' '}
                   <select
+                    className="w-full min-w-0"
                     value={preview.headers.includes(mapping[field]) ? mapping[field] : ''}
                     onChange={(e) => {
                       setNotice('');
@@ -190,7 +197,7 @@ export function WeeklyDemo() {
             aria-label="Review weekly correction"
             className="space-y-2 rounded border p-3 text-sm"
           >
-            <h3 className="font-semibold">
+            <h3 ref={correctionTitle} tabIndex={-1} className="font-semibold focus:outline-2">
               Replace {replacement.incoming.length} rows for {replacement.week}?
             </h3>
             <p>
@@ -231,7 +238,12 @@ export function WeeklyDemo() {
           </section>
         )}
         {notice && (
-          <p role="status" className="rounded border p-3 text-sm">
+          <p
+            role="status"
+            ref={feedback}
+            tabIndex={-1}
+            className="rounded border p-3 text-sm focus:outline-2"
+          >
             {notice.text}
           </p>
         )}
