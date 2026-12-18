@@ -46,6 +46,7 @@ export function WeeklyDemo() {
       true,
     );
   }
+  const weeklyInput = useRef<HTMLInputElement>(null);
   const inventoryInput = useRef<HTMLInputElement>(null);
   const isStockFile =
     preview &&
@@ -134,7 +135,8 @@ export function WeeklyDemo() {
         <label className="block">
           Choose a synthetic or sanitized weekly CSV
           <input
-            className="block"
+            ref={weeklyInput}
+            className="block w-full"
             type="file"
             accept=".csv"
             disabled={busy || !samplesData}
@@ -166,7 +168,10 @@ export function WeeklyDemo() {
                   {field}{' '}
                   <select
                     value={preview.headers.includes(mapping[field]) ? mapping[field] : ''}
-                    onChange={(e) => setMapping({ ...mapping, [field]: e.target.value })}
+                    onChange={(e) => {
+                      setNotice('');
+                      setMapping({ ...mapping, [field]: e.target.value });
+                    }}
                   >
                     <option value="">Choose column</option>
                     {preview.headers.map((h, i) => (
@@ -236,6 +241,11 @@ export function WeeklyDemo() {
           <p role="status" className="rounded border p-3 text-sm">
             {notice.text}
           </p>
+        )}
+        {notice?.retry && (
+          <button type="button" className="underline" onClick={() => weeklyInput.current?.focus()}>
+            Return to weekly file chooser
+          </button>
         )}
       </section>
       <InventorySnapshotPreview key={resetCount} inputRef={inventoryInput} />
