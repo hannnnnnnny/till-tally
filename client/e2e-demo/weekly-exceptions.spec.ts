@@ -513,3 +513,32 @@ test('weekly collisions distinguish identical retries, file duplicates and parti
   await expect(page.getByRole('button', { name: /Confirm replacement/ })).toHaveCount(0);
   await expect(page.getByText('12 matched weekly rows')).toBeVisible();
 });
+
+test('a correction requires confirmation and changes only its own week', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  const corrected = csv.replace(',165,', ',175,');
+  await submitWeekly(page, csv);
+  await submitWeekly(page, csv.replaceAll('06-21', '06-28'));
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  const confirm = page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' });
+  const before = await brief.innerText();
+  await submitWeekly(page, corrected);
+  await expect(page.getByRole('region', { name: 'Review weekly correction' })).toContainText(
+    'RETURNS · cogs · saved line 3 (165) → incoming line 3 (175)',
+  );
+  await page.getByRole('button', { name: 'Cancel correction' }).press('Enter');
+  expect(await brief.innerText()).toBe(before);
+  await submitWeekly(page, corrected);
+  await upload(page, csv.replace(',165,', ','), 'same.csv');
+  await expect(page.getByRole('status')).toContainText('Expected 10');
+  await expect(confirm).toHaveCount(0);
+  expect(await brief.innerText()).toBe(before);
+  await submitWeekly(page, corrected);
+  await confirm.press('Enter');
+  await expect(page.getByText('16 matched weekly rows')).toBeVisible();
+  await brief.getByText('Compare SKUs and check the calculation').press('Enter');
+  await expect(brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' })).toContainText(
+    'Net cost of goods $175.00 → $165.00',
+  );
+});
