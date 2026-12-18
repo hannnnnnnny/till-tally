@@ -35,7 +35,7 @@ test('overlaps do not append part of a file or conflate missing costs with zero'
   const missing = returns.replace(',166,', ',,');
   const zero = returns.replace(',166,', ',0,');
   const before = readWeek(preview(missing), mapping);
-  assert.throws(() => planWeek(before, preview(zero), mapping), /Duplicate/);
+  assert.equal(planWeek(before, preview(zero), mapping).kind, 'replace');
   assert.equal(before[0].cogs, null);
   const extra = returns.replace('RETURNS', 'CONTROL');
   assert.throws(() => planWeek(saved, preview(extra, stock), mapping), /Duplicate/);

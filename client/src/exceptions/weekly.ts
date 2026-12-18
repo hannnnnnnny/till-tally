@@ -111,7 +111,12 @@ const measuredFields = [
   'lead',
 ] as const;
 
-export function planWeek(existing: WeeklyRow[], preview: WeeklyPreview, mapping: ColumnMapping) {
+export function planWeek(
+  existing: WeeklyRow[],
+  preview: WeeklyPreview,
+  mapping: ColumnMapping,
+  protectedWeeks: readonly string[] = [],
+) {
   const incoming = readWeek(preview, mapping);
   const week = incoming[0].week;
   const saved = existing.filter((r) => r.week === week);
@@ -121,13 +126,29 @@ export function planWeek(existing: WeeklyRow[], preview: WeeklyPreview, mapping:
   });
   if (!matches.length) return { kind: 'append', week, incoming } as const;
   const complete = matches.length === saved.length && matches.length === incoming.length;
-  if (
-    complete &&
-    matches.every(({ previous, row }) => measuredFields.every((key) => row[key] === previous[key]))
-  ) {
-    return { kind: 'unchanged', week, incoming } as const;
+  if (complete) {
+    const changes = matches.flatMap(({ previous, row }) =>
+      measuredFields
+        .filter((key) => row[key] !== previous[key])
+        .map((key) => ({
+          sku: row.sku,
+          key,
+          before: previous[key],
+          after: row[key],
+          savedLine: previous.row,
+          line: row.row,
+        })),
+    );
+    if (!changes.length) return { kind: 'unchanged', week, incoming } as const;
+    if (!protectedWeeks.includes(week))
+      return { kind: 'replace', week, incoming, changes } as const;
   }
   const { previous, row } = matches[0];
+  const next = protectedWeeks.includes(week)
+    ? 'The two starting sample weeks are read-only. Choose a later week.'
+    : 'For additions, include only new SKUs. To correct this week, include exactly the saved SKUs: ' +
+      saved.map((r) => r.sku).join(', ') +
+      '.';
   throw Error(
     'Duplicate ' +
       row.sku +
@@ -137,6 +158,12 @@ export function planWeek(existing: WeeklyRow[], preview: WeeklyPreview, mapping:
       row.row +
       ' matches a saved key from line ' +
       previous.row +
-      '. Choose only new SKUs.',
+      '. ' +
+      next,
   );
+}
+
+export type Replacement = Extract<ReturnType<typeof planWeek>, { kind: 'replace' }>;
+export function replaceWeek(existing: WeeklyRow[], plan: Replacement) {
+  return [...existing.filter((row) => row.week !== plan.week), ...plan.incoming];
 }

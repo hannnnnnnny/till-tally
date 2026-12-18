@@ -66,7 +66,9 @@ export function WeeklyDemo() {
   function apply() {
     if (!preview) return;
     try {
-      const result = planWeek(rows, preview, mapping);
+      const result = planWeek(rows, preview, mapping, samples.slice(0, 2));
+      if (result.kind === 'replace')
+        throw Error('Changed values for ' + result.week + '. Nothing changed.');
       if (result.kind === 'unchanged') {
         setNotice(
           'Duplicate week ' +
