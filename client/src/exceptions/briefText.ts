@@ -62,6 +62,22 @@ export function noComparison(brief: Brief, priorWeek: string) {
     : 'No rows for the prior week. Import the week ending ' + priorWeek + ' to compare.';
 }
 
+type History = Brief['pairs'][number]['history'];
+
+export function historyLabel(history: History) {
+  if (!history) return '';
+  switch (history.kind) {
+    case 'repeat':
+      return 'Repeat decline · Gross profit fell two weeks in a row.';
+    case 'new':
+      return 'New decline · Gross profit was flat or up the week before.';
+    case 'recovering':
+      return 'Recovering · Gross profit rose after a decline.';
+    case 'limited':
+      return 'Limited history · ' + history.reason;
+  }
+}
+
 export function productAction(brief: Brief) {
   const { followUp, breakdown } = brief;
   if (!followUp || !breakdown) return '';

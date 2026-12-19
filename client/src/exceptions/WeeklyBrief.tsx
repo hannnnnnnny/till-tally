@@ -8,6 +8,7 @@ import {
   check,
   contributions,
   decision,
+  historyLabel,
   latestOnly,
   noComparison,
   productAction,
@@ -113,6 +114,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
             {lead && breakdown && (
               <div className="mt-3">
                 <h3 className="font-semibold">Product follow-up</h3>
+                <p className="text-sm font-medium">{historyLabel(lead.history)}</p>
                 <p>{productAction(brief)}</p>
                 <button type="button" className="mt-2 font-medium underline" onClick={openEvidence}>
                   Open {lead.sku} gross profit evidence
