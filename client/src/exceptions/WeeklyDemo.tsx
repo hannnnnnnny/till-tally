@@ -1,3 +1,4 @@
+import { ChartNoAxesColumn, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { runtimeConfig } from '../config/runtime';
 import type { ColumnMapping } from '../imports/preview';
@@ -121,156 +122,200 @@ export function WeeklyDemo() {
     }
   }
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6 text-slate-900">
-      <h1 className="text-3xl font-bold">Weekly retail exceptions</h1>
-      <p>Compare two sample weeks, then open a product to check the numbers behind its alert.</p>
-      {samplesData ? <p>{rows.length} matched weekly rows</p> : <p>Loading sample weeks…</p>}
-      {samplesData && <ExceptionQueue rows={rows} />}
-      <section className="space-y-3 rounded-xl border bg-white p-5">
-        <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
-        <p>
-          To try another week, download the sample below. Choose that file, keep its suggested
-          columns and select <strong>Apply weekly import</strong>. To correct an imported week,
-          choose a corrected file with exactly the same SKUs. Review changes before replacing that
-          week.
-        </p>
-        <a className="underline" href={sampleUrl(samples[2])} download>
-          Download the next synthetic week
-        </a>
-        <label className="block">
-          Choose a synthetic or sanitized weekly CSV
-          <input
-            ref={weeklyInput}
-            className="block w-full"
-            type="file"
-            accept=".csv"
-            disabled={busy || !samplesData}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = '';
-              if (file) void previewFile(file);
-            }}
-          />
-        </label>
-        {isStockFile && (
-          <div className="space-y-2 rounded-md border p-3">
-            <p role="status">
-              This Shopify All states file contains stock counts for a point in time. To compare
-              counts, open the inventory preview and choose this file there. For weekly metrics, use
-              the next synthetic week linked above as your template.
-            </p>
-            <button className="underline" onClick={() => inventoryInput.current?.focus()}>
-              Open Shopify inventory preview
-            </button>
+    <div className="min-h-screen bg-[#f5f7fb] text-slate-900 [overflow-wrap:anywhere]">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <ChartNoAxesColumn
+              aria-hidden="true"
+              strokeWidth={3}
+              className="size-8 rounded-lg bg-blue-700 p-1 text-white"
+            />
+            <span className="text-xl font-bold tracking-tight">TillTally</span>
+            <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
+              Demo
+            </span>
           </div>
-        )}
-        {preview && !isStockFile && (
-          <>
-            <p>{preview.rowsTotal} rows available. Confirm the column mapping.</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {fields.map((field) => (
-                <label key={field}>
-                  {field}{' '}
-                  <select
-                    className="w-full min-w-0"
-                    value={preview.headers.includes(mapping[field]) ? mapping[field] : ''}
-                    onChange={(e) => {
-                      setNotice('');
-                      setMapping({ ...mapping, [field]: e.target.value });
-                    }}
-                  >
-                    <option value="">Choose column</option>
-                    {preview.headers.map((h, i) => (
-                      <option key={i}>{h}</option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-            <button className="rounded bg-slate-900 p-2 text-white" onClick={apply}>
-              Apply weekly import
-            </button>
-          </>
-        )}
-        {replacement && (
-          <section
-            aria-label="Review weekly correction"
-            className="space-y-2 rounded border p-3 text-sm"
+          <button
+            type="button"
+            disabled={!samplesData || busy}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+            onClick={() => weeklyInput.current?.focus()}
           >
-            <h3 ref={correctionTitle} tabIndex={-1} className="font-semibold focus:outline-2">
-              Replace {replacement.incoming.length} rows for {replacement.week}?
-            </h3>
-            <p>
-              No changes yet. Only this week will be replaced. Check the saved and incoming values.
-            </p>
-            <ul className="space-y-1">
-              {replacement.changes.map((change) => (
-                <li key={change.sku + change.key}>
-                  {change.sku} · {change.key} · saved line {change.savedLine} (
-                  {change.before ?? 'Unavailable'}) → incoming line {change.line} (
-                  {change.after ?? 'Unavailable'})
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                className="rounded border p-2"
-                onClick={() => {
-                  setReplacement(null);
-                  setNotice('Correction cancelled. Weekly history is unchanged.');
-                }}
-              >
-                Cancel correction
-              </button>
-              <button
-                type="button"
-                className="rounded bg-slate-900 p-2 text-white"
-                onClick={() => {
-                  setRows(replaceWeek(rows, replacement));
-                  setNotice(importReceipt('Replaced', replacement.incoming));
-                  setReplacement(null);
-                }}
-              >
-                Confirm replacement for {replacement.week}
-              </button>
-            </div>
-          </section>
-        )}
-        {notice && (
-          <p
-            role="status"
-            ref={feedback}
-            tabIndex={-1}
-            className="rounded border p-3 text-sm focus:outline-2"
-          >
-            {notice.text}
-          </p>
-        )}
-        {notice?.retry && (
-          <button type="button" className="underline" onClick={() => weeklyInput.current?.focus()}>
-            Return to weekly file chooser
+            <Upload size={16} aria-hidden="true" />
+            Import CSV
           </button>
-        )}
-      </section>
-      <InventorySnapshotPreview key={resetCount} inputRef={inventoryInput} />
-      <p>
-        Reset demo restores the two sample weeks and clears your imports. Reloading does the same.
-      </p>
-      <button
-        className="underline"
-        disabled={!samplesData || busy}
-        onClick={() => {
-          if (samplesData) setRows(samplesData);
-          setResetCount((count) => count + 1);
-          setReplacement(null);
-          setMapping(defaultMapping);
-          setPreview(null);
-          setNotice('Restored both sample weeks.');
-        }}
-      >
-        Reset demo
-      </button>
-    </main>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-8 sm:py-8">
+        {samplesData ? <ExceptionQueue rows={rows} /> : <p>Loading sample weeks…</p>}
+        <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
+            {samplesData && <p className="text-slate-600">{rows.length} matched weekly rows</p>}
+          </div>
+          <details>
+            <summary className="cursor-pointer font-semibold text-blue-700">
+              How to import or correct a week
+            </summary>
+            <p className="mt-2">
+              To try another week, download the sample below. Choose that file, keep its suggested
+              columns and select <strong>Apply weekly import</strong>. To correct an imported week,
+              choose a corrected file with exactly the same SKUs. Review changes before replacing
+              that week.
+            </p>
+          </details>
+          <a className="block text-blue-700 underline" href={sampleUrl(samples[2])} download>
+            Download the next synthetic week
+          </a>
+          <label className="block">
+            Choose a synthetic or sanitized weekly CSV
+            <input
+              ref={weeklyInput}
+              className="mt-1 block w-full min-w-0 rounded-lg border border-slate-300 p-2"
+              type="file"
+              accept=".csv"
+              disabled={busy || !samplesData}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) void previewFile(file);
+              }}
+            />
+          </label>
+          {isStockFile && (
+            <div className="space-y-2 rounded-md border p-3">
+              <p role="status">
+                This Shopify All states file contains stock counts for a point in time. To compare
+                counts, open the inventory preview and choose this file there. For weekly metrics,
+                use the next synthetic week linked above as your template.
+              </p>
+              <button className="underline" onClick={() => inventoryInput.current?.focus()}>
+                Open Shopify inventory preview
+              </button>
+            </div>
+          )}
+          {preview && !isStockFile && (
+            <>
+              <p>{preview.rowsTotal} rows available. Confirm the column mapping.</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {fields.map((field) => (
+                  <label key={field}>
+                    {field}{' '}
+                    <select
+                      className="w-full min-w-0 rounded border p-2"
+                      value={preview.headers.includes(mapping[field]) ? mapping[field] : ''}
+                      onChange={(e) => {
+                        setNotice('');
+                        setMapping({ ...mapping, [field]: e.target.value });
+                      }}
+                    >
+                      <option value="">Choose column</option>
+                      {preview.headers.map((h, i) => (
+                        <option key={i}>{h}</option>
+                      ))}
+                    </select>
+                    {mapping[field]?.length > 20 && preview.headers.includes(mapping[field]) && (
+                      <span aria-hidden="true" className="block text-xs text-slate-600">
+                        {mapping[field]}
+                      </span>
+                    )}
+                  </label>
+                ))}
+              </div>
+              <button className="rounded bg-slate-900 p-2 text-white" onClick={apply}>
+                Apply weekly import
+              </button>
+            </>
+          )}
+          {replacement && (
+            <section
+              aria-label="Review weekly correction"
+              className="space-y-2 rounded border p-3 text-sm"
+            >
+              <h3 ref={correctionTitle} tabIndex={-1} className="font-semibold focus:outline-2">
+                Replace {replacement.incoming.length} rows for {replacement.week}?
+              </h3>
+              <p>
+                No changes yet. Only this week will be replaced. Check the saved and incoming
+                values.
+              </p>
+              <ul className="space-y-1">
+                {replacement.changes.map((change) => (
+                  <li key={change.sku + change.key}>
+                    {change.sku} · {change.key} · saved line {change.savedLine} (
+                    {change.before ?? 'Unavailable'}) → incoming line {change.line} (
+                    {change.after ?? 'Unavailable'})
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  className="rounded border p-2"
+                  onClick={() => {
+                    setReplacement(null);
+                    setNotice('Correction cancelled. Weekly history is unchanged.');
+                  }}
+                >
+                  Cancel correction
+                </button>
+                <button
+                  type="button"
+                  className="rounded bg-slate-900 p-2 text-white"
+                  onClick={() => {
+                    setRows(replaceWeek(rows, replacement));
+                    setNotice(importReceipt('Replaced', replacement.incoming));
+                    setReplacement(null);
+                  }}
+                >
+                  Confirm replacement for {replacement.week}
+                </button>
+              </div>
+            </section>
+          )}
+          {notice && (
+            <p
+              role="status"
+              ref={feedback}
+              tabIndex={-1}
+              className="rounded border p-3 text-sm focus:outline-2"
+            >
+              {notice.text}
+            </p>
+          )}
+          {notice?.retry && (
+            <button
+              type="button"
+              className="underline"
+              onClick={() => weeklyInput.current?.focus()}
+            >
+              Return to weekly file chooser
+            </button>
+          )}
+        </section>
+        <InventorySnapshotPreview key={resetCount} inputRef={inventoryInput} />
+        <footer className="flex flex-wrap-reverse items-center justify-between gap-2 text-sm text-slate-600">
+          <p>
+            Reset demo restores the two sample weeks and clears your imports. Reloading does the
+            same.
+          </p>
+          <button
+            className="underline"
+            disabled={!samplesData || busy}
+            onClick={() => {
+              if (samplesData) setRows(samplesData);
+              setResetCount((count) => count + 1);
+              setReplacement(null);
+              setMapping(defaultMapping);
+              setPreview(null);
+              setNotice('Restored both sample weeks.');
+            }}
+          >
+            Reset demo
+          </button>
+        </footer>
+      </main>
+    </div>
   );
 }

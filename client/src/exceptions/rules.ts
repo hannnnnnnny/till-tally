@@ -2,7 +2,13 @@ import type { WeeklyRow } from './weekly';
 
 export const ruleVersion = 1;
 export type Severity = 'red' | 'yellow' | 'insufficient_data' | 'normal';
-export type Finding = { severity: Severity; rule: string; explanation: string; action: string };
+export type Finding = {
+  severity: Severity;
+  cover?: number;
+  rule: string;
+  explanation: string;
+  action: string;
+};
 export type ProductAssessment = {
   sku: string;
   current?: WeeklyRow;
@@ -49,6 +55,7 @@ function stock(r: WeeklyRow): Finding {
   return {
     rule,
     severity: belowLead ? 'red' : 'normal',
+    cover,
     explanation:
       r.stock +
       ' units ÷ (' +

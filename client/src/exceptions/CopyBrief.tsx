@@ -1,3 +1,4 @@
+import { Copy } from 'lucide-react';
 import { useState } from 'react';
 
 export function CopyBrief({ text }: { text: string }) {
@@ -11,15 +12,17 @@ export function CopyBrief({ text }: { text: string }) {
     }
   }
   return (
-    <div className="space-y-2 text-sm">
+    <div className="contents text-sm">
       <button
         type="button"
-        className="rounded border border-slate-400 px-3 py-2 font-medium"
+        aria-label="Copy weekly summary"
+        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 font-semibold text-slate-700 hover:bg-slate-50"
         onClick={copy}
       >
-        Copy weekly summary
+        <Copy aria-hidden="true" size={16} />
+        Copy<span className="hidden sm:inline">summary</span>
       </button>
-      <p aria-live="polite">
+      <p className="basis-full empty:hidden" aria-live="polite">
         {result === 'copied'
           ? 'Weekly summary copied.'
           : result === 'manual'

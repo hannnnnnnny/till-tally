@@ -195,7 +195,10 @@ async function checkProductFollowUp(page: Page, latestStock: number) {
   await expect(brief).not.toContainText('No profit decline');
   await expect(brief.getByRole('heading', { name: 'Product follow-up' })).toBeVisible();
   await expect(
-    brief.getByText(/RETURNS had the largest gross profit decline.*−\$75\.00/),
+    brief
+      .getByRole('article')
+      .filter({ hasText: 'RETURNS' })
+      .getByText(/Gross profit change.*−\$75\.00/),
   ).toBeVisible();
   await expect(brief).toContainText('Check net COGS (−$75.00)');
   await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
@@ -305,9 +308,12 @@ test('a skipped week requests the immediately preceding Sunday and keeps latest 
   const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
   await expect(brief).toContainText('Import the week ending 2026-06-21');
   await expect(brief).not.toContainText('2026-06-14');
-  await expect(brief).toContainText(
-    'Latest week only · 4 reported SKUs · Net sales $2,000.00 · Gross profit $500.00',
-  );
+  await expect(brief).toContainText('Latest week only · 4 reported SKUs');
+  await expect(brief.getByRole('definition')).toHaveText([
+    'Latest week $2,000.00',
+    'Latest week $500.00',
+  ]);
+  await expect(brief.getByRole('img')).toHaveCount(0);
   await expect(brief.getByRole('button', { name: /profit evidence/ })).toHaveCount(0);
 });
 
@@ -686,6 +692,9 @@ test('repeat decline shows the same SKU over three weeks and leaves stock first'
   await expect(brief.getByText(/Repeat decline/)).toBeVisible();
   await expect(brief).toContainText('Check net COGS (−$50.00)');
   await expect(brief).toContainText('$446.00 → $416.00');
+  await expect(brief.getByRole('img')).toHaveAccessibleName(
+    'STOCK gross profit by week in USD: 2026-06-21 $114.00, 2026-06-28 $90.00, 2026-07-05 $40.00',
+  );
   await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
   const stock = brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' });
   await expect(stock).toBeFocused();
@@ -723,6 +732,7 @@ test('limited history leaves the latest valid product check intact', async ({ pa
   await expect(brief).toContainText('No STOCK row for 2026-06-21');
   await submitWeekly(page, [header, stock.replace(',166,', ',,')].join('\n'));
   await expect(brief).toContainText('Missing net COGS for STOCK on 2026-06-21 (row 2)');
+  await expect(brief.getByRole('img')).toHaveCount(0);
   await expect(brief).toContainText('Check net COGS (−$50.00)');
   await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
   const target = brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' });
@@ -836,4 +846,77 @@ test('three-week evidence distinguishes measured zero cost, flat profit and nega
   );
   await expect(history.getByRole('listitem').last()).toContainText(/−\$0\.01.*−\$500\.01/);
   expect(await history.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
+
+test('first screen pairs exact totals with separate keyboard paths for stock and profit', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief.getByRole('term')).toHaveText(['Net sales', 'Gross profit']);
+  await expect(brief.getByRole('definition')).toHaveText([
+    /Latest week \$1,080\.00.*Change from prior week −\$40\.00/,
+    /Latest week \$540\.00.*Change from prior week −\$20\.00/,
+  ]);
+  await expect(brief.getByRole('img')).toHaveCount(0);
+  const stock = brief.getByRole('button', { name: 'Stock evidence for STOCK' });
+  const profit = brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' });
+  await expect(stock).toBeInViewport({ ratio: 1 });
+  await expect(profit).toBeInViewport({ ratio: 1 });
+  await stock.press('Enter');
+  const first = page
+    .getByRole('region', { name: 'Prioritized exceptions' })
+    .getByRole('button')
+    .first();
+  await expect(first).toBeFocused();
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('region', { name: 'STOCK evidence' })).toContainText(
+    '3 estimated days of cover',
+  );
+  await profit.press('Space');
+  await expect(brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' })).toBeFocused();
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('button', { name: 'Import CSV' }).press('Enter');
+  await expect(page.getByLabel('Choose a synthetic or sanitized weekly CSV')).toBeFocused();
+});
+test('zero and negative weekly product profits share one baseline and keep their signs', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  for (const [day, cost] of [
+    ['06-21', 400],
+    ['06-28', 500],
+    ['07-05', 550],
+  ] as const) {
+    await applyWeek(page, day, [['STOCK', 500, cost], ...usual.slice(1)]);
+  }
+  const bars = page.getByRole('img', { name: /STOCK gross profit by week/ });
+  await expect(bars).toHaveAccessibleName(
+    'STOCK gross profit by week in USD: 2026-06-21 $100.00, 2026-06-28 $0.00, 2026-07-05 −$50.00',
+  );
+  const [positive, zero, negative] = await bars.locator('[style*="width"]').evaluateAll((nodes) =>
+    nodes.map((n) => {
+      const { left, right, width } = n.getBoundingClientRect();
+      return { left, right, width };
+    }),
+  );
+  expect(positive.width).toBeGreaterThan(0);
+  expect(zero.width).toBe(0);
+  expect(negative.right).toBeCloseTo(zero.left, 1);
+  expect(positive.left).toBeCloseTo(zero.left, 1);
+  expect(negative.width).toBeCloseTo(positive.width / 2, 1);
+});
+test('long selected headers remain readable at double text size without horizontal scrolling', async ({
+  page,
+}) => {
+  const brief = await importHistory(page);
+  await page.addStyleTag({ content: 'html { font-size:200% }' });
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const header = 'product_variant_'.repeat(4);
+  await upload(page, (await readFile(sample, 'utf8')).replace('sku,', header + ','));
+  await page.getByRole('combobox', { name: 'sku', exact: true }).selectOption(header);
+  await expect(page.locator('label span').filter({ hasText: header })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
 });

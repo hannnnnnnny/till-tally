@@ -55,7 +55,7 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
       <label className="block">
         Synthetic All states CSV
         <input
-          className="block"
+          className="block min-w-0 max-w-full"
           ref={inputRef}
           type="file"
           accept=".csv"
@@ -71,6 +71,7 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
           <label className="block">
             Inventory location{' '}
             <select
+              className="min-w-0 max-w-full"
               value={location}
               onChange={(e) => {
                 setLocation(e.target.value);
@@ -87,6 +88,7 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
           <label className="block">
             Stock-count date{' '}
             <input
+              className="min-w-0 max-w-full"
               type="date"
               value={date}
               onChange={(e) => {

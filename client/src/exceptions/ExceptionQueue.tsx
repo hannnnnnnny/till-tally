@@ -1,19 +1,20 @@
-import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { WeeklyBrief } from './WeeklyBrief';
 import { ExceptionEvidence } from './ExceptionEvidence';
 import type { WeeklyRow } from './weekly';
 import { assess, priority, type ProductAssessment, type Severity } from './rules';
 const label: Record<Severity, string> = {
-  red: 'Red · Stock risk',
-  yellow: 'Yellow · Warning',
-  insufficient_data: 'Grey · Insufficient data',
+  red: 'Stock risk',
+  yellow: 'Warning',
+  insufficient_data: 'Data gap',
   normal: 'Normal',
 };
 const accent: Record<Severity, string> = {
-  red: 'border-red-600',
-  yellow: 'border-amber-500',
-  insufficient_data: 'border-slate-400',
-  normal: 'border-green-600',
+  red: 'bg-rose-50 text-rose-800',
+  yellow: 'bg-amber-50 text-amber-900',
+  insufficient_data: 'bg-slate-100 text-slate-700',
+  normal: 'bg-green-50 text-green-800',
 };
 
 export function ExceptionQueue({ rows }: { rows: WeeklyRow[] }) {
@@ -32,6 +33,14 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
       severity: s,
       items: assessments.filter((a) => a.severity === s),
     }));
+  const stock = groups.find((group) => group.severity === 'red')?.items[0];
+  const stockButton = useRef<HTMLButtonElement>(null);
+  function openStock() {
+    if (!stock) return;
+    setSelected(stock.sku);
+    stockButton.current?.focus();
+    stockButton.current?.scrollIntoView({ block: 'start' });
+  }
   const count = groups.reduce((total, group) => total + group.items.length, 0);
   const counts = groups
     .map(({ severity, items }) => {
@@ -42,48 +51,69 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
     .join(' · ');
   return (
     <>
-      <WeeklyBrief assessments={assessments} />
-      <section aria-label="Prioritized exceptions" className="space-y-4">
-        {assessments.length === 0 ? (
-          <p>No weekly observations available.</p>
-        ) : count === 0 ? (
-          <p>Week ending {assessments[0].week} · No alerts or data gaps among assessed products.</p>
-        ) : (
-          <p>
-            Week ending {assessments[0].week} · {count} {count === 1 ? 'product' : 'products'} ·{' '}
-            {counts}
-          </p>
-        )}
-        {groups.map(({ severity: s, items: group }) => {
-          if (!group.length) return null;
-          return (
-            <section key={s}>
-              <h2 className="mb-2 text-lg font-semibold">{label[s]}</h2>
-              <ul className="space-y-2">
+      <WeeklyBrief assessments={assessments} stock={stock} openStock={openStock} />
+      <section aria-label="Prioritized exceptions" className="space-y-3 text-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900">Exceptions</h2>
+          {assessments.length === 0 ? (
+            <p>No weekly observations available.</p>
+          ) : count === 0 ? (
+            <p>
+              Week ending {assessments[0].week} · No alerts or data gaps among assessed products.
+            </p>
+          ) : (
+            <p>
+              {count} {count === 1 ? 'product' : 'products'} · {counts}
+            </p>
+          )}
+        </div>
+        <div className="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+          {groups.map(({ severity: s, items: group }) => {
+            if (!group.length) return null;
+            return (
+              <ul key={s}>
                 {group.map((a) => {
                   const first = a.findings.find((f) => f.severity === s)!;
                   return (
-                    <li
-                      key={a.sku}
-                      className={'rounded-lg border border-l-4 bg-white p-4 ' + accent[s]}
-                    >
+                    <li key={a.sku} className="border-b border-slate-100">
                       <button
+                        ref={a === stock ? stockButton : undefined}
                         type="button"
-                        className="w-full text-left focus-visible:outline-2"
+                        className="flex w-full scroll-mt-4 items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
                         aria-expanded={active?.sku === a.sku}
                         onClick={() => setSelected(active?.sku === a.sku ? null : a.sku)}
                       >
-                        <strong>{a.sku}</strong> · {first.rule}
-                        <span className="block text-sm">{first.explanation}</span>
+                        <span>
+                          <strong>{a.sku}</strong> · {first.rule}
+                        </span>
+                        <span
+                          className={
+                            'ml-auto shrink-0 rounded-md px-2 py-1 text-xs font-semibold ' +
+                            accent[s]
+                          }
+                        >
+                          {label[s]}
+                        </span>
+                        <ChevronDown
+                          size={16}
+                          aria-hidden="true"
+                          className={
+                            'shrink-0 text-slate-500 ' + (active?.sku === a.sku ? 'rotate-180' : '')
+                          }
+                        />
                       </button>
-                      {active?.sku === a.sku && <ExceptionEvidence assessment={a} />}
+                      {active?.sku === a.sku && (
+                        <div className="px-4 pb-4">
+                          <ExceptionEvidence assessment={a} />
+                        </div>
+                      )}
                     </li>
                   );
                 })}
               </ul>
-            </section>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
     </>
   );
