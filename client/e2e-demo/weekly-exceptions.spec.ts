@@ -711,3 +711,22 @@ test('repeat decline shows the same SKU over three weeks and leaves stock first'
   await expect(queue).toContainText('3 estimated days of cover');
   await expect(queue).toContainText('Gross margin decline · yellow');
 });
+
+test('limited history leaves the latest valid product check intact', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('Limited history · No weekly rows for 2026-05-31');
+  for (const file of historyFiles.slice(1)) await submitWeekly(page, await readFile(file, 'utf8'));
+  await expect(brief).toContainText('No weekly rows for 2026-06-21');
+  const [header, stock, returns] = (await readFile(sample, 'utf8')).split('\n');
+  await submitWeekly(page, [header, returns].join('\n'));
+  await expect(brief).toContainText('No STOCK row for 2026-06-21');
+  await submitWeekly(page, [header, stock.replace(',166,', ',,')].join('\n'));
+  await expect(brief).toContainText('Missing net COGS for STOCK on 2026-06-21 (row 2)');
+  await expect(brief).toContainText('Check net COGS (−$50.00)');
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const target = brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' });
+  await expect(target).toBeFocused();
+  await expect(target.getByRole('list')).toHaveCount(0);
+  await expect(target).not.toContainText('Repeat decline');
+});
