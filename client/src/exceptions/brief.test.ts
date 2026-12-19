@@ -222,3 +222,27 @@ test('history uses the exact Sunday and SKU regardless of import order', () => {
   assert.equal(find(first.slice(1)).earlier, undefined);
   assert.equal(weeklyBrief(assess([...current, ...first, ...older])).pairs.length, 0);
 });
+
+function historyCase(first: number | null, last: number | null, middle: number | null = 25) {
+  const rows = [
+    ...period('2026-05-31', { cogs: first }),
+    ...period('2026-06-07', { cogs: middle }),
+    ...latest({ cogs: last }),
+  ];
+  return compare(rows, []).pairs.find((pair) => pair.sku === catalog[0])!.history;
+}
+test('profit directions use cents, with recovery only on an actual increase after a decline', () => {
+  const repeat = historyCase(24.99, 25.01);
+  assert.equal(repeat?.kind, 'repeat');
+  assert.deepEqual(
+    repeat.points.map((p) => p.delta),
+    [null, -1n, -1n],
+  );
+  assert.equal(historyCase(25, 26)?.kind, 'new');
+  assert.equal(historyCase(26, 26)?.kind, 'new');
+  assert.equal(historyCase(24, 24.99)?.kind, 'recovering');
+  assert.equal(historyCase(24, 25), null);
+  assert.equal(historyCase(26, 24), null);
+  assert.equal(historyCase(0, 55)?.kind, 'repeat');
+  assert.equal(historyCase(55, 70, 60)?.kind, 'repeat');
+});
