@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { currentTotals, weeklyBrief } from './brief';
 import type { ProductAssessment } from './rules';
 
+import { ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
   summaryText,
@@ -164,6 +165,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
                       {usd(p.prior.sales)} → {usd(p.now.sales)} · Refunds {usd(p.prior.refunds)} →{' '}
                       {usd(p.now.refunds)} · Net cost of goods {usd(p.prior.cost)} →{' '}
                       {usd(p.now.cost)}
+                      <ProfitHistory pair={p} selected={p === lead} />
                     </td>
                   </tr>
                 </tbody>
