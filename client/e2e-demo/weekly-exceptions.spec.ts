@@ -758,3 +758,36 @@ test('historical correction reclassifies the open comparison without changing cu
   await expect(evidence.getByRole('listitem').nth(1)).toContainText('+$10.00');
   await expect(evidence).not.toContainText('$114.00');
 });
+
+test('copy and fallback follow verified history and never carry a stale classification', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          if (document.body.dataset.copied) throw Error('Unavailable');
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  const brief = await importHistory(page);
+  const copy = brief.getByRole('button', { name: 'Copy weekly summary' });
+  await copy.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-copied',
+    /Repeat decline.*2026-06-28 −\$24.00 and 2026-07-05 −\$50.00/,
+  );
+  const csv = await readFile(sample, 'utf8');
+  for (const cost of ['200', '']) {
+    await submitWeekly(page, csv.replace(',166,', ',' + cost + ','));
+    await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
+    const manual = brief.getByRole('textbox', { name: 'Weekly summary' });
+    await expect(manual).toHaveCount(0);
+    await copy.press('Enter');
+    await expect(manual).toHaveValue(/Check net COGS/);
+    if (cost) await expect(manual).toHaveValue(/New decline.*\+\$10.00/);
+    else await expect(manual).not.toHaveValue(/New decline|Repeat decline|Recovering/);
+  }
+});
