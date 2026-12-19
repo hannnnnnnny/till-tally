@@ -667,3 +667,47 @@ test('a corrected multiline CSV refreshes source line numbers across the brief',
   await expect(brief).toContainText('RETURNS · Latest 2026-06-21 · row 5');
   await expect(brief).not.toContainText('RETURNS · Latest 2026-06-21 · row 3');
 });
+
+const historyFiles = [
+  sample,
+  'sample-data/weekly-history/week-2026-06-28.csv',
+  'sample-data/weekly-history/week-2026-07-05.csv',
+];
+async function importHistory(page: Page) {
+  await page.goto('/#/exceptions');
+  for (const file of historyFiles) await submitWeekly(page, await readFile(file, 'utf8'));
+  return page.getByRole('region', { name: 'Weekly Business Brief' });
+}
+
+test('repeat decline shows the same SKU over three weeks and leaves stock first', async ({
+  page,
+}) => {
+  const brief = await importHistory(page);
+  await expect(brief.getByText(/Repeat decline/)).toBeVisible();
+  await expect(brief).toContainText('Check net COGS (−$50.00)');
+  await expect(brief).toContainText('$446.00 → $416.00');
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const stock = brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' });
+  await expect(stock).toBeFocused();
+  const history = stock.getByRole('list', { name: 'STOCK gross profit history' });
+  await expect(history.getByRole('listitem')).toHaveText([
+    /2026-06-21.*CSV row 2.*\$114\.00.*Starting week/,
+    /2026-06-28.*CSV row 2.*\$90\.00.*−\$24\.00/,
+    /2026-07-05.*CSV row 2.*\$40\.00.*−\$50\.00/,
+  ]);
+  await expect(stock).not.toContainText('Recovering');
+  const returns = brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' });
+  await expect(returns).toContainText('Recovering');
+  await expect(returns.getByRole('listitem').last()).toContainText('+$20.00');
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  const first = queue.getByRole('button').first();
+  await expect(first).toContainText('STOCK · Stock cover');
+  await first.press('Space');
+  await expect(queue).toContainText('3 estimated days of cover');
+  await expect(queue).toContainText('Gross margin decline · yellow');
+});
