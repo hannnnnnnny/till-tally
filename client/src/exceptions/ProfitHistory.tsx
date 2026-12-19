@@ -51,3 +51,48 @@ export function ProfitHistory({ pair, selected }: { pair: Pair; selected: boolea
     </div>
   );
 }
+
+// The chart uses one zero line for all three weeks. Only layout uses floats.
+export function ProfitBars({ pair }: { pair: Pair }) {
+  const { history, sku } = pair;
+  if (!history || history.kind === 'limited') return null;
+  const values = history.points.map((point) => Number(point.profit));
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values);
+  const scale = 100 / (high - low || 1);
+  const zero = -low * scale;
+  const description = history.points
+    .map(({ source, profit }) => source.week + ' ' + usd(profit))
+    .join(', ');
+  return (
+    <div
+      role="img"
+      aria-label={sku + ' gross profit by week in USD: ' + description}
+      className="grid grid-cols-[minmax(0,auto)_minmax(15%,1fr)_minmax(0,auto)] items-center gap-x-3 gap-y-1 text-xs tabular-nums"
+    >
+      {history.points.map(({ source, profit }) => {
+        const width = Math.abs(Number(profit)) * scale;
+        return (
+          <div key={source.week} className="contents">
+            <time className="text-slate-600" dateTime={source.week}>
+              {source.week}
+            </time>
+            <div className="relative h-2 rounded-sm bg-slate-100">
+              <span
+                className={
+                  'absolute h-full rounded-sm ' + (profit < 0n ? 'bg-rose-600' : 'bg-indigo-500')
+                }
+                style={{ left: (profit < 0n ? zero - width : zero) + '%', width: width + '%' }}
+              />
+              <span
+                className="absolute -top-0.5 h-3 border-l border-slate-600"
+                style={{ left: zero + '%' }}
+              />
+            </div>
+            <strong className="text-right">{usd(profit)}</strong>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
