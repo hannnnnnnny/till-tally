@@ -265,3 +265,12 @@ test('limited history never removes a supported two-week action or invents missi
   assert.equal(historyCase(24, 26, null), null);
   assert.equal(compare([...older, ...now.slice(0, 2)]).followUp, undefined);
 });
+
+test('the handoff includes signed changes only for a supported active decline', () => {
+  const now = latest({ cogs: 35 });
+  const copy = (cogs: number | null) => handoff([...period('2026-05-31', { cogs }), ...now]);
+  assert.match(copy(20), /Repeat decline.*2026-06-07 −\$5.00 and 2026-06-14 −\$10.00/);
+  assert.match(copy(25), /New decline.*2026-06-07 \$0.00/);
+  assert.doesNotMatch(copy(null), /Repeat decline|New decline|Recovering|CSV row/);
+  assert.match(copy(null), /Check net COGS/);
+});
