@@ -246,3 +246,22 @@ test('profit directions use cents, with recovery only on an actual increase afte
   assert.equal(historyCase(0, 55)?.kind, 'repeat');
   assert.equal(historyCase(55, 70, 60)?.kind, 'repeat');
 });
+
+test('limited history never removes a supported two-week action or invents missing profit', () => {
+  const now = latest({ cogs: 35 });
+  const older = period('2026-05-31', { cogs: null });
+  for (const [rows, reason] of [
+    [[], /No weekly rows for 2026-05-31/],
+    [older.slice(1), /No STOCK row for 2026-05-31/],
+    [older, /Missing net COGS.*2026-05-31.*row 2/],
+  ] as const) {
+    const result = compare([...now, ...rows]);
+    assert.equal(result.breakdown?.lowest, -1000n);
+    const history = result.followUp?.history;
+    assert.equal(history?.kind, 'limited');
+    assert.match(history.reason, reason);
+  }
+  assert.equal(historyCase(24, null), null);
+  assert.equal(historyCase(24, 26, null), null);
+  assert.equal(compare([...older, ...now.slice(0, 2)]).followUp, undefined);
+});
