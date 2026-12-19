@@ -118,7 +118,25 @@ export function summaryText(
       decision(brief),
     );
     if (brief.business) lines.push('Business follow-up · ' + check(brief.business));
-    if (brief.followUp) lines.push('Product follow-up · ' + productAction(brief));
+    if (brief.followUp) {
+      lines.push('Product follow-up · ' + productAction(brief));
+      const { history } = brief.followUp;
+      if (history?.kind === 'repeat' || history?.kind === 'new') {
+        const [, prior, now] = history.points;
+        lines.push(
+          historyLabel(history) +
+            ' Weekly changes ending ' +
+            prior.source.week +
+            ' ' +
+            usd(prior.delta, true) +
+            ' and ' +
+            now.source.week +
+            ' ' +
+            usd(now.delta, true) +
+            '.',
+        );
+      }
+    }
   }
   if (brief.missingCosts.length)
     lines.push(
