@@ -34,6 +34,20 @@ A correction must cover exactly the SKUs already saved for that date. The compar
 - For either scope, add later minus earlier discounted sales, earlier minus later refunds, and earlier minus later net COGS. Check the most negative contribution first, including ties. These amounts explain the arithmetic. They cannot establish a promotion effect or a supplier price change.
 - **Copy weekly summary** writes the dates, supported changes or latest totals, applicable checks and missing inputs as plain text to your clipboard. If clipboard access fails, select the text manually. No file rows are copied or sent. Opening a new reporting week closes prior evidence.
 
+### Is this product’s gross profit falling again?
+
+Open a fresh signed-out guest. Under **Product follow-up**, the two starting weeks show **Limited history**. For a reproducible three-week comparison, use **Apply weekly import** for each file below in order. Keep the suggested mapping.
+
+1. [June 21](../client/public/samples/week-2026-06-21.csv) is also the download offered in the demo.
+2. Import [June 28](../sample-data/weekly-history/week-2026-06-28.csv).
+3. Import [July 5](../sample-data/weekly-history/week-2026-07-05.csv).
+
+STOCK shows **Repeat decline**. Press Enter on **Open STOCK gross profit evidence**. The three Sundays show $114 → $90 → $40, changes of −$24 and −$50. Each amount refers to row 2 of its own weekly CSV. The red stock alert still opens separately. In the comparison, RETURNS shows **Recovering** for $115 → $100 → $120. A rise after a decline is a direction of change, not a prediction.
+
+Change the June 21 STOCK cost from 166 to 200 and reselect that week. Cancel once to keep the old figures. After confirmation the series becomes $80 → $90 → $40. **New decline** means the first change was flat or positive. The current −$50 check stays the same. **Copy weekly summary** includes the two signed changes for a supported product check.
+
+For an incomplete example, start over and import only June 28 and July 5. The brief asks for June 21. It never substitutes June 14 or another product. A missing earlier cost also limits history, while a measured zero is valid. History describes gross profit dollars for the selected SKU. It does not change the two-week totals, review thresholds or exception priority.
+
 ### Reusable test cases
 
 | Synthetic input | Expected decision |
