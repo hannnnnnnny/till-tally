@@ -730,3 +730,31 @@ test('limited history leaves the latest valid product check intact', async ({ pa
   await expect(target.getByRole('list')).toHaveCount(0);
   await expect(target).not.toContainText('Repeat decline');
 });
+
+test('historical correction reclassifies the open comparison without changing current profit', async ({
+  page,
+}) => {
+  const brief = await importHistory(page);
+  const evidence = brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' });
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const csv = await readFile(sample, 'utf8');
+  const revised = csv.replace('STOCK,', '\nSTOCK,').replace(',166,', ',200,');
+  await submitWeekly(page, revised);
+  await page.getByRole('button', { name: 'Cancel correction' }).press('Enter');
+  await expect(brief.getByText(/Repeat decline/)).toBeVisible();
+  await expect(evidence).toContainText('$114.00');
+  await submitWeekly(page, csv.replace(',166,', ',bad,'));
+  await expect(page.getByRole('status')).toContainText('Not imported');
+  await expect(evidence).toContainText('−$24.00');
+  await submitWeekly(page, revised);
+  await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
+  await expect(brief.getByText(/New decline/)).toBeVisible();
+  await expect(brief).not.toContainText('Repeat decline');
+  await expect(brief).toContainText('Check net COGS (−$50.00)');
+  await expect(evidence).toBeVisible();
+  await expect(evidence.getByRole('listitem').first()).toContainText(
+    /2026-06-21.*CSV row 3.*\$80.00/,
+  );
+  await expect(evidence.getByRole('listitem').nth(1)).toContainText('+$10.00');
+  await expect(evidence).not.toContainText('$114.00');
+});
