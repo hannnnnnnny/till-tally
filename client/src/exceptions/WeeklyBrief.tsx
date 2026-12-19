@@ -2,12 +2,14 @@ import { useRef } from 'react';
 import { currentTotals, weeklyBrief } from './brief';
 import type { ProductAssessment } from './rules';
 
+import { ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
   summaryText,
   check,
   contributions,
   decision,
+  historyLabel,
   latestOnly,
   noComparison,
   productAction,
@@ -113,6 +115,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
             {lead && breakdown && (
               <div className="mt-3">
                 <h3 className="font-semibold">Product follow-up</h3>
+                <p className="text-sm font-medium">{historyLabel(lead.history)}</p>
                 <p>{productAction(brief)}</p>
                 <button type="button" className="mt-2 font-medium underline" onClick={openEvidence}>
                   Open {lead.sku} gross profit evidence
@@ -162,6 +165,7 @@ export function WeeklyBrief({ assessments }: { assessments: ProductAssessment[] 
                       {usd(p.prior.sales)} → {usd(p.now.sales)} · Refunds {usd(p.prior.refunds)} →{' '}
                       {usd(p.now.refunds)} · Net cost of goods {usd(p.prior.cost)} →{' '}
                       {usd(p.now.cost)}
+                      <ProfitHistory pair={p} selected={p === lead} />
                     </td>
                   </tr>
                 </tbody>

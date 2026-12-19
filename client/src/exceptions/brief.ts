@@ -58,15 +58,54 @@ export function currentTotals(assessments: ProductAssessment[]) {
   };
 }
 
+function profitHistory(
+  item: ProductAssessment,
+  previous: WeeklyRow,
+  current: WeeklyRow,
+  prior: Amounts,
+  now: Amounts,
+) {
+  if (prior.profit === null || now.profit === null || now.profit === prior.profit) return null;
+  const { earlier, earlierWeek, hasEarlierWeek } = item;
+  if (!earlier) {
+    const reason = hasEarlierWeek
+      ? 'No ' + item.sku + ' row for ' + earlierWeek + '.'
+      : 'No weekly rows for ' + earlierWeek + '.';
+    return { kind: 'limited', reason } as const;
+  }
+  const first = amounts(earlier).profit;
+  if (first === null)
+    return {
+      kind: 'limited',
+      reason:
+        'Missing net COGS for ' + item.sku + ' on ' + earlierWeek + ' (row ' + earlier.row + ').',
+    } as const;
+  const before = prior.profit - first;
+  const latest = now.profit - prior.profit;
+  if (latest > 0n && before >= 0n) return null;
+  const kind: 'repeat' | 'new' | 'recovering' =
+    latest > 0n ? 'recovering' : before < 0n ? 'repeat' : 'new';
+  return {
+    kind,
+    points: [
+      { source: earlier, profit: first, delta: null },
+      { source: previous, profit: prior.profit, delta: before },
+      { source: current, profit: now.profit, delta: latest },
+    ],
+  } as const;
+}
+
 export function weeklyBrief(assessments: ProductAssessment[]) {
   const hasPrior = assessments.some((item) => item.previous);
-  const pairs = assessments.flatMap(({ sku, current, previous, findings }) => {
+  const pairs = assessments.flatMap((item) => {
+    const { sku, current, previous, findings } = item;
     if (!current || !previous) return [];
     const now = amounts(current);
     const prior = amounts(previous);
     return [
       {
         sku,
+        history: profitHistory(item, previous, current, prior, now),
         warning: findings.some((finding) => finding.severity === 'yellow'),
         current,
         previous,

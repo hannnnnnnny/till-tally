@@ -206,3 +206,71 @@ test('summary follows the actionable product without including raw source data',
   assert.ok(text.includes('Check net COGS (−$9.00)'));
   assert.doesNotMatch(text, /STOCK|shipped|on_hand|snapshot_date|row 3/);
 });
+
+test('history uses the exact Sunday and SKU regardless of import order', () => {
+  const first = period('2025-12-28');
+  const middle = period('2026-01-04');
+  const current = period('2026-01-11');
+  const older = period('2025-12-21');
+  const find = (rows: WeeklyRow[]) =>
+    assess([...current, ...older, ...middle, ...rows]).find((a) => a.sku === catalog[0])!;
+  assert.equal(find(first).earlier, first[0]);
+  assert.equal(find([]).earlierWeek, '2025-12-28');
+  assert.equal(find([]).hasEarlierWeek, false);
+  assert.equal(find([]).earlier, undefined);
+  assert.equal(find(first.slice(1)).hasEarlierWeek, true);
+  assert.equal(find(first.slice(1)).earlier, undefined);
+  assert.equal(weeklyBrief(assess([...current, ...first, ...older])).pairs.length, 0);
+});
+
+function historyCase(first: number | null, last: number | null, middle: number | null = 25) {
+  const rows = [
+    ...period('2026-05-31', { cogs: first }),
+    ...period('2026-06-07', { cogs: middle }),
+    ...latest({ cogs: last }),
+  ];
+  return compare(rows, []).pairs.find((pair) => pair.sku === catalog[0])!.history;
+}
+test('profit directions use cents, with recovery only on an actual increase after a decline', () => {
+  const repeat = historyCase(24.99, 25.01);
+  assert.equal(repeat?.kind, 'repeat');
+  assert.deepEqual(
+    repeat.points.map((p) => p.delta),
+    [null, -1n, -1n],
+  );
+  assert.equal(historyCase(25, 26)?.kind, 'new');
+  assert.equal(historyCase(26, 26)?.kind, 'new');
+  assert.equal(historyCase(24, 24.99)?.kind, 'recovering');
+  assert.equal(historyCase(24, 25), null);
+  assert.equal(historyCase(26, 24), null);
+  assert.equal(historyCase(0, 55)?.kind, 'repeat');
+  assert.equal(historyCase(55, 70, 60)?.kind, 'repeat');
+});
+
+test('limited history never removes a supported two-week action or invents missing profit', () => {
+  const now = latest({ cogs: 35 });
+  const older = period('2026-05-31', { cogs: null });
+  for (const [rows, reason] of [
+    [[], /No weekly rows for 2026-05-31/],
+    [older.slice(1), /No STOCK row for 2026-05-31/],
+    [older, /Missing net COGS.*2026-05-31.*row 2/],
+  ] as const) {
+    const result = compare([...now, ...rows]);
+    assert.equal(result.breakdown?.lowest, -1000n);
+    const history = result.followUp?.history;
+    assert.equal(history?.kind, 'limited');
+    assert.match(history.reason, reason);
+  }
+  assert.equal(historyCase(24, null), null);
+  assert.equal(historyCase(24, 26, null), null);
+  assert.equal(compare([...older, ...now.slice(0, 2)]).followUp, undefined);
+});
+
+test('the handoff includes signed changes only for a supported active decline', () => {
+  const now = latest({ cogs: 35 });
+  const copy = (cogs: number | null) => handoff([...period('2026-05-31', { cogs }), ...now]);
+  assert.match(copy(20), /Repeat decline.*2026-06-07 −\$5.00 and 2026-06-14 −\$10.00/);
+  assert.match(copy(25), /New decline.*2026-06-07 \$0.00/);
+  assert.doesNotMatch(copy(null), /Repeat decline|New decline|Recovering|CSV row/);
+  assert.match(copy(null), /Check net COGS/);
+});
