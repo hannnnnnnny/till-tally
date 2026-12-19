@@ -791,3 +791,27 @@ test('copy and fallback follow verified history and never carry a stale classifi
     else await expect(manual).not.toHaveValue(/New decline|Repeat decline|Recovering/);
   }
 });
+
+test('correcting the middle week moves the action and keyboard target to the newly eligible SKU', async ({
+  page,
+}) => {
+  const brief = await importHistory(page);
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const revised = (await readFile(historyFiles[1], 'utf8'))
+    .replace(',190,', ',250,')
+    .replace(',180,', ',100,');
+  await submitWeekly(page, revised);
+  await page.getByRole('button', { name: 'Confirm replacement for 2026-06-28' }).press('Enter');
+  await expect(brief.getByRole('button', { name: 'Open STOCK gross profit evidence' })).toHaveCount(
+    0,
+  );
+  await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
+  const target = brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' });
+  await expect(target).toBeFocused();
+  await expect(brief.getByText(/New decline/)).toBeVisible();
+  await expect(target.getByRole('listitem').nth(1)).toContainText(/\$180.00.*\+\$65.00/);
+  await expect(target.getByRole('listitem').last()).toContainText(/\$120.00.*−\$60.00/);
+  await expect(target).not.toContainText('Recovering');
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(queue.getByRole('button').first()).toContainText('STOCK · Stock cover');
+});
