@@ -206,3 +206,19 @@ test('summary follows the actionable product without including raw source data',
   assert.ok(text.includes('Check net COGS (−$9.00)'));
   assert.doesNotMatch(text, /STOCK|shipped|on_hand|snapshot_date|row 3/);
 });
+
+test('history uses the exact Sunday and SKU regardless of import order', () => {
+  const first = period('2025-12-28');
+  const middle = period('2026-01-04');
+  const current = period('2026-01-11');
+  const older = period('2025-12-21');
+  const find = (rows: WeeklyRow[]) =>
+    assess([...current, ...older, ...middle, ...rows]).find((a) => a.sku === catalog[0])!;
+  assert.equal(find(first).earlier, first[0]);
+  assert.equal(find([]).earlierWeek, '2025-12-28');
+  assert.equal(find([]).hasEarlierWeek, false);
+  assert.equal(find([]).earlier, undefined);
+  assert.equal(find(first.slice(1)).hasEarlierWeek, true);
+  assert.equal(find(first.slice(1)).earlier, undefined);
+  assert.equal(weeklyBrief(assess([...current, ...first, ...older])).pairs.length, 0);
+});
