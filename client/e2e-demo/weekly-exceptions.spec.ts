@@ -815,3 +815,25 @@ test('correcting the middle week moves the action and keyboard target to the new
   const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
   await expect(queue.getByRole('button').first()).toContainText('STOCK · Stock cover');
 });
+
+test('three-week evidence distinguishes measured zero cost, flat profit and negative profit', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  for (const [day, cost] of [
+    ['06-21', 0],
+    ['06-28', 0],
+    ['07-05', 500.01],
+  ] as const) {
+    await applyWeek(page, day, [['STOCK', 500, cost], ...usual.slice(1)]);
+  }
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief.getByText(/New decline/)).toBeVisible();
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const history = brief.getByRole('list', { name: 'STOCK gross profit history' });
+  await expect(history.getByRole('listitem').nth(1)).toContainText(
+    /\$500\.00.*Change from prior week \$0\.00/,
+  );
+  await expect(history.getByRole('listitem').last()).toContainText(/−\$0\.01.*−\$500\.01/);
+  expect(await history.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
