@@ -7,6 +7,9 @@ export type ProductAssessment = {
   sku: string;
   current?: WeeklyRow;
   previous?: WeeklyRow;
+  earlier?: WeeklyRow;
+  earlierWeek: string;
+  hasEarlierWeek: boolean;
   week: string;
   priorWeek: string;
   findings: Finding[];
@@ -116,15 +119,30 @@ export function assess(rows: WeeklyRow[]): ProductAssessment[] {
   const date = new Date(week + 'T00:00:00Z');
   date.setUTCDate(date.getUTCDate() - 7);
   const priorWeek = date.toISOString().slice(0, 10);
+  date.setUTCDate(date.getUTCDate() - 7);
+  const earlierWeek = date.toISOString().slice(0, 10);
+  const earlierRows = rows.filter((row) => row.week === earlierWeek);
   return [...new Set(rows.map((r) => r.sku))]
     .map((sku) => {
       const current = rows.find((r) => r.week === week && r.sku === sku),
         previous = rows.find((r) => r.week === priorWeek && r.sku === sku);
+      const earlier = earlierRows.find((row) => row.sku === sku);
       const findings = current
         ? [stock(current), returns(current, previous), margin(current, previous)]
         : [missing('Weekly coverage', 'Supply a matched row for ' + week + '.')];
       const severity = priority.find((s) => findings.some((f) => f.severity === s)) ?? 'normal';
-      return { sku, current, previous, week, priorWeek, findings, severity };
+      return {
+        sku,
+        current,
+        previous,
+        earlier,
+        earlierWeek,
+        hasEarlierWeek: earlierRows.length > 0,
+        week,
+        priorWeek,
+        findings,
+        severity,
+      };
     })
     .sort(
       (a, b) =>
