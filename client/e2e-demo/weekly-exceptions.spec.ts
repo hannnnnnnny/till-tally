@@ -1018,3 +1018,55 @@ test('sample links supply only bundled files through July 5 and expose skipped d
   ).toBeVisible();
   await expect(page.getByLabel('Comparison limits')).toContainText('No rows for the prior week');
 });
+test('a pending correction has week-only impact and no source change until confirmed', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv);
+  await submitWeekly(page, await readFile(historyFiles[1], 'utf8'));
+  await page.getByText(/Loaded weeks/).press('Enter');
+  const sources = page.getByRole('list', { name: 'Loaded weekly sources' });
+  await expect(sources.getByRole('listitem')).toHaveCount(4);
+  await expect(sources).toContainText(/2026-06-14\s*Starting sample · 4 rows/);
+  const original = await sources.innerText();
+  const revised = csv.replace('280,0,165', '280.01,0,0');
+  await submitWeekly(page, revised);
+  const review = page.getByRole('region', { name: 'Review weekly correction' });
+  await expect(review).toContainText('1 of 4 rows changed');
+  await expect(review).toContainText('$1,120.00 → $1,120.01 (+$0.01)');
+  await expect(review).toContainText('$485.00 → $650.01 (+$165.01)');
+  await review.getByRole('button', { name: 'Cancel correction' }).press('Enter');
+  expect(await sources.innerText()).toBe(original);
+  await submitWeekly(page, csv.split('\n').slice(0, 4).join('\n'));
+  await expect(page.getByRole('status')).toContainText('include exactly the saved SKUs');
+  await expect(review).toHaveCount(0);
+  expect(await sources.innerText()).toBe(original);
+  await submitWeekly(page, csv.replace(',165,', ',,'));
+  await expect(review).toContainText('$485.00 → Unavailable');
+  await expect(review).toContainText('Missing net costs prevent a profit comparison.');
+  await review.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(sources).toContainText(/2026-06-21\s*Session correction · 4 rows/);
+  await expect(sources).toContainText(/2026-06-28\s*Session import · 4 rows/);
+  await expect(page.getByLabel('Comparison limits')).toContainText(
+    'RETURNS · Earlier 2026-06-21 · row 3',
+  );
+  await page.reload();
+  await expect(page.getByText(/Loaded weeks \(2\)/)).toBeVisible();
+});
+test('an explicit foreign currency is rejected without changing sources or figures', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8'))
+    .trim()
+    .split('\n')
+    .map((l, i) => l + (i === 0 ? ',currency' : i === 2 ? ',EUR' : ',USD'))
+    .join('\n');
+  await submitWeekly(page, csv);
+  await expect(page.getByRole('status')).toContainText('Incompatible currency on line 3');
+  await expect(page.getByText(/Loaded weeks \(2\)/)).toBeVisible();
+  await expect(page.getByRole('definition').first()).toContainText('$1,080.00');
+  await submitWeekly(page, csv.replace('EUR', 'USD'));
+  await expect(page.getByText(/Loaded weeks \(3\)/)).toBeVisible();
+});
