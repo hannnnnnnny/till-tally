@@ -1,3 +1,4 @@
+import { CorrectionImpact } from './CorrectionImpact';
 import { WeekSources } from './WeekSources';
 import { ChartNoAxesColumn, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -239,19 +240,9 @@ export function WeeklyDemo() {
               <h3 ref={correctionTitle} tabIndex={-1} className="font-semibold focus:outline-2">
                 Replace {replacement.incoming.length} rows for {replacement.week}?
               </h3>
-              <p>
-                No changes yet. Only this week will be replaced. Check the saved and incoming
-                values.
-              </p>
-              <ul className="space-y-1">
-                {replacement.changes.map((change) => (
-                  <li key={change.sku + change.key}>
-                    {change.sku} · {change.key} · saved line {change.savedLine} (
-                    {change.before ?? 'Unavailable'}) → incoming line {change.line} (
-                    {change.after ?? 'Unavailable'})
-                  </li>
-                ))}
-              </ul>
+              <p>No changes yet. Only this week will be replaced.</p>
+              <CorrectionImpact rows={rows} plan={replacement} />
+
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
@@ -283,6 +274,20 @@ export function WeeklyDemo() {
                   Confirm replacement for {replacement.week}
                 </button>
               </div>
+              <details>
+                <summary className="cursor-pointer py-2 font-semibold text-blue-700">
+                  Review changed fields ({replacement.changes.length})
+                </summary>
+                <ul className="space-y-1">
+                  {replacement.changes.map((change) => (
+                    <li key={change.sku + change.key}>
+                      {change.sku} · {change.key} · saved line {change.savedLine} (
+                      {change.before ?? 'Unavailable'}) → incoming line {change.line} (
+                      {change.after ?? 'Unavailable'})
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </section>
           )}
           {notice && (
