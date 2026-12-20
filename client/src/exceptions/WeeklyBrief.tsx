@@ -71,7 +71,7 @@ function Metric({
           >
             {delta !== null && delta !== 0n && <Arrow size={15} aria-hidden="true" />}
             <span className="sr-only">Change from prior week </span>
-            {delta === null ? 'No comparison' : usd(delta, true)}
+            {delta === null ? 'Cost missing' : usd(delta, true)}
           </span>
         )}
       </dd>
@@ -174,20 +174,38 @@ export function WeeklyBrief({
           <span>· USD / UTC</span>
         </p>
       </header>
-      {!matched ? (
-        <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-          <p className="font-semibold">Latest week only · {latest.count} reported SKUs</p>
-          <p>{noComparison(brief, first.priorWeek)}</p>
-        </div>
-      ) : (
-        incomplete && (
-          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-            {brief.excluded.length > 0 && (
-              <p className="font-semibold">Matched SKUs only ({pairs.length})</p>
-            )}
-            <p>{decision(brief)}</p>
-          </div>
-        )
+      {(!matched || incomplete) && (
+        <aside
+          aria-label="Comparison limits"
+          className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950"
+        >
+          {!matched ? (
+            <>
+              <strong>Latest week only · {latest.count} reported SKUs</strong>
+              <p>{noComparison(brief, first.priorWeek)}</p>
+            </>
+          ) : (
+            brief.excluded.length > 0 && (
+              <>
+                <strong>Matched SKUs only ({pairs.length})</strong>
+                <p>{decision(brief)}</p>
+              </>
+            )
+          )}
+          {brief.missingCosts.length > 0 && (
+            <div className="text-sm">
+              <p className="font-semibold">Check net COGS in these CSV rows</p>
+              <ul>
+                {brief.missingCosts.map((row) => (
+                  <li key={row.sku + row.week}>
+                    {row.sku} · {row.week === first.week ? 'Latest' : 'Earlier'} {row.week} · row{' '}
+                    {row.row}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
       )}
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.25rem),1fr))] gap-3 sm:gap-4">
         <Metric
@@ -207,19 +225,6 @@ export function WeeklyBrief({
         <p>Provisional · Refunds may relate to earlier sales.</p>
         <ProfitMethod />
       </div>
-      {brief.missingCosts.length > 0 && (
-        <div className="text-sm">
-          <p className="font-semibold">Net COGS unavailable · Check these weekly CSV rows</p>
-          <ul>
-            {brief.missingCosts.map((row) => (
-              <li key={row.sku + row.week}>
-                {row.sku} · {row.week === first.week ? 'Latest' : 'Earlier'} {row.week} · row{' '}
-                {row.row}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       {(stock || lead || brief.business) && (
         <section className="space-y-3 pt-1 text-sm">
           <h2 className="text-lg font-semibold tracking-tight">Check first</h2>

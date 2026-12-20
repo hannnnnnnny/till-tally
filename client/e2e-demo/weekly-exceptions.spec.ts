@@ -132,7 +132,7 @@ test('guest checks weekly profit evidence and reuses the mapping', async ({ page
   await expect(brief).toContainText('Overall gross profit was unchanged.');
   await upload(page, next.replaceAll('2026-06-28', '2026-07-05').replace(',166,', ',,'));
   await apply.click();
-  await expect(brief).toContainText('Gross profit is incomplete. Check net costs for STOCK');
+  await expect(brief).toContainText('Check net COGS in these CSV rows');
   await expect(brief).toContainText('$1,120.00 → $1,120.00');
   await expect(brief.getByRole('heading', { name: 'Product follow-up' })).toHaveCount(0);
   await expect(brief.getByRole('button', { name: /gross profit evidence/ })).toHaveCount(0);
