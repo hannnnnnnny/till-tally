@@ -8,7 +8,7 @@ import {
   PackageOpen,
   TrendingDown,
 } from 'lucide-react';
-import { useRef } from 'react';
+import { ProductEvidence } from './ProductEvidence';
 import { currentTotals, weeklyBrief } from './brief';
 import type { ProductAssessment } from './rules';
 
@@ -135,14 +135,6 @@ export function WeeklyBrief({
   stock?: ProductAssessment;
   openStock: () => void;
 }) {
-  const comparison = useRef<HTMLDetailsElement>(null);
-  const leadRows = useRef<HTMLTableSectionElement>(null);
-  function openEvidence() {
-    if (!comparison.current || !leadRows.current) return;
-    comparison.current.open = true;
-    leadRows.current.focus();
-    leadRows.current.scrollIntoView({ block: 'center' });
-  }
   const [first] = assessments;
   if (!first) return null;
   const brief = weeklyBrief(assessments);
@@ -267,14 +259,12 @@ export function WeeklyBrief({
                 </div>
                 <p className="text-xs text-slate-600">{historyLabel(lead.history)}</p>
                 <ProfitBars pair={lead} />
-                <button
-                  type="button"
-                  className="mt-auto flex min-h-9 items-center gap-1 self-start text-sm font-semibold text-blue-700 hover:underline"
-                  aria-label={'Open ' + lead.sku + ' gross profit evidence'}
-                  onClick={openEvidence}
-                >
-                  Profit evidence <ArrowRight aria-hidden="true" size={16} />
-                </button>
+                <ProductEvidence
+                  key={lead.sku}
+                  pair={lead}
+                  breakdown={breakdown}
+                  review={brief.review}
+                />
               </article>
             )}
             {!(stock && lead) && businessAction}
@@ -282,10 +272,7 @@ export function WeeklyBrief({
         </section>
       )}
       {matched && (
-        <details
-          ref={comparison}
-          className="rounded-xl border border-slate-200 bg-white p-4 text-sm"
-        >
+        <details className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <summary className="cursor-pointer font-semibold text-blue-700">
             Compare SKUs and check the calculation
           </summary>
@@ -308,13 +295,7 @@ export function WeeklyBrief({
               </tr>
             </thead>
             {pairs.map((p) => (
-              <tbody
-                key={p.sku}
-                ref={p === lead ? leadRows : undefined}
-                tabIndex={p === lead ? -1 : undefined}
-                aria-label={p.sku + ' weekly comparison'}
-                className="border-t focus:outline-2 focus:outline-slate-800"
-              >
+              <tbody key={p.sku} aria-label={p.sku + ' weekly comparison'} className="border-t">
                 <tr>
                   <th className="py-2" scope="row">
                     {p.sku}
