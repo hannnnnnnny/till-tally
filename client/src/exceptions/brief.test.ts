@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { currentTotals, weeklyBrief } from './brief';
+import { currentTotals, weeklyBrief, weekTotals } from './brief';
 import { summaryText } from './briefText';
 import { assess } from './rules';
 import { catalog, type WeeklyRow } from './weekly';
@@ -286,4 +286,13 @@ test('complete business arithmetic survives cancelling cents without creating an
   assert.equal(compare(latest({ cogs: null })).bridge, null);
   assert.equal(compare(latest().slice(1)).bridge, null);
   assert.ok(compare(latest({ cogs: 0 })).bridge);
+});
+test('weekly receipt uses only supplied rows and treats missing cost differently from zero', () => {
+  const rows = latest({ sales: 0.29, refunds: 0.11, cogs: 0 }).slice(0, 1);
+  assert.deepEqual(weekTotals(rows), { count: 1, net: 18n, profit: 18n });
+  assert.deepEqual(weekTotals(latest({ sales: 0.29, refunds: 0.11, cogs: null }).slice(0, 1)), {
+    count: 1,
+    net: 18n,
+    profit: null,
+  });
 });

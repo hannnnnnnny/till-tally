@@ -50,7 +50,10 @@ function profitBreakdown(
 }
 
 export function currentTotals(assessments: ProductAssessment[]) {
-  const rows = assessments.flatMap(({ current }) => (current ? [amounts(current)] : []));
+  return weekTotals(assessments.flatMap(({ current }) => (current ? [current] : [])));
+}
+export function weekTotals(week: WeeklyRow[]) {
+  const rows = week.map(amounts);
   return {
     count: rows.length,
     net: total(rows.map((row) => row.net)),
