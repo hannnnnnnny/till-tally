@@ -14,7 +14,9 @@ export const fields = [
   'lead_days',
 ] as const;
 export const catalog = ['STOCK', 'RETURNS', 'UNKNOWN', 'CONTROL'];
-export type WeeklyRow = ReturnType<typeof readRow>;
+export type WeeklyRow = ReturnType<typeof readRow> & {
+  source?: 'Starting sample' | 'Session correction';
+};
 function date(value: string) {
   const day = new Date(value + 'T00:00:00Z');
   if (

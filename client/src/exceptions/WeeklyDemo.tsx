@@ -1,3 +1,4 @@
+import { WeekSources } from './WeekSources';
 import { ChartNoAxesColumn, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { runtimeConfig } from '../config/runtime';
@@ -25,7 +26,8 @@ async function seed() {
   for (const day of samples.slice(0, 2)) {
     const result = await fetch(sampleUrl(day));
     if (!result.ok) throw Error('Sample data unavailable. Reload to retry.');
-    rows.push(...readWeek(weeklyPreview(await result.text()), defaultMapping));
+    const week = readWeek(weeklyPreview(await result.text()), defaultMapping);
+    rows.push(...week.map((row) => ({ ...row, source: 'Starting sample' as const })));
   }
   return rows;
 }
@@ -154,6 +156,7 @@ export function WeeklyDemo() {
             <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
             {samplesData && <p className="text-slate-600">{rows.length} matched weekly rows</p>}
           </div>
+          {samplesData && <WeekSources rows={rows} />}
           <details>
             <summary className="cursor-pointer font-semibold text-blue-700">
               How to import or correct a week
@@ -264,7 +267,15 @@ export function WeeklyDemo() {
                   type="button"
                   className="rounded bg-slate-900 p-2 text-white"
                   onClick={() => {
-                    setRows(replaceWeek(rows, replacement));
+                    setRows(
+                      replaceWeek(rows, {
+                        ...replacement,
+                        incoming: replacement.incoming.map((row) => ({
+                          ...row,
+                          source: 'Session correction' as const,
+                        })),
+                      }),
+                    );
                     setNotice(importReceipt('Replaced', replacement.incoming));
                     setReplacement(null);
                   }}
