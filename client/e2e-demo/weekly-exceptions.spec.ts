@@ -124,7 +124,7 @@ test('guest checks weekly profit evidence and reuses the mapping', async ({ page
   await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).click();
   await expect(brief.getByRole('region', { name: 'STOCK profit evidence' })).toBeFocused();
   await expect(brief.getByRole('region', { name: 'STOCK profit evidence' })).toContainText(
-    'STOCK · Gross profit −$26.00',
+    'STOCK · Gross profit change −$26.00',
   );
   const next = csv.replaceAll('2026-06-21', '2026-06-28');
   await upload(page, next);
@@ -169,9 +169,9 @@ test('profit evidence follows the largest decline even without a SKU alert', asy
   await expect(rows).toBeFocused();
   await expect(rows).toContainText('−$51.00');
   await expect(rows).toContainText('discounted sales +$30.00 · refunds −$80.00 · net COGS −$1.00');
-  await expect(rows.locator('time + strong + span').filter({ hasText: 'CSV row 3' })).toHaveCount(
-    2,
-  );
+  await expect(
+    rows.getByRole('group', { name: 'Compared weeks' }).getByText('CSV row 3'),
+  ).toHaveCount(2);
   const first = queue.getByRole('button').first();
   await expect(first).toContainText('STOCK');
   await first.press('Enter');

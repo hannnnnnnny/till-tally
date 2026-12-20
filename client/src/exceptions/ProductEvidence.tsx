@@ -34,7 +34,7 @@ export function ProductEvidence({
         ref={button}
         aria-expanded={open}
         className="mt-auto flex min-h-9 items-center gap-1 self-start text-sm font-semibold text-blue-700 hover:underline"
-        aria-label={'Open ' + sku + ' gross profit evidence'}
+        aria-label={(open ? 'Close ' : 'Open ') + sku + ' gross profit evidence'}
         onClick={() => setOpen(!open)}
       >
         Profit evidence <ArrowRight aria-hidden="true" size={16} />
@@ -50,14 +50,14 @@ export function ProductEvidence({
           }}
         >
           <h4 className="font-semibold">
-            {sku} · Gross profit {usd(pair.profit, true)}
+            {sku} · Gross profit change {usd(pair.profit, true)}
           </h4>
           <p>
             {review
               ? 'Largest product loss during a week of higher sales and lower profit.'
               : 'Largest profit drop among products with a returns or margin warning.'}
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div role="group" aria-label="Compared weeks" className="grid grid-cols-2 gap-2">
             {[
               { source: previous, amount: prior },
               { source: current, amount: now },
