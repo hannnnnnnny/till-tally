@@ -118,7 +118,9 @@ test('guest checks weekly profit evidence and reuses the mapping', async ({ page
   await expect(brief).toContainText('Net sales rose but gross profit fell');
   await expect(brief).toContainText('+$40.00');
   await expect(brief).toContainText('−$55.00');
-  await expect(brief).toContainText('Check net COGS (−$26.00)');
+  await expect(brief.getByRole('article').filter({ hasText: 'Check net COGS' })).toContainText(
+    /Contribution to profit\s*−\$26\.00/,
+  );
   await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).click();
   await expect(brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' })).toBeFocused();
   await expect(brief.getByRole('row').nth(1)).toContainText('STOCK');
@@ -157,7 +159,9 @@ test('profit evidence follows the largest decline even without a SKU alert', asy
   await expect(brief).toContainText('+$50.00');
   await expect(brief).toContainText('−$71.00');
   await expect(brief).toContainText('$500.00 → $429.00');
-  await expect(brief).toContainText('Check refunds (−$80.00)');
+  await expect(brief.getByRole('article').filter({ hasText: 'Check refunds' })).toContainText(
+    /Contribution to profit\s*−\$80\.00/,
+  );
   await expect(queue).not.toContainText('RETURNS');
   await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
   const rows = brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' });
@@ -200,7 +204,9 @@ async function checkProductFollowUp(page: Page, latestStock: number) {
       .filter({ hasText: 'RETURNS' })
       .getByText(/Gross profit change.*−\$75\.00/),
   ).toBeVisible();
-  await expect(brief).toContainText('Check net COGS (−$75.00)');
+  await expect(brief.getByRole('article').filter({ hasText: 'Check net COGS' })).toContainText(
+    /Contribution to profit\s*−\$75\.00/,
+  );
   await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
   const evidence = brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' });
   await expect(evidence).toBeFocused();
@@ -266,7 +272,9 @@ test('a smaller qualifying loss keeps its own evidence below the largest loss', 
   const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
   await expect(brief).toContainText('$2,500.00 → $2,900.00');
   await expect(brief).toContainText('$625.00 → $775.00');
-  await expect(brief).toContainText('Check net COGS (−$75.00)');
+  await expect(brief.getByRole('article').filter({ hasText: 'Check net COGS' })).toContainText(
+    /Contribution to profit\s*−\$75\.00/,
+  );
   await expect(brief).not.toContainText('RETURNS had the largest gross profit decline');
   await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
   const target = brief.getByRole('rowgroup', { name: 'RETURNS weekly comparison' });
@@ -690,7 +698,9 @@ test('repeat decline shows the same SKU over three weeks and leaves stock first'
 }) => {
   const brief = await importHistory(page);
   await expect(brief.getByText(/Repeat decline/)).toBeVisible();
-  await expect(brief).toContainText('Check net COGS (−$50.00)');
+  await expect(brief.getByRole('article').filter({ hasText: 'Check net COGS' })).toContainText(
+    /Contribution to profit\s*−\$50\.00/,
+  );
   await expect(brief).toContainText('$446.00 → $416.00');
   await expect(brief.getByRole('img')).toHaveAccessibleName(
     'STOCK gross profit by week in USD: 2026-06-21 $114.00, 2026-06-28 $90.00, 2026-07-05 $40.00',
@@ -733,7 +743,9 @@ test('limited history leaves the latest valid product check intact', async ({ pa
   await submitWeekly(page, [header, stock.replace(',166,', ',,')].join('\n'));
   await expect(brief).toContainText('Missing net COGS for STOCK on 2026-06-21 (row 2)');
   await expect(brief.getByRole('img')).toHaveCount(0);
-  await expect(brief).toContainText('Check net COGS (−$50.00)');
+  await expect(brief.getByRole('article').filter({ hasText: 'Check net COGS' })).toContainText(
+    /Contribution to profit\s*−\$50\.00/,
+  );
   await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
   const target = brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' });
   await expect(target).toBeFocused();
@@ -760,7 +772,9 @@ test('historical correction reclassifies the open comparison without changing cu
   await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
   await expect(brief.getByText(/New decline/)).toBeVisible();
   await expect(brief).not.toContainText('Repeat decline');
-  await expect(brief).toContainText('Check net COGS (−$50.00)');
+  await expect(brief.getByRole('article').filter({ hasText: 'Check net COGS' })).toContainText(
+    /Contribution to profit\s*−\$50\.00/,
+  );
   await expect(evidence).toBeVisible();
   await expect(evidence.getByRole('listitem').first()).toContainText(
     /2026-06-21.*CSV row 3.*\$80.00/,

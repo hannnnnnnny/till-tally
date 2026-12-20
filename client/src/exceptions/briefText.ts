@@ -15,11 +15,12 @@ export function usd(value: bigint | null, change = false) {
 
 type Brief = ReturnType<typeof weeklyBrief>;
 
+export function checkTitle(change: NonNullable<Brief['breakdown']>) {
+  return 'Check ' + new Intl.ListFormat('en').format(change.checks);
+}
 export function check(change: NonNullable<Brief['breakdown']>) {
-  const factors = new Intl.ListFormat('en').format(change.checks);
   return (
-    'Check ' +
-    factors +
+    checkTitle(change) +
     ' (' +
     usd(change.lowest) +
     (change.checks.length > 1 ? ' each' : '') +

@@ -17,6 +17,7 @@ import { CopyBrief } from './CopyBrief';
 import {
   summaryText,
   check,
+  checkTitle,
   contributions,
   decision,
   historyLabel,
@@ -250,11 +251,17 @@ export function WeeklyBrief({
                   </span>
                 </h3>
                 <div>
-                  <p className="text-lg font-semibold tracking-tight">
-                    {check(breakdown).slice(0, -1)}
+                  <p className="text-lg font-semibold tracking-tight">{checkTitle(breakdown)}</p>
+                  <p className="flex justify-between gap-2 text-slate-600">
+                    <span>
+                      Contribution to profit{breakdown.checks.length > 1 ? ' (each)' : ''}
+                    </span>
+                    <strong className="text-slate-900">{usd(breakdown.lowest, true)}</strong>
                   </p>
-                  <p className="text-slate-600">
-                    <span className="sr-only">{lead.sku} </span>Gross profit change{' '}
+                  <p className="flex justify-between gap-2 text-slate-600">
+                    <span>
+                      <span className="sr-only">{lead.sku} </span>Gross profit change
+                    </span>{' '}
                     <strong className="text-slate-900">{usd(lead.profit, true)}</strong>
                   </p>
                 </div>
