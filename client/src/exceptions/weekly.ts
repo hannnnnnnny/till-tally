@@ -75,8 +75,22 @@ export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
     new Set(preview.headers).size !== preview.headers.length
   )
     throw Error('Map each field to a distinct, uniquely named column.');
+  // A literal currency column is an explicit declaration. Do not infer units
+  // from symbols, filenames or unrelated Shopify metadata.
+  const currencies = preview.headers.flatMap((h, index) =>
+    h.toLowerCase() === 'currency' ? [index] : [],
+  );
   const seen = new Map<string, number>();
   const incoming = preview.dataRows.map((cells, i) => {
+    for (const index of currencies) {
+      const code = cells[index]?.toUpperCase();
+      if (code && code !== 'USD')
+        throw Error(
+          'Incompatible currency on line ' +
+            preview.sourceLines[i] +
+            '. The synthetic demo accepts USD only. No conversion is available.',
+        );
+    }
     const values = Object.fromEntries(
       fields.map((field, j) => [field, cells[indices[j]] ?? '']),
     ) as Record<(typeof fields)[number], string>;

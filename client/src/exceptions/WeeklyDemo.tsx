@@ -158,16 +158,20 @@ export function WeeklyDemo() {
             <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
             {samplesData && <p className="text-slate-600">{rows.length} matched weekly rows</p>}
           </div>
+          <p className="text-slate-600">
+            Synthetic demo · USD amounts and UTC weeks only. Use the samples. Reload clears imports.
+          </p>
           {samplesData && <WeekSources rows={rows} />}
           <details>
             <summary className="cursor-pointer font-semibold text-blue-700">
               How to import or correct a week
             </summary>
             <p className="mt-2">
-              To try a bundled week, download its CSV when offered. Choose that file, keep its
-              suggested columns and select <strong>Apply weekly import</strong>. To correct an
-              imported week, choose a corrected file with exactly the same SKUs. Review changes
-              before replacing that week.
+              Only a column named currency is checked for USD. Other metadata is not verified. No
+              exchange rates or time zone conversion. To try a bundled week, download its CSV when
+              offered. Choose that file, keep its suggested columns and select{' '}
+              <strong>Apply weekly import</strong>. To correct an imported week, choose a corrected
+              file with exactly the same SKUs. Review changes before replacing that week.
             </p>
           </details>
           {samplesData && <NextSample rows={rows} june21={sampleUrl(samples[2])} />}

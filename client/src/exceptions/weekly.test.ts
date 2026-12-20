@@ -74,3 +74,14 @@ test('replacement is a proposal until confirmed and preserves every other week',
   );
   assert.deepEqual(existing, [...saved, ...later]);
 });
+
+test('USD contract accepts bare samples and rejects a conflicting currency before any merge', () => {
+  const csv = (code: string) =>
+    weeklyPreview([header + ',Currency', stock + ',USD', returns + ',' + code].join('\n'));
+  assert.equal(readWeek(csv(' usd '), mapping).length, 2);
+  assert.equal(readWeek(csv(''), mapping).length, 2);
+  assert.throws(() => planWeek(saved, csv('NZD'), mapping), /Incompatible currency on line 3/);
+  assert.throws(() => readWeek(csv('EUR'), mapping), /USD only/);
+  assert.equal(readWeek(preview(stock), mapping)[0].sales, 280);
+  assert.equal(saved.length, 2);
+});
