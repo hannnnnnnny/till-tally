@@ -937,3 +937,56 @@ test('long selected headers remain readable at double text size without horizont
     true,
   );
 });
+
+test('refund contribution and product movement explain different numbers without opening the ranking', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  const product = brief.getByRole('article').filter({ hasText: 'Product follow-up' });
+  await expect(product).toContainText(/Check refunds\s*Contribution to profit\s*−\$40\.00/);
+  await expect(product).toContainText(/Gross profit change\s*−\$20\.00/);
+  const open = brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' });
+  await open.press('Enter');
+  const detail = brief.getByRole('region', { name: 'RETURNS profit evidence' });
+  await expect(detail).toBeFocused();
+  await expect(detail).toContainText(
+    'Largest profit drop among products with a returns or margin warning',
+  );
+  await expect(detail).toContainText(/2026-06-07\s*\$140\.00.*2026-06-14\s*\$120\.00/);
+  await expect(detail).toContainText('discounted sales $0.00 · refunds −$40.00 · net COGS +$20.00');
+  await expect(brief.getByRole('table')).toHaveCount(0);
+  await detail.getByText('Profit & margin method').press('Enter');
+  await expect(detail.getByText(/Tax and shipping are excluded/)).toBeVisible();
+  await expect(detail.getByText(/Gross margin = gross profit/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+  await open.press('Space');
+  await detail.getByRole('button', { name: 'Back to RETURNS follow-up' }).press('Enter');
+  await expect(open).toBeFocused();
+  await brief.getByText('Compare SKUs and check the calculation').press('Enter');
+  await expect(brief.getByRole('rowgroup', { name: /weekly comparison/ })).toHaveCount(4);
+  await brief.getByText('Check business totals', { exact: true }).press('Enter');
+  await expect(brief.getByText('($0.00) + (−$40.00) + (+$20.00) = −$20.00')).toBeVisible();
+});
+test('only fully costed, matched weeks have a business bridge, even below alert thresholds', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  const comparison = brief.getByText('Compare SKUs and check the calculation');
+  const totals = brief.getByText('Check business totals', { exact: true });
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv.replace(',165,', ',,'));
+  await comparison.press('Enter');
+  await expect(totals).toHaveCount(0);
+  await expect(brief.getByRole('definition').last()).toContainText('Unavailable');
+  await submitWeekly(page, csv.replace(',165,', ',0,'));
+  await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
+  await expect(totals).toBeVisible();
+  await expect(brief.getByRole('definition').last()).toContainText('$650.00');
+  await submitWeekly(page, csv.replaceAll('06-21', '06-28').split('\n').slice(0, 3).join('\n'));
+  await comparison.press('Enter');
+  await expect(totals).toHaveCount(0);
+  await expect(brief.getByLabel('Comparison limits')).toContainText('Add rows for 2026-06-28');
+});
