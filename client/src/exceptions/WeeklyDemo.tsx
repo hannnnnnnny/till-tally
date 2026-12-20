@@ -1,3 +1,4 @@
+import { NextSample } from './NextSample';
 import { CorrectionImpact } from './CorrectionImpact';
 import { WeekSources } from './WeekSources';
 import { ChartNoAxesColumn, Upload } from 'lucide-react';
@@ -163,15 +164,13 @@ export function WeeklyDemo() {
               How to import or correct a week
             </summary>
             <p className="mt-2">
-              To try another week, download the sample below. Choose that file, keep its suggested
-              columns and select <strong>Apply weekly import</strong>. To correct an imported week,
-              choose a corrected file with exactly the same SKUs. Review changes before replacing
-              that week.
+              To try a bundled week, download its CSV when offered. Choose that file, keep its
+              suggested columns and select <strong>Apply weekly import</strong>. To correct an
+              imported week, choose a corrected file with exactly the same SKUs. Review changes
+              before replacing that week.
             </p>
           </details>
-          <a className="block text-blue-700 underline" href={sampleUrl(samples[2])} download>
-            Download the next synthetic week
-          </a>
+          {samplesData && <NextSample rows={rows} june21={sampleUrl(samples[2])} />}
           <label className="block">
             Choose a synthetic or sanitized weekly CSV
             <input
@@ -192,7 +191,11 @@ export function WeeklyDemo() {
               <p role="status">
                 This Shopify All states file contains stock counts for a point in time. To compare
                 counts, open the inventory preview and choose this file there. For weekly metrics,
-                use the next synthetic week linked above as your template.
+                use{' '}
+                <a className="underline" href={sampleUrl(samples[2])} download>
+                  the synthetic weekly template
+                </a>
+                .
               </p>
               <button className="underline" onClick={() => inventoryInput.current?.focus()}>
                 Open Shopify inventory preview
