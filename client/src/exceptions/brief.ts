@@ -157,7 +157,15 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     excluded.length === 0 && profit !== null
       ? pairs.find((pair) => pair.profit !== null && pair.profit < 0n && (review || pair.warning))
       : undefined;
+  const bridge =
+    excluded.length === 0 && profit !== null
+      ? profitBreakdown(
+          businessTotals(pairs.map((pair) => pair.prior)),
+          businessTotals(pairs.map((pair) => pair.now)),
+        )
+      : null;
   return {
+    bridge,
     missingCosts,
     missingRows,
     hasPrior,
@@ -172,11 +180,6 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     net,
     profit,
     review,
-    business: businessReview
-      ? profitBreakdown(
-          businessTotals(pairs.map((pair) => pair.prior)),
-          businessTotals(pairs.map((pair) => pair.now)),
-        )
-      : null,
+    business: businessReview ? bridge : null,
   };
 }

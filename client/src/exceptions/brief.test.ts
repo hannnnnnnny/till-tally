@@ -274,3 +274,16 @@ test('the handoff includes signed changes only for a supported active decline', 
   assert.doesNotMatch(copy(null), /Repeat decline|New decline|Recovering|CSV row/);
   assert.match(copy(null), /Check net COGS/);
 });
+
+test('complete business arithmetic survives cancelling cents without creating an action', () => {
+  const result = compare(latest({ sales: 50.01, refunds: 1.23, cogs: 23.77 }));
+  assert.deepEqual(
+    result.bridge?.components.map((c) => c.amount),
+    [1n, -123n, 123n],
+  );
+  assert.equal(result.profit, 1n);
+  assert.equal(result.business, null);
+  assert.equal(compare(latest({ cogs: null })).bridge, null);
+  assert.equal(compare(latest().slice(1)).bridge, null);
+  assert.ok(compare(latest({ cogs: 0 })).bridge);
+});
