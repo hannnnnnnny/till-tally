@@ -1,3 +1,4 @@
+import { ProfitMethod } from './ProfitMethod';
 import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { weeklyBrief } from './brief';
@@ -82,6 +83,7 @@ export function ProductEvidence({
               Net cost of goods {usd(prior.cost)} → {usd(now.cost)}
             </p>
           </div>
+          <ProfitMethod />
           <ProfitHistory pair={pair} selected />
           <button type="button" className="py-2 font-semibold text-blue-700" onClick={close}>
             Back to {sku} follow-up

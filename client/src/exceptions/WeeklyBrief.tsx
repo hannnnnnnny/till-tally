@@ -1,3 +1,4 @@
+import { ProfitMethod } from './ProfitMethod';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -211,7 +212,10 @@ export function WeeklyBrief({
           delta={matched ? profit : undefined}
         />
       </dl>
-      <p className="text-xs text-slate-600">Provisional · Refunds may relate to earlier sales.</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-600">
+        <p>Provisional · Refunds may relate to earlier sales.</p>
+        <ProfitMethod />
+      </div>
       {brief.missingCosts.length > 0 && (
         <div className="text-sm">
           <p className="font-semibold">Net COGS unavailable · Check these weekly CSV rows</p>
@@ -319,11 +323,7 @@ export function WeeklyBrief({
               </tbody>
             ))}
           </table>
-          <p>
-            Refunds count when recorded. Net sales subtract merchandise refunds once from discounted
-            sales. Gross profit subtracts net cost of goods sold, including cost reversals on
-            returns. Tax and shipping are excluded. Fees and operating expenses are unavailable.
-          </p>
+
           <p className="mt-2">
             Playbook v2 reviews gross profit declines of at least $1 and 10% of absolute prior gross
             profit. With higher net sales, check the largest product loss. Otherwise, check business
