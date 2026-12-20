@@ -990,3 +990,31 @@ test('only fully costed, matched weeks have a business bridge, even below alert 
   await expect(totals).toHaveCount(0);
   await expect(brief.getByLabel('Comparison limits')).toContainText('Add rows for 2026-06-28');
 });
+
+test('sample links supply only bundled files through July 5 and expose skipped dates', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  for (const file of historyFiles) {
+    const date = file.slice(-14, -4);
+    const link = page.getByRole('link', { name: 'Download next synthetic week · ' + date });
+    const pending = page.waitForEvent('download');
+    await link.press('Enter');
+    const download = await pending;
+    expect(download.suggestedFilename()).toBe('week-' + date + '.csv');
+    const bytes = await readFile(await download.path(), 'utf8');
+    expect(bytes).toEqual(await readFile(file, 'utf8'));
+    await submitWeekly(page, bytes);
+  }
+  await expect(page.getByText(/All bundled dates loaded/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Download next/ })).toHaveCount(0);
+  const lead = page.getByRole('article').filter({ hasText: 'Product follow-up' });
+  await expect(lead).toContainText(/Check net COGS\s*Contribution to profit\s*−\$50\.00/);
+  await expect(lead).not.toContainText(/Check refunds|Check discounted sales/);
+  await page.getByRole('button', { name: 'Reset demo' }).press('Enter');
+  await submitWeekly(page, await readFile(historyFiles[1], 'utf8'));
+  await expect(
+    page.getByRole('link', { name: 'Download missing synthetic week · 2026-06-21' }),
+  ).toBeVisible();
+  await expect(page.getByLabel('Comparison limits')).toContainText('No rows for the prior week');
+});
