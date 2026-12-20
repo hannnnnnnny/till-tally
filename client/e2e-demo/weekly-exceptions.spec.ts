@@ -1070,3 +1070,35 @@ test('an explicit foreign currency is rejected without changing sources or figur
   await submitWeekly(page, csv.replace('EUR', 'USD'));
   await expect(page.getByText(/Loaded weeks \(3\)/)).toBeVisible();
 });
+test('manual summary gives the stock check before the product contribution without leaking filenames', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  const copy = page.getByRole('button', { name: 'Copy weekly summary' });
+  await copy.press('Enter');
+  const summary = page.getByRole('textbox', { name: 'Weekly summary' });
+  await expect(summary).toHaveValue(
+    [
+      'Weeks ending 2026-06-07 → 2026-06-14 · UTC · USD · Synthetic demo',
+      'Stock risk · STOCK · 3 days est. cover vs 7 days lead time. Check the next delivery date.',
+      'Net sales change −$40.00 · Gross profit change −$20.00',
+      'Overall gross profit fell. Net sales did not increase.',
+      'Product follow-up · RETURNS had the largest gross profit decline (−$20.00). Check refunds · contribution to profit −$40.00.',
+      'Provisional · Refunds count when recorded.',
+    ].join('\n'),
+  );
+  await upload(
+    page,
+    (await readFile(sample, 'utf8')).replace(',165,', ',,'),
+    'synthetic-private-name.csv',
+  );
+  await page.getByRole('button', { name: 'Apply weekly import' }).click();
+  await copy.press('Enter');
+  await expect(summary).toHaveValue(
+    /Net sales change \+\$40\.00 · Gross profit change Unavailable/,
+  );
+  await expect(summary).not.toHaveValue(/private-name|Stock risk|follow-up|CSV row/);
+});
