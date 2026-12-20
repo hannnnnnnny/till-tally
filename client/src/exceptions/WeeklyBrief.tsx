@@ -1,3 +1,4 @@
+import { BusinessBridge } from './BusinessBridge';
 import { ProfitMethod } from './ProfitMethod';
 import {
   ArrowDownRight,
@@ -148,17 +149,7 @@ export function WeeklyBrief({
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 className="font-semibold">Business follow-up</h3>
       <p>{check(brief.business)}</p>
-      <details className="mt-1 text-sm">
-        <summary className="cursor-pointer font-medium underline">Check business totals</summary>
-        <p className="mt-2">Gross profit change across all four SKUs</p>
-        <p className="font-medium tabular-nums">
-          {contributions(brief.business)} = {usd(profit, true)}
-        </p>
-        <p>
-          Sales use later minus earlier amounts. Refunds and net costs use earlier minus later
-          amounts because they reduce gross profit.
-        </p>
-      </details>
+      <BusinessBridge brief={brief} />
     </div>
   );
   const matched = pairs.length > 0;
@@ -281,6 +272,7 @@ export function WeeklyBrief({
             Compare SKUs and check the calculation
           </summary>
           {stock && lead && businessAction}
+          {!brief.business && <BusinessBridge brief={brief} />}
           {!incomplete && <p className="mt-3 font-semibold">{decision(brief)}</p>}
           <p className="mt-2">
             Net sales {usd(previousNet)} → {usd(currentNet)} · Gross profit {usd(previousProfit)} →{' '}

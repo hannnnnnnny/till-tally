@@ -305,9 +305,7 @@ test('a material cost increase with flat sales has an auditable business check',
   await expect(brief).toContainText('Check net COGS (−$100.00)');
   await expect(brief).not.toContainText('Product follow-up');
   await brief.getByText('Check business totals', { exact: true }).press('Enter');
-  await expect(
-    brief.getByText('discounted sales $0.00 · refunds $0.00 · net COGS −$100.00 = −$100.00'),
-  ).toBeVisible();
+  await expect(brief.getByText('($0.00) + ($0.00) + (−$100.00) = −$100.00')).toBeVisible();
   await brief.getByText('Compare SKUs and check the calculation').press('Enter');
   await expect(brief.getByRole('rowgroup', { name: /weekly comparison/ })).toHaveCount(4);
 });
