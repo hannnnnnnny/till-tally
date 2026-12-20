@@ -433,7 +433,7 @@ test('copy shares only the displayed period, verified changes and applicable che
   await expect(page.getByText('Weekly summary copied.')).toBeVisible();
   expect(await page.locator('body').getAttribute('data-copied')).toBe(
     [
-      'Weeks ending 2026-06-21 → 2026-06-28 · UTC · USD',
+      'Weeks ending 2026-06-21 → 2026-06-28 · UTC · USD · Synthetic demo',
       'Net sales change $0.00 · Gross profit change −$100.00',
       'Overall gross profit fell. Net sales did not increase.',
       'Business follow-up · Check net COGS (−$100.00).',

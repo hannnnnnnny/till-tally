@@ -203,7 +203,7 @@ test('summary follows the actionable product without including raw source data',
   rows[1].cogs = 34;
   const text = handoff(rows);
   assert.ok(text.includes('Product follow-up · ' + catalog[1]));
-  assert.ok(text.includes('Check net COGS (−$9.00)'));
+  assert.ok(text.includes('Check net COGS · contribution to profit −$9.00'));
   assert.doesNotMatch(text, /STOCK|shipped|on_hand|snapshot_date|row 3/);
 });
 

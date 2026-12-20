@@ -1,3 +1,4 @@
+import type { ProductAssessment } from './rules';
 import type { weeklyBrief, currentTotals } from './brief';
 
 export function usd(value: bigint | null, change = false) {
@@ -86,7 +87,18 @@ export function productAction(brief: Brief) {
     followUp === brief.pairs[0]
       ? ' had the largest gross profit decline'
       : ' had a gross profit decline with a warning';
-  return followUp.sku + label + ' (' + usd(followUp.profit) + '). ' + check(breakdown);
+  return (
+    followUp.sku +
+    label +
+    ' (' +
+    usd(followUp.profit) +
+    '). ' +
+    checkTitle(breakdown) +
+    ' · contribution to profit ' +
+    usd(breakdown.lowest) +
+    (breakdown.checks.length > 1 ? ' each' : '') +
+    '.'
+  );
 }
 
 export function latestOnly(latest: ReturnType<typeof currentTotals>) {
@@ -100,13 +112,34 @@ export function latestOnly(latest: ReturnType<typeof currentTotals>) {
   );
 }
 
+export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' days');
+export const coverDays = (value: number) =>
+  value > 0 && value < 0.01 ? '<0.01 days' : leadDays(Number(value.toFixed(2)));
+
 export function summaryText(
   brief: Brief,
   latest: ReturnType<typeof currentTotals>,
   priorWeek: string,
   week: string,
+  stock?: ProductAssessment,
 ) {
-  const lines = ['Weeks ending ' + priorWeek + ' → ' + week + ' · UTC · USD'];
+  const period =
+    brief.pairs.length || brief.hasPrior
+      ? 'Weeks ending ' + priorWeek + ' → ' + week
+      : 'Week ending ' + week;
+  const lines = [period + ' · UTC · USD · Synthetic demo'];
+  const cover = stock?.findings.find((f) => f.severity === 'red')?.cover;
+  if (stock && cover !== undefined && stock.current?.lead) {
+    lines.push(
+      'Stock risk · ' +
+        stock.sku +
+        ' · ' +
+        coverDays(cover) +
+        ' est. cover vs ' +
+        leadDays(stock.current.lead) +
+        ' lead time. Check the next delivery date.',
+    );
+  }
   if (!brief.pairs.length) {
     lines.push(noComparison(brief, priorWeek), latestOnly(latest));
   } else {
@@ -118,7 +151,6 @@ export function summaryText(
         usd(brief.profit, true),
       decision(brief),
     );
-    if (brief.business) lines.push('Business follow-up · ' + check(brief.business));
     if (brief.followUp) {
       lines.push('Product follow-up · ' + productAction(brief));
       const { history } = brief.followUp;
@@ -138,6 +170,7 @@ export function summaryText(
         );
       }
     }
+    if (brief.business) lines.push('Business follow-up · ' + check(brief.business));
   }
   if (brief.missingCosts.length)
     lines.push(

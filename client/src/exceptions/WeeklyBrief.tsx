@@ -18,6 +18,8 @@ import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
   summaryText,
+  coverDays,
+  leadDays,
   check,
   checkTitle,
   contributions,
@@ -96,17 +98,10 @@ function StockPriority({ item, open }: { item: ProductAssessment; open: () => vo
       <div>
         <div className="mb-2 flex flex-wrap justify-between gap-1 text-sm text-slate-600">
           <span>
-            <strong className="text-slate-900">
-              {cover > 0 && cover < 0.01 ? '<0.01' : Number(cover.toFixed(2))}{' '}
-              {cover === 1 ? 'day' : 'days'}
-            </strong>{' '}
-            est. cover
+            <strong className="text-slate-900">{coverDays(cover)}</strong> est. cover
           </span>
           <span>
-            <strong className="text-slate-900">
-              {lead} {lead === 1 ? 'day' : 'days'}
-            </strong>{' '}
-            lead time
+            <strong className="text-slate-900">{leadDays(lead)}</strong> lead time
           </span>
         </div>
         <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-slate-100">
@@ -144,7 +139,7 @@ export function WeeklyBrief({
     brief;
   const lead = brief.followUp;
   const latest = currentTotals(assessments);
-  const summary = summaryText(brief, latest, first.priorWeek, first.week);
+  const summary = summaryText(brief, latest, first.priorWeek, first.week, stock);
   const businessAction = brief.business && (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 className="font-semibold">Business follow-up</h3>
