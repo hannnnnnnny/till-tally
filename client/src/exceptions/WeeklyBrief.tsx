@@ -1,3 +1,5 @@
+import { BusinessBridge } from './BusinessBridge';
+import { ProfitMethod } from './ProfitMethod';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -8,7 +10,7 @@ import {
   PackageOpen,
   TrendingDown,
 } from 'lucide-react';
-import { useRef } from 'react';
+import { ProductEvidence } from './ProductEvidence';
 import { currentTotals, weeklyBrief } from './brief';
 import type { ProductAssessment } from './rules';
 
@@ -16,7 +18,10 @@ import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
   summaryText,
+  coverDays,
+  leadDays,
   check,
+  checkTitle,
   contributions,
   decision,
   historyLabel,
@@ -68,7 +73,7 @@ function Metric({
           >
             {delta !== null && delta !== 0n && <Arrow size={15} aria-hidden="true" />}
             <span className="sr-only">Change from prior week </span>
-            {delta === null ? 'No comparison' : usd(delta, true)}
+            {delta === null ? 'Cost missing' : usd(delta, true)}
           </span>
         )}
       </dd>
@@ -93,17 +98,10 @@ function StockPriority({ item, open }: { item: ProductAssessment; open: () => vo
       <div>
         <div className="mb-2 flex flex-wrap justify-between gap-1 text-sm text-slate-600">
           <span>
-            <strong className="text-slate-900">
-              {cover > 0 && cover < 0.01 ? '<0.01' : Number(cover.toFixed(2))}{' '}
-              {cover === 1 ? 'day' : 'days'}
-            </strong>{' '}
-            est. cover
+            <strong className="text-slate-900">{coverDays(cover)}</strong> est. cover
           </span>
           <span>
-            <strong className="text-slate-900">
-              {lead} {lead === 1 ? 'day' : 'days'}
-            </strong>{' '}
-            lead time
+            <strong className="text-slate-900">{leadDays(lead)}</strong> lead time
           </span>
         </div>
         <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-slate-100">
@@ -134,14 +132,6 @@ export function WeeklyBrief({
   stock?: ProductAssessment;
   openStock: () => void;
 }) {
-  const comparison = useRef<HTMLDetailsElement>(null);
-  const leadRows = useRef<HTMLTableSectionElement>(null);
-  function openEvidence() {
-    if (!comparison.current || !leadRows.current) return;
-    comparison.current.open = true;
-    leadRows.current.focus();
-    leadRows.current.scrollIntoView({ block: 'center' });
-  }
   const [first] = assessments;
   if (!first) return null;
   const brief = weeklyBrief(assessments);
@@ -149,22 +139,12 @@ export function WeeklyBrief({
     brief;
   const lead = brief.followUp;
   const latest = currentTotals(assessments);
-  const summary = summaryText(brief, latest, first.priorWeek, first.week);
+  const summary = summaryText(brief, latest, first.priorWeek, first.week, stock);
   const businessAction = brief.business && (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 className="font-semibold">Business follow-up</h3>
       <p>{check(brief.business)}</p>
-      <details className="mt-1 text-sm">
-        <summary className="cursor-pointer font-medium underline">Check business totals</summary>
-        <p className="mt-2">Gross profit change across all four SKUs</p>
-        <p className="font-medium tabular-nums">
-          {contributions(brief.business)} = {usd(profit, true)}
-        </p>
-        <p>
-          Sales use later minus earlier amounts. Refunds and net costs use earlier minus later
-          amounts because they reduce gross profit.
-        </p>
-      </details>
+      <BusinessBridge brief={brief} />
     </div>
   );
   const matched = pairs.length > 0;
@@ -189,20 +169,38 @@ export function WeeklyBrief({
           <span>· USD / UTC</span>
         </p>
       </header>
-      {!matched ? (
-        <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-          <p className="font-semibold">Latest week only · {latest.count} reported SKUs</p>
-          <p>{noComparison(brief, first.priorWeek)}</p>
-        </div>
-      ) : (
-        incomplete && (
-          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-            {brief.excluded.length > 0 && (
-              <p className="font-semibold">Matched SKUs only ({pairs.length})</p>
-            )}
-            <p>{decision(brief)}</p>
-          </div>
-        )
+      {(!matched || incomplete) && (
+        <aside
+          aria-label="Comparison limits"
+          className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950"
+        >
+          {!matched ? (
+            <>
+              <strong>Latest week only · {latest.count} reported SKUs</strong>
+              <p>{noComparison(brief, first.priorWeek)}</p>
+            </>
+          ) : (
+            brief.excluded.length > 0 && (
+              <>
+                <strong>Matched SKUs only ({pairs.length})</strong>
+                <p>{decision(brief)}</p>
+              </>
+            )
+          )}
+          {brief.missingCosts.length > 0 && (
+            <div className="text-sm">
+              <p className="font-semibold">Check net COGS in these CSV rows</p>
+              <ul>
+                {brief.missingCosts.map((row) => (
+                  <li key={row.sku + row.week}>
+                    {row.sku} · {row.week === first.week ? 'Latest' : 'Earlier'} {row.week} · row{' '}
+                    {row.row}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
       )}
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.25rem),1fr))] gap-3 sm:gap-4">
         <Metric
@@ -218,20 +216,10 @@ export function WeeklyBrief({
           delta={matched ? profit : undefined}
         />
       </dl>
-      <p className="text-xs text-slate-600">Provisional · Refunds may relate to earlier sales.</p>
-      {brief.missingCosts.length > 0 && (
-        <div className="text-sm">
-          <p className="font-semibold">Net COGS unavailable · Check these weekly CSV rows</p>
-          <ul>
-            {brief.missingCosts.map((row) => (
-              <li key={row.sku + row.week}>
-                {row.sku} · {row.week === first.week ? 'Latest' : 'Earlier'} {row.week} · row{' '}
-                {row.row}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-600">
+        <p>Provisional · Refunds may relate to earlier sales.</p>
+        <ProfitMethod />
+      </div>
       {(stock || lead || brief.business) && (
         <section className="space-y-3 pt-1 text-sm">
           <h2 className="text-lg font-semibold tracking-tight">Check first</h2>
@@ -250,24 +238,28 @@ export function WeeklyBrief({
                   </span>
                 </h3>
                 <div>
-                  <p className="text-lg font-semibold tracking-tight">
-                    {check(breakdown).slice(0, -1)}
+                  <p className="text-lg font-semibold tracking-tight">{checkTitle(breakdown)}</p>
+                  <p className="flex justify-between gap-2 text-slate-600">
+                    <span>
+                      Contribution to profit{breakdown.checks.length > 1 ? ' (each)' : ''}
+                    </span>
+                    <strong className="text-slate-900">{usd(breakdown.lowest, true)}</strong>
                   </p>
-                  <p className="text-slate-600">
-                    <span className="sr-only">{lead.sku} </span>Gross profit change{' '}
+                  <p className="flex justify-between gap-2 text-slate-600">
+                    <span>
+                      <span className="sr-only">{lead.sku} </span>Gross profit change
+                    </span>{' '}
                     <strong className="text-slate-900">{usd(lead.profit, true)}</strong>
                   </p>
                 </div>
                 <p className="text-xs text-slate-600">{historyLabel(lead.history)}</p>
                 <ProfitBars pair={lead} />
-                <button
-                  type="button"
-                  className="mt-auto flex min-h-9 items-center gap-1 self-start text-sm font-semibold text-blue-700 hover:underline"
-                  aria-label={'Open ' + lead.sku + ' gross profit evidence'}
-                  onClick={openEvidence}
-                >
-                  Profit evidence <ArrowRight aria-hidden="true" size={16} />
-                </button>
+                <ProductEvidence
+                  key={lead.sku}
+                  pair={lead}
+                  breakdown={breakdown}
+                  review={brief.review}
+                />
               </article>
             )}
             {!(stock && lead) && businessAction}
@@ -275,14 +267,12 @@ export function WeeklyBrief({
         </section>
       )}
       {matched && (
-        <details
-          ref={comparison}
-          className="rounded-xl border border-slate-200 bg-white p-4 text-sm"
-        >
+        <details className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <summary className="cursor-pointer font-semibold text-blue-700">
             Compare SKUs and check the calculation
           </summary>
           {stock && lead && businessAction}
+          {!brief.business && <BusinessBridge brief={brief} />}
           {!incomplete && <p className="mt-3 font-semibold">{decision(brief)}</p>}
           <p className="mt-2">
             Net sales {usd(previousNet)} → {usd(currentNet)} · Gross profit {usd(previousProfit)} →{' '}
@@ -301,13 +291,7 @@ export function WeeklyBrief({
               </tr>
             </thead>
             {pairs.map((p) => (
-              <tbody
-                key={p.sku}
-                ref={p === lead ? leadRows : undefined}
-                tabIndex={p === lead ? -1 : undefined}
-                aria-label={p.sku + ' weekly comparison'}
-                className="border-t focus:outline-2 focus:outline-slate-800"
-              >
+              <tbody key={p.sku} aria-label={p.sku + ' weekly comparison'} className="border-t">
                 <tr>
                   <th className="py-2" scope="row">
                     {p.sku}
@@ -331,11 +315,7 @@ export function WeeklyBrief({
               </tbody>
             ))}
           </table>
-          <p>
-            Refunds count when recorded. Net sales subtract merchandise refunds once from discounted
-            sales. Gross profit subtracts net cost of goods sold, including cost reversals on
-            returns. Tax and shipping are excluded. Fees and operating expenses are unavailable.
-          </p>
+
           <p className="mt-2">
             Playbook v2 reviews gross profit declines of at least $1 and 10% of absolute prior gross
             profit. With higher net sales, check the largest product loss. Otherwise, check business

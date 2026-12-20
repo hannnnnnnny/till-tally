@@ -1,3 +1,6 @@
+import { NextSample } from './NextSample';
+import { CorrectionImpact } from './CorrectionImpact';
+import { WeekSources } from './WeekSources';
 import { ChartNoAxesColumn, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { runtimeConfig } from '../config/runtime';
@@ -25,7 +28,8 @@ async function seed() {
   for (const day of samples.slice(0, 2)) {
     const result = await fetch(sampleUrl(day));
     if (!result.ok) throw Error('Sample data unavailable. Reload to retry.');
-    rows.push(...readWeek(weeklyPreview(await result.text()), defaultMapping));
+    const week = readWeek(weeklyPreview(await result.text()), defaultMapping);
+    rows.push(...week.map((row) => ({ ...row, source: 'Starting sample' as const })));
   }
   return rows;
 }
@@ -154,20 +158,23 @@ export function WeeklyDemo() {
             <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
             {samplesData && <p className="text-slate-600">{rows.length} matched weekly rows</p>}
           </div>
+          <p className="text-slate-600">
+            Synthetic demo · USD amounts and UTC weeks only. Use the samples. Reload clears imports.
+          </p>
+          {samplesData && <WeekSources rows={rows} />}
           <details>
             <summary className="cursor-pointer font-semibold text-blue-700">
               How to import or correct a week
             </summary>
             <p className="mt-2">
-              To try another week, download the sample below. Choose that file, keep its suggested
-              columns and select <strong>Apply weekly import</strong>. To correct an imported week,
-              choose a corrected file with exactly the same SKUs. Review changes before replacing
-              that week.
+              Only a column named currency is checked for USD. Other metadata is not verified. No
+              exchange rates or time zone conversion. To try a bundled week, download its CSV when
+              offered. Choose that file, keep its suggested columns and select{' '}
+              <strong>Apply weekly import</strong>. To correct an imported week, choose a corrected
+              file with exactly the same SKUs. Review changes before replacing that week.
             </p>
           </details>
-          <a className="block text-blue-700 underline" href={sampleUrl(samples[2])} download>
-            Download the next synthetic week
-          </a>
+          {samplesData && <NextSample rows={rows} june21={sampleUrl(samples[2])} />}
           <label className="block">
             Choose a synthetic or sanitized weekly CSV
             <input
@@ -188,7 +195,11 @@ export function WeeklyDemo() {
               <p role="status">
                 This Shopify All states file contains stock counts for a point in time. To compare
                 counts, open the inventory preview and choose this file there. For weekly metrics,
-                use the next synthetic week linked above as your template.
+                use{' '}
+                <a className="underline" href={sampleUrl(samples[2])} download>
+                  the synthetic weekly template
+                </a>
+                .
               </p>
               <button className="underline" onClick={() => inventoryInput.current?.focus()}>
                 Open Shopify inventory preview
@@ -236,19 +247,9 @@ export function WeeklyDemo() {
               <h3 ref={correctionTitle} tabIndex={-1} className="font-semibold focus:outline-2">
                 Replace {replacement.incoming.length} rows for {replacement.week}?
               </h3>
-              <p>
-                No changes yet. Only this week will be replaced. Check the saved and incoming
-                values.
-              </p>
-              <ul className="space-y-1">
-                {replacement.changes.map((change) => (
-                  <li key={change.sku + change.key}>
-                    {change.sku} · {change.key} · saved line {change.savedLine} (
-                    {change.before ?? 'Unavailable'}) → incoming line {change.line} (
-                    {change.after ?? 'Unavailable'})
-                  </li>
-                ))}
-              </ul>
+              <p>No changes yet. Only this week will be replaced.</p>
+              <CorrectionImpact rows={rows} plan={replacement} />
+
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
@@ -264,7 +265,15 @@ export function WeeklyDemo() {
                   type="button"
                   className="rounded bg-slate-900 p-2 text-white"
                   onClick={() => {
-                    setRows(replaceWeek(rows, replacement));
+                    setRows(
+                      replaceWeek(rows, {
+                        ...replacement,
+                        incoming: replacement.incoming.map((row) => ({
+                          ...row,
+                          source: 'Session correction' as const,
+                        })),
+                      }),
+                    );
                     setNotice(importReceipt('Replaced', replacement.incoming));
                     setReplacement(null);
                   }}
@@ -272,6 +281,20 @@ export function WeeklyDemo() {
                   Confirm replacement for {replacement.week}
                 </button>
               </div>
+              <details>
+                <summary className="cursor-pointer py-2 font-semibold text-blue-700">
+                  Review changed fields ({replacement.changes.length})
+                </summary>
+                <ul className="space-y-1">
+                  {replacement.changes.map((change) => (
+                    <li key={change.sku + change.key}>
+                      {change.sku} · {change.key} · saved line {change.savedLine} (
+                      {change.before ?? 'Unavailable'}) → incoming line {change.line} (
+                      {change.after ?? 'Unavailable'})
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </section>
           )}
           {notice && (

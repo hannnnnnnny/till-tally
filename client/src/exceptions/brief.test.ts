@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { currentTotals, weeklyBrief } from './brief';
+import { currentTotals, weeklyBrief, weekTotals } from './brief';
 import { summaryText } from './briefText';
 import { assess } from './rules';
 import { catalog, type WeeklyRow } from './weekly';
@@ -203,7 +203,7 @@ test('summary follows the actionable product without including raw source data',
   rows[1].cogs = 34;
   const text = handoff(rows);
   assert.ok(text.includes('Product follow-up · ' + catalog[1]));
-  assert.ok(text.includes('Check net COGS (−$9.00)'));
+  assert.ok(text.includes('Check net COGS · contribution to profit −$9.00'));
   assert.doesNotMatch(text, /STOCK|shipped|on_hand|snapshot_date|row 3/);
 });
 
@@ -273,4 +273,26 @@ test('the handoff includes signed changes only for a supported active decline', 
   assert.match(copy(25), /New decline.*2026-06-07 \$0.00/);
   assert.doesNotMatch(copy(null), /Repeat decline|New decline|Recovering|CSV row/);
   assert.match(copy(null), /Check net COGS/);
+});
+
+test('complete business arithmetic survives cancelling cents without creating an action', () => {
+  const result = compare(latest({ sales: 50.01, refunds: 1.23, cogs: 23.77 }));
+  assert.deepEqual(
+    result.bridge?.components.map((c) => c.amount),
+    [1n, -123n, 123n],
+  );
+  assert.equal(result.profit, 1n);
+  assert.equal(result.business, null);
+  assert.equal(compare(latest({ cogs: null })).bridge, null);
+  assert.equal(compare(latest().slice(1)).bridge, null);
+  assert.ok(compare(latest({ cogs: 0 })).bridge);
+});
+test('weekly receipt uses only supplied rows and treats missing cost differently from zero', () => {
+  const rows = latest({ sales: 0.29, refunds: 0.11, cogs: 0 }).slice(0, 1);
+  assert.deepEqual(weekTotals(rows), { count: 1, net: 18n, profit: 18n });
+  assert.deepEqual(weekTotals(latest({ sales: 0.29, refunds: 0.11, cogs: null }).slice(0, 1)), {
+    count: 1,
+    net: 18n,
+    profit: null,
+  });
 });
