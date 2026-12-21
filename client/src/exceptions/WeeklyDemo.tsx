@@ -12,6 +12,8 @@ import { InventorySnapshotPreview } from './InventorySnapshotPreview';
 import { ExceptionQueue } from './ExceptionQueue';
 import {
   importReceipt,
+  mappingProblem,
+  type WeeklyField,
   readWeek,
   planWeek,
   replaceWeek,
@@ -64,6 +66,8 @@ export function WeeklyDemo() {
     preview &&
     hasSnapshotHeaders(preview.headers) &&
     !fields.every((field) => preview.headers.includes(mapping[field]));
+  const problem = preview && !isStockFile ? mappingProblem(preview.headers, mapping) : null;
+  const selects = useRef<Partial<Record<WeeklyField, HTMLSelectElement | null>>>({});
   const attempts = useRef<number[]>([]);
   const [resetCount, setResetCount] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -98,7 +102,7 @@ export function WeeklyDemo() {
     }
   }
   function apply() {
-    if (!preview) return;
+    if (!preview || problem) return;
     try {
       const result = planWeek(rows, preview, mapping, samples.slice(0, 2));
       if (result.kind === 'replace') {
@@ -209,11 +213,40 @@ export function WeeklyDemo() {
           {preview && !isStockFile && (
             <>
               <p>{preview.rowsTotal} rows available. Confirm the column mapping.</p>
+              {problem && (
+                <div className="rounded-lg bg-amber-50 p-3 text-amber-950">
+                  <p role="status" id="mapping-problem">
+                    {problem.message}
+                  </p>
+                  {problem.field ? (
+                    <button
+                      type="button"
+                      className="py-1 font-semibold underline"
+                      onClick={() => problem.field && selects.current[problem.field]?.focus()}
+                    >
+                      Review {problem.field} mapping
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="py-1 underline"
+                      onClick={() => weeklyInput.current?.focus()}
+                    >
+                      Choose a different file
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="grid gap-2 sm:grid-cols-2">
                 {fields.map((field) => (
                   <label key={field}>
                     {field}{' '}
                     <select
+                      ref={(node) => {
+                        selects.current[field] = node;
+                      }}
+                      aria-invalid={problem?.field === field}
+                      aria-describedby={problem?.field === field ? 'mapping-problem' : undefined}
                       className="w-full min-w-0 rounded border p-2"
                       value={preview.headers.includes(mapping[field]) ? mapping[field] : ''}
                       onChange={(e) => {
@@ -234,7 +267,11 @@ export function WeeklyDemo() {
                   </label>
                 ))}
               </div>
-              <button className="rounded bg-slate-900 p-2 text-white" onClick={apply}>
+              <button
+                disabled={!!problem}
+                className="rounded bg-slate-900 p-2 text-white disabled:opacity-50"
+                onClick={apply}
+              >
                 Apply weekly import
               </button>
             </>

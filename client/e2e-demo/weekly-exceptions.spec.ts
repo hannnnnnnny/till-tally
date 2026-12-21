@@ -71,8 +71,8 @@ test('raw Shopify exports do not replace the synthetic weekly evidence', async (
     await page
       .getByLabel('Choose a synthetic or sanitized weekly CSV')
       .setInputFiles('sample-data/shopify/' + file + '.csv');
-    await page.getByRole('button', { name: 'Apply weekly import' }).click();
-    await expect(page.getByRole('status')).toContainText('Map each field');
+    await expect(page.getByRole('button', { name: 'Apply weekly import' })).toBeDisabled();
+    await expect(page.getByRole('status')).toContainText('Choose a column for');
     await expect(page.getByText('8 matched weekly rows')).toBeVisible();
   }
 });
@@ -597,8 +597,10 @@ test('the same filename can retry immediately and remapping clears a stale error
   await expect(page.getByLabel('Choose a synthetic or sanitized weekly CSV')).toBeFocused();
   await upload(page, csv.replace('sku,', 'product_code,'), 'same.csv');
   const apply = page.getByRole('button', { name: 'Apply weekly import' });
-  await apply.press('Enter');
-  await expect(page.getByRole('status')).toContainText('Map each field');
+  await expect(apply).toBeDisabled();
+  await expect(page.getByRole('status')).toContainText('Choose a column for sku');
+  await page.getByRole('button', { name: 'Review sku mapping' }).press('Enter');
+  await expect(page.getByRole('combobox', { name: 'sku', exact: true })).toBeFocused();
   await page.getByRole('combobox', { name: 'sku', exact: true }).selectOption('product_code');
   await expect(page.getByText(/Not imported/)).toHaveCount(0);
   await apply.press('Enter');
