@@ -296,3 +296,20 @@ test('weekly receipt uses only supplied rows and treats missing cost differently
     profit: null,
   });
 });
+
+test('equal losses use exact cents and a stable eligible SKU without extending the thresholds', () => {
+  const rows = latest({ cogs: 35 });
+  rows[1].cogs = 35;
+  rows[2].sales = 90;
+  for (const order of [rows, [...rows].reverse()]) {
+    const b = compare(order);
+    assert.equal(b.followUp?.sku, 'RETURNS');
+    assert.deepEqual(b.equalLosses, ['STOCK']);
+  }
+  rows[0].cogs = 35.01;
+  assert.equal(compare(rows).followUp?.sku, 'STOCK');
+  assert.deepEqual(compare(rows).equalLosses, []);
+  assert.deepEqual(compare(latest()).equalLosses, []);
+  assert.deepEqual(compare(rows.slice(0, 2)).equalLosses, []);
+  assert.deepEqual(compare(latest({ cogs: null })).equalLosses, []);
+});
