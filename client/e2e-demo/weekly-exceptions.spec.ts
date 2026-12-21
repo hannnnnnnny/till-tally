@@ -1170,3 +1170,40 @@ test('refund offsets reconcile and equal adverse components share one neutral ch
   ).toBeVisible();
   await expect(brief.getByText('Declines and offsets')).toHaveCount(0);
 });
+test('mapping readiness and row failures return to the right preserved selection', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8'))
+    .replace('sku,', 'identifier,')
+    .replace('cogs,', 'cost,extra,')
+    .replaceAll(/,(16[456]|140),40,/g, ',bad,$1,40,');
+  const apply = page.getByRole('button', { name: 'Apply weekly import' });
+  const select = (name: string) => page.getByRole('combobox', { name, exact: true });
+  await upload(page, csv);
+  await expect(apply).toBeDisabled();
+  await select('sku').selectOption('identifier');
+  await expect(page.getByRole('status')).toContainText('Choose a column for cogs');
+  await select('cogs').selectOption('sales');
+  await expect(apply).toBeDisabled();
+  await expect(page.getByRole('status')).toContainText('cogs shares a column with sales');
+  await select('cogs').selectOption('cost');
+  await apply.press('Enter');
+  await expect(page.getByRole('status')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Review cogs mapping' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(select('cogs')).toBeFocused();
+  await expect(select('sku')).toHaveValue('identifier');
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  await select('cogs').selectOption('extra');
+  await apply.press('Enter');
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+  await upload(page, csv.replace('STOCK,', 'BAD,'));
+  await apply.press('Enter');
+  await expect(page.getByRole('button', { name: 'Review sku mapping' })).toBeVisible();
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+  await upload(page, 'broken,"quote');
+  await expect(apply).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Review .* mapping/ })).toHaveCount(0);
+});
