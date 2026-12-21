@@ -18,6 +18,7 @@ import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
   summaryText,
+  comparisonBasis,
   coverDays,
   leadDays,
   check,
@@ -167,6 +168,9 @@ export function WeeklyBrief({
             </span>
           )}
           <span>· USD / UTC</span>
+          <strong className="rounded bg-slate-200 px-1.5 text-slate-700">
+            {comparisonBasis(brief, latest.count)}
+          </strong>
         </p>
       </header>
       {(!matched || incomplete) && (
@@ -175,17 +179,9 @@ export function WeeklyBrief({
           className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950"
         >
           {!matched ? (
-            <>
-              <strong>Latest week only · {latest.count} reported SKUs</strong>
-              <p>{noComparison(brief, first.priorWeek)}</p>
-            </>
+            <p>{noComparison(brief, first.priorWeek)}</p>
           ) : (
-            brief.excluded.length > 0 && (
-              <>
-                <strong>Matched SKUs only ({pairs.length})</strong>
-                <p>{decision(brief)}</p>
-              </>
-            )
+            brief.excluded.length > 0 && <p>{decision(brief)}</p>
           )}
           {brief.missingCosts.length > 0 && (
             <div className="text-sm">

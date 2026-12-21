@@ -1,3 +1,4 @@
+import { catalog } from './weekly';
 import type { ProductAssessment } from './rules';
 import type { weeklyBrief, currentTotals } from './brief';
 
@@ -98,6 +99,20 @@ export function productAction(brief: Brief) {
     usd(breakdown.lowest) +
     (breakdown.checks.length > 1 ? ' each' : '') +
     '.'
+  );
+}
+
+export function comparisonBasis(brief: Brief, reported: number) {
+  const expected = catalog.length;
+  if (!brief.pairs.length)
+    return 'Latest week only · ' + reported + '/' + expected + ' SKUs reported';
+  return (
+    (brief.excluded.length ? 'Matched only · ' : '') +
+    brief.pairs.length +
+    '/' +
+    expected +
+    ' SKUs' +
+    (brief.excluded.length ? '' : ' matched')
   );
 }
 

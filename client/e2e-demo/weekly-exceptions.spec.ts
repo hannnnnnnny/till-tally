@@ -222,7 +222,7 @@ test('overall profit can rise while a product needs follow-up', async ({ page })
   const { brief, header } = await checkProductFollowUp(page, 40);
   await upload(page, header + '\nRETURNS,2026-07-05,28,0,500,0,510,40,2026-07-05,7');
   await page.getByRole('button', { name: 'Apply weekly import' }).click();
-  await expect(brief).toContainText('Matched SKUs only (1)');
+  await expect(brief).toContainText('Matched only · 1/4 SKUs');
   await expect(brief).toContainText('Partial comparison');
   await expect(brief).not.toContainText('Overall gross profit');
   await expect(brief.getByRole('heading', { name: 'Product follow-up' })).toHaveCount(0);
@@ -318,7 +318,7 @@ test('a skipped week requests the immediately preceding Sunday and keeps latest 
   const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
   await expect(brief).toContainText('Import the week ending 2026-06-21');
   await expect(brief).not.toContainText('2026-06-14');
-  await expect(brief).toContainText('Latest week only · 4 reported SKUs');
+  await expect(brief).toContainText('Latest week only · 4/4 SKUs reported');
   await expect(brief.getByRole('definition')).toHaveText([
     'Latest week $2,000.00',
     'Latest week $500.00',
@@ -337,7 +337,7 @@ test('disjoint weeks recover to a dated partial comparison as missing rows arriv
   await expect(brief).toContainText('Both weeks have rows but no SKUs in common');
   await applyWeek(page, '06-28', [usual[1]]);
   await applyWeek(page, '06-21', [usual[2]]);
-  await expect(brief).toContainText('Matched SKUs only (2)');
+  await expect(brief).toContainText('Matched only · 2/4 SKUs');
   await expect(brief).toContainText('Add rows for 2026-06-21 · CONTROL');
   await expect(brief).toContainText('Add rows for 2026-06-28 · STOCK');
   await expect(brief).toContainText('$250.00 → $250.00');
