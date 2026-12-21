@@ -65,16 +65,35 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
     row,
   };
 }
+export type WeeklyField = (typeof fields)[number];
+export function mappingProblem(
+  headers: string[],
+  mapping: ColumnMapping,
+): { message: string; field?: WeeklyField } | null {
+  if (new Set(headers).size !== headers.length)
+    return { message: 'Duplicate column names. Choose a CSV with unique headers.' };
+  const assigned = new Map<string, WeeklyField>();
+  for (const field of fields) {
+    const column = mapping[field];
+    if (!column || !headers.includes(column))
+      return { field, message: 'Choose a column for ' + field + '.' };
+    const other = assigned.get(column);
+    if (other)
+      return {
+        field,
+        message: field + ' shares a column with ' + other + '. Choose a different column.',
+      };
+    assigned.set(column, field);
+  }
+  return null;
+}
 export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
   if (!preview.rowsTotal || preview.rowsTotal > 1000)
     throw Error('Choose a CSV with 1–1,000 data rows.');
-  const indices = fields.map((field) => preview.headers.indexOf(mapping[field] ?? ''));
-  if (
-    indices.includes(-1) ||
-    new Set(indices).size !== fields.length ||
-    new Set(preview.headers).size !== preview.headers.length
-  )
-    throw Error('Map each field to a distinct, uniquely named column.');
+  const problem = mappingProblem(preview.headers, mapping);
+  if (problem)
+    throw Error('Map each field to a distinct, uniquely named column. ' + problem.message);
+  const indices = fields.map((field) => preview.headers.indexOf(mapping[field]));
   // A literal currency column is an explicit declaration. Do not infer units
   // from symbols, filenames or unrelated Shopify metadata.
   const currencies = preview.headers.flatMap((h, index) =>
