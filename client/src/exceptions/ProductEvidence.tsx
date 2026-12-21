@@ -15,10 +15,12 @@ export function ProductEvidence({
   pair,
   breakdown,
   review,
+  tied,
 }: {
   pair: NonNullable<Brief['followUp']>;
   breakdown: NonNullable<Brief['breakdown']>;
   review: boolean;
+  tied: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -53,9 +55,13 @@ export function ProductEvidence({
             {sku} · Gross profit change {usd(pair.profit, true)}
           </h4>
           <p>
-            {review
-              ? 'Largest product loss during a week of higher sales and lower profit.'
-              : 'Largest profit drop among products with a returns or margin warning.'}
+            {tied
+              ? review
+                ? 'Joint largest profit drop while net sales rose.'
+                : 'Selected for a returns or margin warning among equal losses.'
+              : review
+                ? 'Largest product loss during a week of higher sales and lower profit.'
+                : 'Largest profit drop among products with a returns or margin warning.'}
           </p>
           <div role="group" aria-label="Compared weeks" className="grid grid-cols-2 gap-2">
             {[

@@ -84,8 +84,11 @@ export function historyLabel(history: History) {
 export function productAction(brief: Brief) {
   const { followUp, breakdown } = brief;
   if (!followUp || !breakdown) return '';
-  const label =
-    followUp === brief.pairs[0]
+  const label = brief.equalLosses.length
+    ? ' tied with ' +
+      new Intl.ListFormat('en').format(brief.equalLosses) +
+      ' for the same gross profit decline'
+    : followUp === brief.pairs[0]
       ? ' had the largest gross profit decline'
       : ' had a gross profit decline with a warning';
   return (

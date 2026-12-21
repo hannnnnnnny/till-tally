@@ -248,6 +248,11 @@ export function WeeklyBrief({
                     <strong className="text-slate-900">{usd(lead.profit, true)}</strong>
                   </p>
                 </div>
+                {brief.equalLosses.length > 0 && (
+                  <p className="text-xs font-semibold text-indigo-800">
+                    Same profit drop as {brief.equalLosses.join(', ')}
+                  </p>
+                )}
                 <p className="text-xs text-slate-600">{historyLabel(lead.history)}</p>
                 <ProfitBars pair={lead} />
                 <ProductEvidence
@@ -255,6 +260,7 @@ export function WeeklyBrief({
                   pair={lead}
                   breakdown={breakdown}
                   review={brief.review}
+                  tied={brief.equalLosses.length > 0}
                 />
               </article>
             )}
