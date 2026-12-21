@@ -2,7 +2,7 @@ import { ProfitMethod } from './ProfitMethod';
 import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { weeklyBrief } from './brief';
-import { contributions, usd } from './briefText';
+import { contributions, nextCheck, usd } from './briefText';
 import { ProfitHistory } from './ProfitHistory';
 
 type Brief = ReturnType<typeof weeklyBrief>;
@@ -89,6 +89,7 @@ export function ProductEvidence({
               Net cost of goods {usd(prior.cost)} → {usd(now.cost)}
             </p>
           </div>
+          <p className="border-l-2 border-indigo-400 pl-2 text-sm">{nextCheck(breakdown)}</p>
           <ProfitMethod />
           <ProfitHistory pair={pair} selected />
           <button type="button" className="py-2 font-semibold text-blue-700" onClick={close}>

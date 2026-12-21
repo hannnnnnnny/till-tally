@@ -81,6 +81,18 @@ export function historyLabel(history: History) {
   }
 }
 
+export function nextCheck(change: NonNullable<Brief['breakdown']>) {
+  if (change.checks.length !== 1) return 'Compare the tied entries with both weekly source rows.';
+  switch (change.checks[0]) {
+    case 'refunds':
+      return 'Verify refunds recorded in each week against the refund ledger.';
+    case 'net COGS':
+      return 'Verify net COGS against cost records and return reversals for both weeks.';
+    default:
+      return 'Verify discounted sales against the sales records for both weeks.';
+  }
+}
+
 export function productAction(brief: Brief) {
   const { followUp, breakdown } = brief;
   if (!followUp || !breakdown) return '';
