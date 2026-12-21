@@ -1207,3 +1207,38 @@ test('mapping readiness and row failures return to the right preserved selection
   await expect(apply).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Review .* mapping/ })).toHaveCount(0);
 });
+test('one retry after a failed second seed fetch loads both weeks exactly once', async ({
+  page,
+}) => {
+  const hits = [0, 0];
+  let resolveRetry: () => void = () => {};
+  const blocked = new Promise<void>((resolve) => {
+    resolveRetry = resolve;
+  });
+  await page.route('**/samples/week-*.csv', async (route) => {
+    const index = route.request().url().endsWith('06-07.csv') ? 0 : 1;
+    hits[index]++;
+    if (index === 1 && hits[index] === 1)
+      return route.fulfill({ status: 503, body: 'Unavailable' });
+    if (index === 1) await blocked;
+    await route.continue();
+  });
+  await page.goto('/#/exceptions');
+  const retry = page.getByRole('button', { name: 'Retry sample weeks' });
+  await expect(retry).toBeVisible();
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toHaveCount(0);
+  await retry.press('Enter');
+  try {
+    await expect.poll(() => hits[1]).toBe(2);
+    await expect(retry).toBeDisabled();
+    await expect(brief).toHaveCount(0);
+  } finally {
+    resolveRetry();
+  }
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  await expect(brief).toContainText('$1,080.00');
+  await expect(page.getByRole('main')).toBeFocused();
+  expect(hits).toEqual([2, 2]);
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
