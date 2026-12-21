@@ -251,6 +251,10 @@ type GuestRow = [sku: string, sales: number, cost: number | null, stock?: number
 const usual: GuestRow[] = ['STOCK', 'RETURNS', 'UNKNOWN', 'CONTROL'].map((sku) => [sku, 500, 375]);
 
 async function applyWeek(page: Page, day: string, rows: GuestRow[]) {
+  await submitRows(page, day, rows);
+  await expect(page.getByRole('status')).toContainText('Imported');
+}
+async function submitRows(page: Page, day: string, rows: GuestRow[]) {
   const week = '2026-' + day;
   await upload(
     page,
@@ -262,7 +266,6 @@ async function applyWeek(page: Page, day: string, rows: GuestRow[]) {
     ].join('\n'),
   );
   await page.getByRole('button', { name: 'Apply weekly import' }).click();
-  await expect(page.getByRole('status')).toContainText('Imported');
 }
 
 test('a smaller qualifying loss keeps its own evidence below the largest loss', async ({
@@ -1111,4 +1114,59 @@ test('manual summary gives the stock check before the product contribution witho
   await copy.press('Enter');
   await expect(summary).toHaveValue(/Net sales change \+\$40\.00\nCheck missing net COGS/);
   await expect(summary).not.toHaveValue(/private-name|Stock risk|follow-up|CSV row/);
+});
+
+test('one stable product check explains an exact tie and a one-cent correction resolves it', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief.getByText('4/4 SKUs matched')).toBeVisible();
+  await applyWeek(page, '06-21', usual);
+  const rows: GuestRow[] = [
+    ['CONTROL', 800.01, 375],
+    ['UNKNOWN', 500, 375],
+    ['STOCK', 500, 450],
+    ['RETURNS', 500, 450],
+  ];
+  await applyWeek(page, '06-28', rows);
+  await expect(brief).toContainText('+$150.01');
+  await expect(brief.getByText('Same profit drop as STOCK')).toBeVisible();
+  await expect(brief.getByRole('button', { name: /gross profit evidence/ })).toHaveCount(1);
+  await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
+  const panel = brief.getByRole('region', { name: 'RETURNS profit evidence' });
+  await expect(panel).toBeFocused();
+  await expect(panel).toContainText('Verify net COGS against cost records');
+  await expect(panel).not.toContainText('offsets');
+  await expect(panel).toContainText('2026-06-28');
+  await submitRows(page, '06-28', [rows[3], ['STOCK', 500, 450.01], rows[1], rows[0]]);
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(brief).not.toContainText('Same profit drop');
+  await expect(
+    brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }),
+  ).toBeVisible();
+  await applyWeek(page, '07-05', usual.slice(0, 2));
+  await expect(brief).toContainText('Matched only · 2/4 SKUs');
+  await expect(brief.getByRole('button', { name: /gross profit evidence/ })).toHaveCount(0);
+});
+test('refund offsets reconcile and equal adverse components share one neutral check', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }).press('Enter');
+  const panel = brief.getByRole('region', { name: 'RETURNS profit evidence' });
+  await expect(panel).toContainText(
+    'Verify refunds recorded in each week against the refund ledger',
+  );
+  const effects = panel.getByLabel('Signed product contributions');
+  await expect(effects).toContainText('Declines and offsets');
+  await expect(effects).toContainText(/Total change\s*−\$20\.00/);
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(page, '06-28', [['STOCK', 500, 425, 40, 50], ...usual.slice(1)]);
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  await expect(
+    brief.getByText('Compare the tied entries with both weekly source rows.'),
+  ).toBeVisible();
+  await expect(brief.getByText('Declines and offsets')).toHaveCount(0);
 });
