@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 const sample = 'client/public/samples/week-2026-06-21.csv';
-const upload = (p: Page, content: string, name = 'weekly.csv') =>
-  p
-    .getByLabel('Choose a synthetic or sanitized weekly CSV')
-    .setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(content) });
+async function upload(p: Page, content: string, name = 'weekly.csv') {
+  const input = p.getByLabel('Choose a synthetic or sanitized weekly CSV');
+  // Playwright can assign a file even while the native picker is disabled.
+  await expect(input).toBeEnabled();
+  await input.setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(content) });
+}
 test('guest can investigate exceptions and reuse a weekly mapping on mobile', async ({
   page,
   browser,
@@ -1241,6 +1243,8 @@ test('one retry after a failed second seed fetch loads both weeks exactly once',
   try {
     await expect.poll(() => hits[1]).toBe(2);
     await expect(retry).toBeDisabled();
+    await expect(page.getByLabel('Choose a synthetic or sanitized weekly CSV')).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Apply weekly import' })).toHaveCount(0);
     await expect(brief).toHaveCount(0);
   } finally {
     resolveRetry();

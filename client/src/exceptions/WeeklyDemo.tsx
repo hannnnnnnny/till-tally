@@ -112,7 +112,7 @@ export function WeeklyDemo() {
     }
   }
   function apply() {
-    if (!preview || problem) return;
+    if (!samplesData || busy || !preview || problem) return;
     try {
       const result = planWeek(rows, preview, mapping, samples.slice(0, 2));
       if (result.kind === 'replace') {
@@ -251,7 +251,7 @@ export function WeeklyDemo() {
               </button>
             </div>
           )}
-          {preview && !isStockFile && (
+          {samplesData && preview && !isStockFile && (
             <>
               <p>{preview.rowsTotal} rows available. Confirm the column mapping.</p>
               {problem && (
