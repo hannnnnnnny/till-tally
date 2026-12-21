@@ -1,8 +1,9 @@
+import { ContributionBars } from './ContributionBars';
 import { ProfitMethod } from './ProfitMethod';
 import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { weeklyBrief } from './brief';
-import { contributions, nextCheck, usd } from './briefText';
+import { nextCheck, usd } from './briefText';
 import { ProfitHistory } from './ProfitHistory';
 
 type Brief = ReturnType<typeof weeklyBrief>;
@@ -77,7 +78,21 @@ export function ProductEvidence({
               </div>
             ))}
           </div>
-          <p className="font-medium">{contributions(breakdown)}</p>
+          <div
+            role="group"
+            aria-label="Signed product contributions"
+            className="rounded-lg bg-slate-50 p-2 text-xs"
+          >
+            <p className="mb-1 font-semibold">
+              {breakdown.components.some((c) => c.amount > 0n)
+                ? 'Declines and offsets'
+                : 'Profit contributions'}
+            </p>
+            <ContributionBars change={breakdown} />
+            <p className="mt-2 flex justify-between border-t pt-1 font-semibold">
+              Total change <span>{usd(pair.profit, true)}</span>
+            </p>
+          </div>
           <div className="text-xs text-slate-600">
             <p>
               Discounted sales {usd(prior.sales)} → {usd(now.sales)}

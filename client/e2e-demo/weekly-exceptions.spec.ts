@@ -168,7 +168,11 @@ test('profit evidence follows the largest decline even without a SKU alert', asy
   const rows = brief.getByRole('region', { name: 'RETURNS profit evidence' });
   await expect(rows).toBeFocused();
   await expect(rows).toContainText('−$51.00');
-  await expect(rows).toContainText('discounted sales +$30.00 · refunds −$80.00 · net COGS −$1.00');
+  await expect(rows.getByLabel('Signed product contributions').locator('dl > div')).toHaveText([
+    /discounted sales\s*\+\$30\.00/,
+    /refunds\s*−\$80\.00/,
+    /net COGS\s*−\$1\.00/,
+  ]);
   await expect(
     rows.getByRole('group', { name: 'Compared weeks' }).getByText('CSV row 3'),
   ).toHaveCount(2);
@@ -283,7 +287,7 @@ test('a smaller qualifying loss keeps its own evidence below the largest loss', 
   const target = brief.getByRole('region', { name: 'RETURNS profit evidence' });
   await expect(target).toBeFocused();
   await expect(target).toContainText('Net cost of goods $375.00 → $450.00');
-  await expect(target).toContainText('net COGS −$75.00');
+  await expect(target).toContainText(/net COGS\s*−\$75\.00/);
   await brief.getByText('Compare SKUs and check the calculation').press('Enter');
   const first = brief.getByRole('row').nth(1);
   await expect(first).toContainText('STOCK');
@@ -954,7 +958,11 @@ test('refund contribution and product movement explain different numbers without
     'Largest profit drop among products with a returns or margin warning',
   );
   await expect(detail).toContainText(/2026-06-07\s*\$140\.00.*2026-06-14\s*\$120\.00/);
-  await expect(detail).toContainText('discounted sales $0.00 · refunds −$40.00 · net COGS +$20.00');
+  await expect(detail.getByLabel('Signed product contributions').locator('dl > div')).toHaveText([
+    /discounted sales\s*\$0\.00/,
+    /refunds\s*−\$40\.00/,
+    /net COGS\s*\+\$20\.00/,
+  ]);
   await expect(brief.getByRole('table')).toHaveCount(0);
   await detail.getByText('Profit & margin method').press('Enter');
   await expect(detail.getByText(/Tax and shipping are excluded/)).toBeVisible();
