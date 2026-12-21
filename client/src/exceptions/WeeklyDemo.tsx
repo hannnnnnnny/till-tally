@@ -27,17 +27,20 @@ import {
 const defaultMapping = Object.fromEntries(fields.map((k) => [k, k]));
 const samples = ['2026-06-07', '2026-06-14', '2026-06-21'];
 const sampleUrl = (day: string) => runtimeConfig.assetUrl('samples/week-' + day + '.csv');
-async function seed() {
+async function seed(signal: AbortSignal) {
   const rows: WeeklyRow[] = [];
   for (const day of samples.slice(0, 2)) {
-    const result = await fetch(sampleUrl(day));
-    if (!result.ok) throw Error('Sample data unavailable. Reload to retry.');
+    const result = await fetch(sampleUrl(day), { signal, cache: 'no-store' });
+    if (!result.ok) throw Error('Sample data unavailable.');
     const week = readWeek(weeklyPreview(await result.text()), defaultMapping);
     rows.push(...week.map((row) => ({ ...row, source: 'Starting sample' as const })));
   }
   return rows;
 }
 export function WeeklyDemo() {
+  const [seedAttempt, retrySeed] = useState(0);
+  const [seedFailed, setSeedFailed] = useState(false);
+  const main = useRef<HTMLElement>(null);
   const [samplesData, setSamplesData] = useState<WeeklyRow[] | null>(null);
   const [rows, setRows] = useState<WeeklyRow[]>([]);
   const [preview, setPreview] = useState<WeeklyPreview | null>(null);
@@ -77,21 +80,21 @@ export function WeeklyDemo() {
   const [resetCount, setResetCount] = useState(0);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    let active = true;
-    seed()
+    const request = new AbortController();
+    seed(request.signal)
       .then((result) => {
-        if (active) {
-          setSamplesData(result);
-          setRows(result);
-        }
+        if (request.signal.aborted) return;
+        setSamplesData(result);
+        setRows(result);
       })
       .catch(() => {
-        if (active) setNotice('Sample data unavailable. Reload to retry.');
+        if (!request.signal.aborted) setSeedFailed(true);
       });
-    return () => {
-      active = false;
-    };
-  }, []);
+    return () => request.abort();
+  }, [seedAttempt]);
+  useEffect(() => {
+    if (seedAttempt && samplesData) main.current?.focus();
+  }, [seedAttempt, samplesData]);
   async function previewFile(file: File) {
     setReplacement(null);
     setPreview(null);
@@ -162,8 +165,33 @@ export function WeeklyDemo() {
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-8 sm:py-8">
-        {samplesData ? <ExceptionQueue rows={rows} /> : <p>Loading sample weeks…</p>}
+      <main
+        tabIndex={-1}
+        ref={main}
+        className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-8 sm:py-8"
+      >
+        {samplesData ? (
+          <ExceptionQueue rows={rows} />
+        ) : (
+          <div className="space-y-2 rounded-xl border bg-white p-4">
+            <p role="status">
+              {seedFailed ? 'Sample weeks unavailable. Nothing loaded.' : 'Loading sample weeks…'}
+            </p>
+            {(seedFailed || seedAttempt > 0) && (
+              <button
+                type="button"
+                disabled={!seedFailed}
+                className="rounded bg-blue-700 px-3 py-2 text-white disabled:opacity-50"
+                onClick={() => {
+                  setSeedFailed(false);
+                  retrySeed((n) => n + 1);
+                }}
+              >
+                Retry sample weeks
+              </button>
+            )}
+          </div>
+        )}
         <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
