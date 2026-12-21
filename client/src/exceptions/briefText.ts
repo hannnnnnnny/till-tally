@@ -131,17 +131,6 @@ export function comparisonBasis(brief: Brief, reported: number) {
   );
 }
 
-export function latestOnly(latest: ReturnType<typeof currentTotals>) {
-  return (
-    'Latest week only · ' +
-    latest.count +
-    ' reported SKUs · Net sales ' +
-    usd(latest.net) +
-    ' · Gross profit ' +
-    usd(latest.profit)
-  );
-}
-
 export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' days');
 export const coverDays = (value: number) =>
   value > 0 && value < 0.01 ? '<0.01 days' : leadDays(Number(value.toFixed(2)));
@@ -153,10 +142,10 @@ export function summaryText(
   week: string,
   stock?: ProductAssessment,
 ) {
-  const period =
-    brief.pairs.length || brief.hasPrior
-      ? 'Weeks ending ' + priorWeek + ' → ' + week
-      : 'Week ending ' + week;
+  const basis = comparisonBasis(brief, latest.count);
+  const period = brief.pairs.length
+    ? 'Comparison · ' + priorWeek + ' → ' + week + ' · ' + basis
+    : basis + ' · ' + week;
   const lines = [period + ' · UTC · USD · Synthetic demo'];
   const cover = stock?.findings.find((f) => f.severity === 'red')?.cover;
   if (stock && cover !== undefined && stock.current?.lead) {
@@ -171,18 +160,27 @@ export function summaryText(
     );
   }
   if (!brief.pairs.length) {
-    lines.push(noComparison(brief, priorWeek), latestOnly(latest));
+    lines.push(
+      'Net sales ' +
+        usd(latest.net) +
+        (latest.profit === null ? '' : ' · Gross profit ' + usd(latest.profit)),
+      noComparison(brief, priorWeek),
+    );
   } else {
-    if (brief.excluded.length) lines.push('Matched SKUs only (' + brief.pairs.length + ')');
     lines.push(
       'Net sales change ' +
         usd(brief.net, true) +
-        ' · Gross profit change ' +
-        usd(brief.profit, true),
-      decision(brief),
+        (brief.profit === null ? '' : ' · Gross profit change ' + usd(brief.profit, true)),
     );
-    if (brief.followUp) {
-      lines.push('Product follow-up · ' + productAction(brief));
+    if (brief.excluded.length)
+      lines.push(
+        ...brief.missingRows.map(
+          ({ week, skus }) => 'Add rows for ' + week + ' · ' + skus.join(', ') + '.',
+        ),
+      );
+    else if (brief.profit !== null) lines.push(decision(brief));
+    if (brief.followUp && brief.breakdown) {
+      lines.push('Product follow-up · ' + productAction(brief) + ' ' + nextCheck(brief.breakdown));
       const { history } = brief.followUp;
       if (history?.kind === 'repeat' || history?.kind === 'new') {
         const [, prior, now] = history.points;
@@ -204,7 +202,7 @@ export function summaryText(
   }
   if (brief.missingCosts.length)
     lines.push(
-      'Net COGS unavailable · ' +
+      'Check missing net COGS · ' +
         brief.missingCosts.map((row) => row.sku + ' ' + row.week).join(', '),
     );
   lines.push('Provisional · Refunds count when recorded.');

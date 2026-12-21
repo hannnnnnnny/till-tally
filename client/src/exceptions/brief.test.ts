@@ -192,9 +192,10 @@ function handoff(rows: WeeklyRow[]) {
 
 test('summary keeps partial changes scoped and omits unsupported findings', () => {
   const text = handoff(latest({ cogs: null }).slice(0, 2));
-  assert.match(text, /Matched SKUs only \(2\)/);
-  assert.match(text, /Net sales change \$0.00 · Gross profit change Unavailable/);
-  assert.ok(text.includes('Net COGS unavailable · ' + catalog[0] + ' 2026-06-14'));
+  assert.ok(text.includes('Matched only · 2/4 SKUs'));
+  assert.match(text, /Net sales change \$0.00/);
+  assert.doesNotMatch(text, /Gross profit change/);
+  assert.ok(text.includes('Check missing net COGS · ' + catalog[0] + ' 2026-06-14'));
   assert.doesNotMatch(text, /follow-up|Overall|CSV row/);
 });
 

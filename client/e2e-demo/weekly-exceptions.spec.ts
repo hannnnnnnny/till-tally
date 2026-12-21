@@ -437,7 +437,7 @@ test('copy shares only the displayed period, verified changes and applicable che
   await expect(page.getByText('Weekly summary copied.')).toBeVisible();
   expect(await page.locator('body').getAttribute('data-copied')).toBe(
     [
-      'Weeks ending 2026-06-21 → 2026-06-28 · UTC · USD · Synthetic demo',
+      'Comparison · 2026-06-21 → 2026-06-28 · 4/4 SKUs matched · UTC · USD · Synthetic demo',
       'Net sales change $0.00 · Gross profit change −$100.00',
       'Overall gross profit fell. Net sales did not increase.',
       'Business follow-up · Check net COGS (−$100.00).',
@@ -465,8 +465,9 @@ test('clipboard fallback is selectable and refreshed on another import', async (
   await expect(manual).toHaveCount(0);
   await copy.click();
   await expect(manual).toHaveValue(/Import the week ending 2026-06-21/);
-  await expect(manual).toHaveValue(/Gross profit Unavailable/);
-  await expect(manual).toHaveValue(/Net COGS unavailable · CONTROL 2026-06-28/);
+  await expect(manual).toHaveValue(/Latest week only · 1\/4 SKUs reported · 2026-06-28/);
+  await expect(manual).not.toHaveValue(/Gross profit/);
+  await expect(manual).toHaveValue(/Check missing net COGS · CONTROL 2026-06-28/);
   await expect(manual).not.toHaveValue(/change|follow-up|on_hand/);
 });
 
@@ -1093,11 +1094,11 @@ test('manual summary gives the stock check before the product contribution witho
   const summary = page.getByRole('textbox', { name: 'Weekly summary' });
   await expect(summary).toHaveValue(
     [
-      'Weeks ending 2026-06-07 → 2026-06-14 · UTC · USD · Synthetic demo',
+      'Comparison · 2026-06-07 → 2026-06-14 · 4/4 SKUs matched · UTC · USD · Synthetic demo',
       'Stock risk · STOCK · 3 days est. cover vs 7 days lead time. Check the next delivery date.',
       'Net sales change −$40.00 · Gross profit change −$20.00',
       'Overall gross profit fell. Net sales did not increase.',
-      'Product follow-up · RETURNS had the largest gross profit decline (−$20.00). Check refunds · contribution to profit −$40.00.',
+      'Product follow-up · RETURNS had the largest gross profit decline (−$20.00). Check refunds · contribution to profit −$40.00. Verify refunds recorded in each week against the refund ledger.',
       'Provisional · Refunds count when recorded.',
     ].join('\n'),
   );
@@ -1108,8 +1109,6 @@ test('manual summary gives the stock check before the product contribution witho
   );
   await page.getByRole('button', { name: 'Apply weekly import' }).click();
   await copy.press('Enter');
-  await expect(summary).toHaveValue(
-    /Net sales change \+\$40\.00 · Gross profit change Unavailable/,
-  );
+  await expect(summary).toHaveValue(/Net sales change \+\$40\.00\nCheck missing net COGS/);
   await expect(summary).not.toHaveValue(/private-name|Stock risk|follow-up|CSV row/);
 });
