@@ -8,8 +8,8 @@ import { ProfitHistory } from './ProfitHistory';
 
 type Brief = ReturnType<typeof weeklyBrief>;
 function focusPanel(node: HTMLElement | null) {
-  node?.focus();
-  node?.scrollIntoView({ block: 'center' });
+  node?.focus({ preventScroll: true });
+  node?.scrollIntoView({ block: 'center', behavior: 'instant' });
 }
 
 export function ProductEvidence({
