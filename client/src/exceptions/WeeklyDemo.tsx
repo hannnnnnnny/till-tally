@@ -213,7 +213,13 @@ export function WeeklyDemo() {
               file with exactly the same SKUs. Review changes before replacing that week.
             </p>
           </details>
-          {samplesData && <NextSample rows={rows} june21={sampleUrl(samples[2])} />}
+          {samplesData && (
+            <NextSample
+              rows={rows}
+              startingDates={samples.slice(0, 2)}
+              june21={sampleUrl(samples[2])}
+            />
+          )}
           <label className="block">
             Choose a synthetic or sanitized weekly CSV
             <input
