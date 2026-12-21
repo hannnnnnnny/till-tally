@@ -17,14 +17,25 @@ export const catalog = ['STOCK', 'RETURNS', 'UNKNOWN', 'CONTROL'];
 export type WeeklyRow = ReturnType<typeof readRow> & {
   source?: 'Starting sample' | 'Session correction';
 };
-function date(value: string) {
+export class WeeklyFieldError extends Error {
+  constructor(
+    readonly field: WeeklyField,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+function date(value: string, field: WeeklyField, row: number) {
   const day = new Date(value + 'T00:00:00Z');
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
     Number.isNaN(day.valueOf()) ||
     day.toISOString().slice(0, 10) !== value
   )
-    throw Error('Use a real date in YYYY-MM-DD format.');
+    throw new WeeklyFieldError(
+      field,
+      'Use a real date in YYYY-MM-DD format. Check ' + field + ' on row ' + row + '.',
+    );
   return value;
 }
 function readRow(values: Record<(typeof fields)[number], string>, row: number) {
@@ -35,7 +46,8 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
       !Number.isSafeInteger(Math.round(Number(value) * 100)) ||
       (integer && !Number.isInteger(Number(value)))
     )
-      throw Error(
+      throw new WeeklyFieldError(
+        field,
         'Check ' +
           field +
           ' on row ' +
@@ -46,11 +58,19 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
     return Number(value);
   }
   if (!catalog.includes(values.sku))
-    throw Error('Unknown synthetic SKU on row ' + row + '. Use a SKU from the sample.');
-  const week = date(values.week_end);
-  if (new Date(week + 'T00:00:00Z').getUTCDay() !== 0) throw Error('Weeks must end on Sunday.');
+    throw new WeeklyFieldError(
+      'sku',
+      'Unknown synthetic SKU on row ' + row + '. Use a SKU from the sample.',
+    );
+  const week = date(values.week_end, 'week_end', row);
+  if (new Date(week + 'T00:00:00Z').getUTCDay() !== 0)
+    throw new WeeklyFieldError('week_end', 'Weeks must end on Sunday. Check row ' + row + '.');
   const lead = values.lead_days ? number('lead_days', true) : null;
-  if (lead === 0) throw Error('Lead time must be positive or blank.');
+  if (lead === 0)
+    throw new WeeklyFieldError(
+      'lead_days',
+      'Lead time must be positive or blank. Check row ' + row + '.',
+    );
   return {
     sku: values.sku,
     week,
@@ -60,7 +80,7 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
     refunds: number('refunds'),
     cogs: values.cogs ? number('cogs') : null,
     stock: values.on_hand ? number('on_hand', true) : null,
-    snapshot: values.snapshot_date ? date(values.snapshot_date) : null,
+    snapshot: values.snapshot_date ? date(values.snapshot_date, 'snapshot_date', row) : null,
     lead,
     row,
   };
@@ -138,7 +158,8 @@ export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
     seen.set(key, row.row);
     return row;
   });
-  if (new Set(incoming.map((r) => r.week)).size !== 1) throw Error('Import one week per file.');
+  if (new Set(incoming.map((r) => r.week)).size !== 1)
+    throw new WeeklyFieldError('week_end', 'Import one week per file.');
   return incoming;
 }
 

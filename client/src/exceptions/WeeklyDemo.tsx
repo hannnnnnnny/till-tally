@@ -20,6 +20,7 @@ import {
   replaceWeek,
   type Replacement,
   fields,
+  WeeklyFieldError,
   type WeeklyRow,
 } from './weekly';
 
@@ -42,17 +43,20 @@ export function WeeklyDemo() {
   const [preview, setPreview] = useState<WeeklyPreview | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
   const [replacement, setReplacement] = useState<Replacement | null>(null);
-  const [notice, setFeedback] = useState<{ text: string; retry: boolean } | null>(null);
-  function setNotice(text: string, retry = false) {
-    setFeedback(text ? { text, retry } : null);
+  const [notice, setFeedback] = useState<{
+    text: string;
+    retry: boolean;
+    field?: WeeklyField;
+  } | null>(null);
+  function setNotice(text: string, retry = false, field?: WeeklyField) {
+    setFeedback(text ? { text, retry, field } : null);
   }
   function failed(error: unknown) {
     const detail = error instanceof Error ? error.message : 'Unable to read this CSV.';
     setNotice(
-      'Not imported. ' +
-        detail +
-        ' Weekly history is unchanged. Check the mapping or choose the corrected file again.',
+      'Not imported. ' + detail + ' Weekly history is unchanged. Choose the corrected file again.',
       true,
+      error instanceof WeeklyFieldError ? error.field : undefined,
     );
   }
   const feedback = useRef<HTMLParagraphElement>(null);
@@ -248,8 +252,14 @@ export function WeeklyDemo() {
                       ref={(node) => {
                         selects.current[field] = node;
                       }}
-                      aria-invalid={problem?.field === field}
-                      aria-describedby={problem?.field === field ? 'mapping-problem' : undefined}
+                      aria-invalid={(problem?.field ?? notice?.field) === field}
+                      aria-describedby={
+                        problem?.field === field
+                          ? 'mapping-problem'
+                          : notice?.field === field
+                            ? 'weekly-feedback'
+                            : undefined
+                      }
                       className="w-full min-w-0 rounded border p-2"
                       value={preview.headers.includes(mapping[field]) ? mapping[field] : ''}
                       onChange={(e) => {
@@ -340,12 +350,22 @@ export function WeeklyDemo() {
           {notice && (
             <p
               role="status"
+              id="weekly-feedback"
               ref={feedback}
               tabIndex={-1}
               className="rounded border p-3 text-sm focus:outline-2"
             >
               {notice.text}
             </p>
+          )}
+          {notice?.field && (
+            <button
+              type="button"
+              className="mr-4 font-semibold text-blue-700 underline"
+              onClick={() => notice.field && selects.current[notice.field]?.focus()}
+            >
+              Review {notice.field} mapping
+            </button>
           )}
           {notice?.retry && (
             <button
