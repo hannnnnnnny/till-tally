@@ -15,6 +15,7 @@ import {
   mappingProblem,
   type WeeklyField,
   readWeek,
+  validateCurrency,
   planWeek,
   replaceWeek,
   type Replacement,
@@ -94,7 +95,9 @@ export function WeeklyDemo() {
     setNotice('');
     try {
       attempts.current = checkUpload(file, attempts.current);
-      setPreview(weeklyPreview(await file.text()));
+      const next = weeklyPreview(await file.text());
+      if (!hasSnapshotHeaders(next.headers)) validateCurrency(next);
+      setPreview(next);
     } catch (e) {
       failed(e);
     } finally {

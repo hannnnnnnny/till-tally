@@ -87,20 +87,15 @@ export function mappingProblem(
   }
   return null;
 }
-export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
-  if (!preview.rowsTotal || preview.rowsTotal > 1000)
-    throw Error('Choose a CSV with 1–1,000 data rows.');
-  const problem = mappingProblem(preview.headers, mapping);
-  if (problem)
-    throw Error('Map each field to a distinct, uniquely named column. ' + problem.message);
-  const indices = fields.map((field) => preview.headers.indexOf(mapping[field]));
+export function validateCurrency(preview: WeeklyPreview) {
   // A literal currency column is an explicit declaration. Do not infer units
   // from symbols, filenames or unrelated Shopify metadata.
   const currencies = preview.headers.flatMap((h, index) =>
     h.toLowerCase() === 'currency' ? [index] : [],
   );
-  const seen = new Map<string, number>();
-  const incoming = preview.dataRows.map((cells, i) => {
+
+  if (!currencies.length) return;
+  preview.dataRows.forEach((cells, i) => {
     for (const index of currencies) {
       const code = cells[index]?.toUpperCase();
       if (code && code !== 'USD')
@@ -110,6 +105,18 @@ export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
             '. The synthetic demo accepts USD only. No conversion is available.',
         );
     }
+  });
+}
+export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
+  if (!preview.rowsTotal || preview.rowsTotal > 1000)
+    throw Error('Choose a CSV with 1–1,000 data rows.');
+  const problem = mappingProblem(preview.headers, mapping);
+  if (problem)
+    throw Error('Map each field to a distinct, uniquely named column. ' + problem.message);
+  const indices = fields.map((field) => preview.headers.indexOf(mapping[field]));
+  validateCurrency(preview);
+  const seen = new Map<string, number>();
+  const incoming = preview.dataRows.map((cells, i) => {
     const values = Object.fromEntries(
       fields.map((field, j) => [field, cells[indices[j]] ?? '']),
     ) as Record<(typeof fields)[number], string>;

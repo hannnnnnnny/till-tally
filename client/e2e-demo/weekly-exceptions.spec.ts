@@ -1073,8 +1073,9 @@ test('an explicit foreign currency is rejected without changing sources or figur
     .split('\n')
     .map((l, i) => l + (i === 0 ? ',currency' : i === 2 ? ',EUR' : ',USD'))
     .join('\n');
-  await submitWeekly(page, csv);
+  await upload(page, csv);
   await expect(page.getByRole('status')).toContainText('Incompatible currency on line 3');
+  await expect(page.getByRole('button', { name: 'Apply weekly import' })).toHaveCount(0);
   await expect(page.getByText(/Loaded weeks \(2\)/)).toBeVisible();
   await expect(page.getByRole('definition').first()).toContainText('$1,080.00');
   await submitWeekly(page, csv.replace('EUR', 'USD'));
