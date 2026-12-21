@@ -325,7 +325,7 @@ export function WeeklyDemo() {
               <h3 ref={correctionTitle} tabIndex={-1} className="font-semibold focus:outline-2">
                 Replace {replacement.incoming.length} rows for {replacement.week}?
               </h3>
-              <p>No changes yet. Only this week will be replaced.</p>
+
               <CorrectionImpact rows={rows} plan={replacement} />
 
               <div className="flex flex-wrap gap-3">
