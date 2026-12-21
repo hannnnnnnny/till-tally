@@ -8,7 +8,11 @@ export function CorrectionImpact({ rows, plan }: { rows: WeeklyRow[]; plan: Repl
   const count = new Set(plan.changes.map((change) => change.sku)).size;
   return (
     <div className="rounded-lg bg-slate-50 p-3">
-      <p className="mb-2 font-semibold">
+      <p className="font-semibold">
+        <time dateTime={plan.week}>{plan.week}</time> · Totals for all {after.count}{' '}
+        {after.count === 1 ? 'row' : 'rows'}
+      </p>
+      <p className="mb-2 text-xs">
         {count} of {after.count} rows changed · Saved → proposed (USD)
       </p>
       <dl>

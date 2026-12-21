@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fields, readWeek, replaceWeek, planWeek } from './weekly';
+import { fields, mappingProblem, readWeek, replaceWeek, planWeek } from './weekly';
 import { weeklyPreview } from './weeklyCsv';
 
 const header = fields.join(',');
@@ -84,4 +84,14 @@ test('USD contract accepts bare samples and rejects a conflicting currency befor
   assert.throws(() => readWeek(csv('EUR'), mapping), /USD only/);
   assert.equal(readWeek(preview(stock), mapping)[0].sales, 280);
   assert.equal(saved.length, 2);
+});
+
+test('mapping readiness identifies the first unassigned or reused selection without guessing', () => {
+  const headers = ['item', ...fields.slice(1)];
+  assert.equal(mappingProblem(headers, mapping)?.field, 'sku');
+  const fixed = { ...mapping, sku: 'item' };
+  assert.equal(mappingProblem(headers, fixed), null);
+  assert.equal(mappingProblem(headers, { ...fixed, cogs: 'sales' })?.field, 'cogs');
+  assert.match(mappingProblem([...headers, 'item'], fixed)!.message, /Duplicate column names/);
+  assert.equal(mapping.sku, 'sku');
 });

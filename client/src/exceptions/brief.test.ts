@@ -192,9 +192,10 @@ function handoff(rows: WeeklyRow[]) {
 
 test('summary keeps partial changes scoped and omits unsupported findings', () => {
   const text = handoff(latest({ cogs: null }).slice(0, 2));
-  assert.match(text, /Matched SKUs only \(2\)/);
-  assert.match(text, /Net sales change \$0.00 · Gross profit change Unavailable/);
-  assert.ok(text.includes('Net COGS unavailable · ' + catalog[0] + ' 2026-06-14'));
+  assert.ok(text.includes('Matched only · 2/4 SKUs'));
+  assert.match(text, /Net sales change \$0.00/);
+  assert.doesNotMatch(text, /Gross profit change/);
+  assert.ok(text.includes('Check missing net COGS · ' + catalog[0] + ' 2026-06-14'));
   assert.doesNotMatch(text, /follow-up|Overall|CSV row/);
 });
 
@@ -295,4 +296,44 @@ test('weekly receipt uses only supplied rows and treats missing cost differently
     net: 18n,
     profit: null,
   });
+});
+
+test('equal losses use exact cents and a stable eligible SKU without extending the thresholds', () => {
+  const rows = latest({ cogs: 35 });
+  rows[1].cogs = 35;
+  rows[2].sales = 90;
+  for (const order of [rows, [...rows].reverse()]) {
+    const b = compare(order);
+    assert.equal(b.followUp?.sku, 'RETURNS');
+    assert.deepEqual(b.equalLosses, ['STOCK']);
+  }
+  rows[0].cogs = 35.01;
+  assert.equal(compare(rows).followUp?.sku, 'STOCK');
+  assert.deepEqual(compare(rows).equalLosses, []);
+  assert.deepEqual(compare(latest()).equalLosses, []);
+  assert.deepEqual(compare(rows.slice(0, 2)).equalLosses, []);
+  assert.deepEqual(compare(latest({ cogs: null })).equalLosses, []);
+});
+
+test('a positive business week still shares the tied product check and exact comparison scope', () => {
+  const rows = latest({ cogs: 35 });
+  rows[1].cogs = 35;
+  rows[2].sales = 100.01;
+  const text = handoff(rows.reverse());
+  assert.match(text, /Comparison · 2026-06-07 → 2026-06-14 · 4\/4 SKUs matched/);
+  assert.ok(text.includes('Gross profit change +$30.01'));
+  assert.ok(text.includes('RETURNS tied with STOCK'));
+  assert.ok(text.includes('Verify net COGS against cost records'));
+  assert.doesNotMatch(text, /had the largest/);
+});
+test('partial and latest-only handoffs never extrapolate across the catalog', () => {
+  const partial = handoff(latest({ sales: 60.01 }).slice(0, 2));
+  assert.ok(partial.includes('Matched only · 2/4 SKUs'));
+  assert.ok(partial.includes('Gross profit change +$10.01'));
+  assert.doesNotMatch(partial, /Overall|follow-up/);
+  const solo = handoff(period('2026-06-21').slice(0, 1));
+  assert.ok(solo.includes('Latest week only · 1/4 SKUs reported · 2026-06-21'));
+  assert.ok(solo.includes('Net sales $50.00 · Gross profit $25.00'));
+  assert.ok(solo.includes('Import the week ending 2026-06-14'));
+  assert.doesNotMatch(solo, /Comparison|change|Unavailable/);
 });

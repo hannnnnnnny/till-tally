@@ -12,44 +12,54 @@ import { InventorySnapshotPreview } from './InventorySnapshotPreview';
 import { ExceptionQueue } from './ExceptionQueue';
 import {
   importReceipt,
+  mappingProblem,
+  type WeeklyField,
   readWeek,
+  validateCurrency,
   planWeek,
   replaceWeek,
   type Replacement,
   fields,
+  WeeklyFieldError,
   type WeeklyRow,
 } from './weekly';
 
 const defaultMapping = Object.fromEntries(fields.map((k) => [k, k]));
 const samples = ['2026-06-07', '2026-06-14', '2026-06-21'];
 const sampleUrl = (day: string) => runtimeConfig.assetUrl('samples/week-' + day + '.csv');
-async function seed() {
+async function seed(signal: AbortSignal) {
   const rows: WeeklyRow[] = [];
   for (const day of samples.slice(0, 2)) {
-    const result = await fetch(sampleUrl(day));
-    if (!result.ok) throw Error('Sample data unavailable. Reload to retry.');
+    const result = await fetch(sampleUrl(day), { signal, cache: 'no-store' });
+    if (!result.ok) throw Error('Sample data unavailable.');
     const week = readWeek(weeklyPreview(await result.text()), defaultMapping);
     rows.push(...week.map((row) => ({ ...row, source: 'Starting sample' as const })));
   }
   return rows;
 }
 export function WeeklyDemo() {
+  const [seedAttempt, retrySeed] = useState(0);
+  const [seedFailed, setSeedFailed] = useState(false);
+  const main = useRef<HTMLElement>(null);
   const [samplesData, setSamplesData] = useState<WeeklyRow[] | null>(null);
   const [rows, setRows] = useState<WeeklyRow[]>([]);
   const [preview, setPreview] = useState<WeeklyPreview | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
   const [replacement, setReplacement] = useState<Replacement | null>(null);
-  const [notice, setFeedback] = useState<{ text: string; retry: boolean } | null>(null);
-  function setNotice(text: string, retry = false) {
-    setFeedback(text ? { text, retry } : null);
+  const [notice, setFeedback] = useState<{
+    text: string;
+    retry: boolean;
+    field?: WeeklyField;
+  } | null>(null);
+  function setNotice(text: string, retry = false, field?: WeeklyField) {
+    setFeedback(text ? { text, retry, field } : null);
   }
   function failed(error: unknown) {
     const detail = error instanceof Error ? error.message : 'Unable to read this CSV.';
     setNotice(
-      'Not imported. ' +
-        detail +
-        ' Weekly history is unchanged. Check the mapping or choose the corrected file again.',
+      'Not imported. ' + detail + ' Weekly history is unchanged. Choose the corrected file again.',
       true,
+      error instanceof WeeklyFieldError ? error.field : undefined,
     );
   }
   const feedback = useRef<HTMLParagraphElement>(null);
@@ -64,25 +74,27 @@ export function WeeklyDemo() {
     preview &&
     hasSnapshotHeaders(preview.headers) &&
     !fields.every((field) => preview.headers.includes(mapping[field]));
+  const problem = preview && !isStockFile ? mappingProblem(preview.headers, mapping) : null;
+  const selects = useRef<Partial<Record<WeeklyField, HTMLSelectElement | null>>>({});
   const attempts = useRef<number[]>([]);
   const [resetCount, setResetCount] = useState(0);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    let active = true;
-    seed()
+    const request = new AbortController();
+    seed(request.signal)
       .then((result) => {
-        if (active) {
-          setSamplesData(result);
-          setRows(result);
-        }
+        if (request.signal.aborted) return;
+        setSamplesData(result);
+        setRows(result);
       })
       .catch(() => {
-        if (active) setNotice('Sample data unavailable. Reload to retry.');
+        if (!request.signal.aborted) setSeedFailed(true);
       });
-    return () => {
-      active = false;
-    };
-  }, []);
+    return () => request.abort();
+  }, [seedAttempt]);
+  useEffect(() => {
+    if (seedAttempt && samplesData) main.current?.focus();
+  }, [seedAttempt, samplesData]);
   async function previewFile(file: File) {
     setReplacement(null);
     setPreview(null);
@@ -90,7 +102,9 @@ export function WeeklyDemo() {
     setNotice('');
     try {
       attempts.current = checkUpload(file, attempts.current);
-      setPreview(weeklyPreview(await file.text()));
+      const next = weeklyPreview(await file.text());
+      if (!hasSnapshotHeaders(next.headers)) validateCurrency(next);
+      setPreview(next);
     } catch (e) {
       failed(e);
     } finally {
@@ -98,7 +112,7 @@ export function WeeklyDemo() {
     }
   }
   function apply() {
-    if (!preview) return;
+    if (!samplesData || busy || !preview || problem) return;
     try {
       const result = planWeek(rows, preview, mapping, samples.slice(0, 2));
       if (result.kind === 'replace') {
@@ -126,7 +140,7 @@ export function WeeklyDemo() {
     }
   }
   return (
-    <div className="min-h-screen bg-[#f5f7fb] text-slate-900 [overflow-wrap:anywhere]">
+    <div className="weekly-demo min-h-screen bg-[#f5f7fb] text-slate-900 [overflow-wrap:anywhere]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-8">
           <div className="flex flex-wrap items-center gap-2">
@@ -151,8 +165,33 @@ export function WeeklyDemo() {
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-8 sm:py-8">
-        {samplesData ? <ExceptionQueue rows={rows} /> : <p>Loading sample weeks…</p>}
+      <main
+        tabIndex={-1}
+        ref={main}
+        className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-8 sm:py-8"
+      >
+        {samplesData ? (
+          <ExceptionQueue rows={rows} />
+        ) : (
+          <div className="space-y-2 rounded-xl border bg-white p-4">
+            <p role="status">
+              {seedFailed ? 'Sample weeks unavailable. Nothing loaded.' : 'Loading sample weeks…'}
+            </p>
+            {(seedFailed || seedAttempt > 0) && (
+              <button
+                type="button"
+                disabled={!seedFailed}
+                className="rounded bg-blue-700 px-3 py-2 text-white disabled:opacity-50"
+                onClick={() => {
+                  setSeedFailed(false);
+                  retrySeed((n) => n + 1);
+                }}
+              >
+                Retry sample weeks
+              </button>
+            )}
+          </div>
+        )}
         <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
@@ -174,7 +213,13 @@ export function WeeklyDemo() {
               file with exactly the same SKUs. Review changes before replacing that week.
             </p>
           </details>
-          {samplesData && <NextSample rows={rows} june21={sampleUrl(samples[2])} />}
+          {samplesData && (
+            <NextSample
+              rows={rows}
+              startingDates={samples.slice(0, 2)}
+              june21={sampleUrl(samples[2])}
+            />
+          )}
           <label className="block">
             Choose a synthetic or sanitized weekly CSV
             <input
@@ -206,14 +251,49 @@ export function WeeklyDemo() {
               </button>
             </div>
           )}
-          {preview && !isStockFile && (
+          {samplesData && preview && !isStockFile && (
             <>
               <p>{preview.rowsTotal} rows available. Confirm the column mapping.</p>
+              {problem && (
+                <div className="rounded-lg bg-amber-50 p-3 text-amber-950">
+                  <p role="status" id="mapping-problem">
+                    {problem.message}
+                  </p>
+                  {problem.field ? (
+                    <button
+                      type="button"
+                      className="py-1 font-semibold underline"
+                      onClick={() => problem.field && selects.current[problem.field]?.focus()}
+                    >
+                      Review {problem.field} mapping
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="py-1 underline"
+                      onClick={() => weeklyInput.current?.focus()}
+                    >
+                      Choose a different file
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="grid gap-2 sm:grid-cols-2">
                 {fields.map((field) => (
                   <label key={field}>
                     {field}{' '}
                     <select
+                      ref={(node) => {
+                        selects.current[field] = node;
+                      }}
+                      aria-invalid={(problem?.field ?? notice?.field) === field}
+                      aria-describedby={
+                        problem?.field === field
+                          ? 'mapping-problem'
+                          : notice?.field === field
+                            ? 'weekly-feedback'
+                            : undefined
+                      }
                       className="w-full min-w-0 rounded border p-2"
                       value={preview.headers.includes(mapping[field]) ? mapping[field] : ''}
                       onChange={(e) => {
@@ -234,7 +314,11 @@ export function WeeklyDemo() {
                   </label>
                 ))}
               </div>
-              <button className="rounded bg-slate-900 p-2 text-white" onClick={apply}>
+              <button
+                disabled={!!problem}
+                className="rounded bg-slate-900 p-2 text-white disabled:opacity-50"
+                onClick={apply}
+              >
                 Apply weekly import
               </button>
             </>
@@ -247,7 +331,7 @@ export function WeeklyDemo() {
               <h3 ref={correctionTitle} tabIndex={-1} className="font-semibold focus:outline-2">
                 Replace {replacement.incoming.length} rows for {replacement.week}?
               </h3>
-              <p>No changes yet. Only this week will be replaced.</p>
+
               <CorrectionImpact rows={rows} plan={replacement} />
 
               <div className="flex flex-wrap gap-3">
@@ -300,12 +384,22 @@ export function WeeklyDemo() {
           {notice && (
             <p
               role="status"
+              id="weekly-feedback"
               ref={feedback}
               tabIndex={-1}
               className="rounded border p-3 text-sm focus:outline-2"
             >
               {notice.text}
             </p>
+          )}
+          {notice?.field && (
+            <button
+              type="button"
+              className="mr-4 font-semibold text-blue-700 underline"
+              onClick={() => notice.field && selects.current[notice.field]?.focus()}
+            >
+              Review {notice.field} mapping
+            </button>
           )}
           {notice?.retry && (
             <button

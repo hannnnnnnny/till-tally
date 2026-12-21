@@ -160,6 +160,10 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     excluded.length === 0 && profit !== null
       ? pairs.find((pair) => pair.profit !== null && pair.profit < 0n && (review || pair.warning))
       : undefined;
+  // Disclose equal dollar losses without changing warning eligibility or rank.
+  const equalLosses = followUp
+    ? pairs.filter((p) => p !== followUp && p.profit === followUp.profit).map((p) => p.sku)
+    : [];
   const bridge =
     excluded.length === 0 && profit !== null
       ? profitBreakdown(
@@ -168,6 +172,7 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
         )
       : null;
   return {
+    equalLosses,
     bridge,
     missingCosts,
     missingRows,
