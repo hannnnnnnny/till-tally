@@ -1009,6 +1009,7 @@ test('sample links supply only bundled files through July 5 and expose skipped d
   page,
 }) => {
   await page.goto('/#/exceptions');
+  await expect(page.getByText('Consecutive sample dates · 2/5')).toBeVisible();
   for (const file of historyFiles) {
     const date = file.slice(-14, -4);
     const link = page.getByRole('link', { name: 'Download next synthetic week · ' + date });
@@ -1021,6 +1022,7 @@ test('sample links supply only bundled files through July 5 and expose skipped d
     await submitWeekly(page, bytes);
   }
   await expect(page.getByText(/All bundled dates loaded/)).toBeVisible();
+  await expect(page.getByText('Consecutive sample dates · 5/5')).toBeVisible();
   await expect(page.getByRole('link', { name: /Download next/ })).toHaveCount(0);
   const lead = page.getByRole('article').filter({ hasText: 'Product follow-up' });
   await expect(lead).toContainText(/Check net COGS\s*Contribution to profit\s*−\$50\.00/);
@@ -1031,6 +1033,7 @@ test('sample links supply only bundled files through July 5 and expose skipped d
     page.getByRole('link', { name: 'Download missing synthetic week · 2026-06-21' }),
   ).toBeVisible();
   await expect(page.getByLabel('Comparison limits')).toContainText('No rows for the prior week');
+  await expect(page.getByText('Consecutive sample dates · 2/5')).toBeVisible();
 });
 test('a pending correction has week-only impact and no source change until confirmed', async ({
   page,
@@ -1044,10 +1047,12 @@ test('a pending correction has week-only impact and no source change until confi
   await expect(sources.getByRole('listitem')).toHaveCount(4);
   await expect(sources).toContainText(/2026-06-14\s*Starting sample · 4 rows/);
   const original = await sources.innerText();
+  const latestFigures = await page.getByRole('definition').allTextContents();
   const revised = csv.replace('280,0,165', '280.01,0,0');
   await submitWeekly(page, revised);
   const review = page.getByRole('region', { name: 'Review weekly correction' });
   await expect(review).toContainText('1 of 4 rows changed');
+  await expect(review).toContainText('2026-06-21 · Totals for all 4 rows');
   await expect(review).toContainText('$1,120.00 → $1,120.01 (+$0.01)');
   await expect(review).toContainText('$485.00 → $650.01 (+$165.01)');
   await review.getByRole('button', { name: 'Cancel correction' }).press('Enter');
@@ -1062,6 +1067,10 @@ test('a pending correction has week-only impact and no source change until confi
   await review.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
   await expect(sources).toContainText(/2026-06-21\s*Session correction · 4 rows/);
   await expect(sources).toContainText(/2026-06-28\s*Session import · 4 rows/);
+  const latestAfter = await page.getByRole('definition').allTextContents();
+  expect(latestAfter.map((text) => text.split('Change from prior')[0])).toEqual(
+    latestFigures.map((text) => text.split('Change from prior')[0]),
+  );
   await expect(page.getByLabel('Comparison limits')).toContainText(
     'RETURNS · Earlier 2026-06-21 · row 3',
   );
