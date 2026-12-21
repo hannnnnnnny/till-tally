@@ -12,6 +12,11 @@
     scroll-behavior: smooth;
   }
 
+  /* Expanding a weekly evidence panel can move the next control mid-scroll. */
+  html:has(.weekly-demo) {
+    scroll-behavior: auto;
+  }
+
   body {
     min-width: 320px;
     background: #f8fafc;

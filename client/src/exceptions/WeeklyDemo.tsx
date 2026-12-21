@@ -140,7 +140,7 @@ export function WeeklyDemo() {
     }
   }
   return (
-    <div className="min-h-screen bg-[#f5f7fb] text-slate-900 [overflow-wrap:anywhere]">
+    <div className="weekly-demo min-h-screen bg-[#f5f7fb] text-slate-900 [overflow-wrap:anywhere]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-8">
           <div className="flex flex-wrap items-center gap-2">
