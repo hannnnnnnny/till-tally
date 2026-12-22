@@ -194,9 +194,9 @@ test('summary keeps partial changes scoped and omits unsupported findings', () =
   const text = handoff(latest({ cogs: null }).slice(0, 2));
   assert.ok(text.includes('Matched only · 2/4 SKUs'));
   assert.match(text, /Net sales change \$0.00/);
-  assert.doesNotMatch(text, /Gross profit change/);
-  assert.ok(text.includes('Check missing net COGS · ' + catalog[0] + ' 2026-06-14'));
-  assert.doesNotMatch(text, /follow-up|Overall|CSV row/);
+  assert.match(text, /Gross profit change Unavailable/);
+  assert.ok(text.includes('Check missing net COGS · ' + catalog[0] + ' 2026-06-14 (CSV row 2)'));
+  assert.doesNotMatch(text, /follow-up|Overall|on_hand/);
 });
 
 test('summary follows the actionable product without including raw source data', () => {

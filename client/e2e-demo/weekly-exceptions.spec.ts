@@ -471,8 +471,8 @@ test('clipboard fallback is selectable and refreshed on another import', async (
   await copy.click();
   await expect(manual).toHaveValue(/Import the week ending 2026-06-21/);
   await expect(manual).toHaveValue(/Latest week only · 1\/4 SKUs reported · 2026-06-28/);
-  await expect(manual).not.toHaveValue(/Gross profit/);
-  await expect(manual).toHaveValue(/Check missing net COGS · CONTROL 2026-06-28/);
+  await expect(manual).toHaveValue(/Gross profit Unavailable/);
+  await expect(manual).toHaveValue(/Check missing net COGS · CONTROL 2026-06-28 \(CSV row 2\)/);
   await expect(manual).not.toHaveValue(/change|follow-up|on_hand/);
 });
 
@@ -1123,8 +1123,10 @@ test('manual summary gives the stock check before the product contribution witho
   );
   await page.getByRole('button', { name: 'Apply weekly import' }).click();
   await copy.press('Enter');
-  await expect(summary).toHaveValue(/Net sales change \+\$40\.00\nCheck missing net COGS/);
-  await expect(summary).not.toHaveValue(/private-name|Stock risk|follow-up|CSV row/);
+  await expect(summary).toHaveValue(
+    /Net sales change \+\$40\.00 · Gross profit change Unavailable\nCheck missing net COGS · RETURNS 2026-06-21 \(CSV row 3\)/,
+  );
+  await expect(summary).not.toHaveValue(/private-name|Stock risk|follow-up|on_hand/);
 });
 
 test('one stable product check explains an exact tie and a one-cent correction resolves it', async ({

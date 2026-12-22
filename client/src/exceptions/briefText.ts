@@ -175,16 +175,15 @@ export function summaryText(
   }
   if (!brief.pairs.length) {
     lines.push(
-      'Net sales ' +
-        usd(latest.net) +
-        (latest.profit === null ? '' : ' · Gross profit ' + usd(latest.profit)),
+      'Net sales ' + usd(latest.net) + ' · Gross profit ' + usd(latest.profit),
       noComparison(brief, priorWeek),
     );
   } else {
     lines.push(
       'Net sales change ' +
         usd(brief.net, true) +
-        (brief.profit === null ? '' : ' · Gross profit change ' + usd(brief.profit, true)),
+        ' · Gross profit change ' +
+        usd(brief.profit, true),
     );
     if (brief.excluded.length)
       lines.push(
@@ -217,7 +216,9 @@ export function summaryText(
   if (brief.missingCosts.length)
     lines.push(
       'Check missing net COGS · ' +
-        brief.missingCosts.map((row) => row.sku + ' ' + row.week).join(', '),
+        brief.missingCosts
+          .map((row) => row.sku + ' ' + row.week + ' (CSV row ' + row.row + ')')
+          .join(', '),
     );
   lines.push('Provisional · Refunds count when recorded.');
   return lines.join('\n');
