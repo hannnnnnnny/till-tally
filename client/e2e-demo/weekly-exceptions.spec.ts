@@ -1281,3 +1281,36 @@ test('the largest stock gap leads the queue, brief and fallback copy', async ({ 
   await brief.getByRole('button', { name: 'Copy weekly summary' }).press('Enter');
   await expect(brief.getByRole('textbox')).toHaveValue(/Stock risk · STOCK · 0 days/);
 });
+
+test('three findings share one queue entry and expand to dated evidence', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  const week = '2026-06-28';
+  const csv = (await readFile(sample, 'utf8')).split('\n')[0];
+  await submitWeekly(
+    page,
+    [
+      csv,
+      ...usual.map(([sku], i) =>
+        [sku, week, 28, i ? 0 : 4, 500, 0, i ? 375 : null, i ? 40 : 12, week, 7].join(','),
+      ),
+    ].join('\n'),
+  );
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(queue).toContainText('1 product · Stock risk 1 · Warnings 0 · Data gaps 0');
+  const item = queue.getByRole('button');
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText('Also · 1 warning · 1 gap');
+  await item.press('Space');
+  for (const text of [
+    'Stock cover · red',
+    'Returns spike · yellow',
+    'Missing net COGS · 2026-06-28 (row 2) · Session import',
+  ])
+    await expect(queue).toContainText(text);
+  await expect(queue).not.toContainText('Supply the missing');
+  await applyWeek(page, '07-05', usual);
+  await applyWeek(page, '07-12', usual);
+  await expect(queue.getByRole('button')).toHaveCount(0);
+  await expect(queue).toContainText('No alerts or data gaps');
+});
