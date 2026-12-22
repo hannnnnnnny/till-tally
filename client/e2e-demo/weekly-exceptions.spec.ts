@@ -1427,3 +1427,26 @@ test('source labels survive historical review and a confirmed older correction',
   await expect(panel).toContainText('Matched weekly CSV row 3 · SKU RETURNS · Starting sample');
   await expect(panel).not.toContainText('weekly.csv');
 });
+
+test('consecutive dates track gaps independently of partial SKU coverage', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  await expect(page.getByText('All 4 SKUs · 2/2 loaded sample dates')).toBeVisible();
+  await applyWeek(page, '06-28', usual.slice(0, 2));
+  const partial = page.getByText('Partial · 2026-06-28 · Missing UNKNOWN, CONTROL');
+  await expect(partial).toBeVisible();
+  await expect(page.getByText('Consecutive sample dates · 2/5')).toBeVisible();
+  await expect(page.getByText('All 4 SKUs · 2/3 loaded sample dates')).toBeVisible();
+  await submitRows(page, '06-28', usual);
+  await expect(page.getByRole('status')).toContainText('Duplicate STOCK');
+  await expect(partial).toBeVisible();
+  await expect(page.getByText('10 matched weekly rows')).toBeVisible();
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(page, '07-05', usual);
+  await expect(page.getByText('Consecutive sample dates · 5/5')).toBeVisible();
+  await expect(page.getByText('All 4 SKUs · 4/5 loaded sample dates')).toBeVisible();
+  await expect(page.getByText(/Add only missing rows/)).toBeVisible();
+  await applyWeek(page, '06-28', usual.slice(2));
+  await expect(page.getByText('All 4 SKUs · 5/5 loaded sample dates')).toBeVisible();
+  await expect(partial).toHaveCount(0);
+  await expect(page.getByText('20 matched weekly rows')).toBeVisible();
+});
