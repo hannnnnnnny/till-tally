@@ -108,14 +108,11 @@ function StockPriority({ item, open }: { item: ProductAssessment; open: () => vo
             <strong className="text-slate-900">{leadDays(lead)}</strong> lead time
           </span>
         </div>
-        <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-slate-100">
-          <div
-            className="h-full rounded-full bg-rose-500"
-            style={{ width: (100 * cover) / lead + '%' }}
-          />
+        <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-rose-500">
+          <div className="h-full bg-slate-200" style={{ width: (100 * cover) / lead + '%' }} />
         </div>
         {shortfall && (
-          <p className="mt-1 font-medium text-rose-800 text-xs">
+          <p className="mt-1 text-right font-medium text-rose-800 text-xs">
             Est. {gapLabel(shortfall)} at this rate
           </p>
         )}
