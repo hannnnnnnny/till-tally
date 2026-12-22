@@ -1401,3 +1401,29 @@ test('review follows the chosen Sunday without borrowing later rows or changing 
   await expect(page.getByText('8 matched weekly rows')).toBeVisible();
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
 });
+
+test('source labels survive historical review and a confirmed older correction', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const weeks = brief.getByRole('group', { name: 'Compared weeks' });
+  await expect(weeks).toContainText(/Starting sample.*Session import/);
+  await applyWeek(page, '06-28', usual);
+  const picker = page.getByRole('combobox', { name: 'Review week ending' });
+  await picker.selectOption('2026-06-21');
+  await submitWeekly(page, csv.replace(',165,', ',,'));
+  await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
+  await expect(picker).toHaveValue('2026-06-28');
+  await expect(brief).toContainText('RETURNS · Earlier 2026-06-21 · row 3 · Session correction');
+  await picker.selectOption('2026-06-21');
+  await expect(brief).toContainText('RETURNS · Viewed 2026-06-21 · row 3 · Session correction');
+  await page.getByRole('button', { name: /RETURNS · Gross margin decline/ }).press('Enter');
+  const panel = page.getByRole('region', { name: 'RETURNS evidence' });
+  await expect(panel).toContainText('Matched weekly CSV row 3 · SKU RETURNS · Session correction');
+  await expect(panel).toContainText('Matched weekly CSV row 3 · SKU RETURNS · Starting sample');
+  await expect(panel).not.toContainText('weekly.csv');
+});
