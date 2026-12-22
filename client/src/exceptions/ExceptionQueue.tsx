@@ -27,13 +27,21 @@ function also(item: ProductAssessment, primary: ProductAssessment['findings'][nu
     .join(' · ');
 }
 
-export function ExceptionQueue({ rows }: { rows: WeeklyRow[] }) {
+export function ExceptionQueue({ rows, latestWeek }: { rows: WeeklyRow[]; latestWeek: string }) {
   const assessments = assess(rows);
-  return <WeeklyReview key={assessments[0]?.week} assessments={assessments} />;
+  return (
+    <WeeklyReview latestWeek={latestWeek} key={assessments[0]?.week} assessments={assessments} />
+  );
 }
 
 // Opening evidence is a choice for this week. A new week starts collapsed.
-function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
+function WeeklyReview({
+  assessments,
+  latestWeek,
+}: {
+  assessments: ProductAssessment[];
+  latestWeek: string;
+}) {
   const [selected, setSelected] = useState<string | null>(null);
   const active = assessments.find((a) => a.sku === selected && a.severity !== 'normal');
   // Count products once, using the same highest-priority finding as the list.
@@ -61,7 +69,12 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
     .join(' · ');
   return (
     <>
-      <WeeklyBrief assessments={assessments} stock={stock} openStock={openStock} />
+      <WeeklyBrief
+        latestWeek={latestWeek}
+        assessments={assessments}
+        stock={stock}
+        openStock={openStock}
+      />
       <section aria-label="Prioritized exceptions" className="space-y-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">
           <h2 className="text-lg font-semibold tracking-tight text-slate-900">Exceptions</h2>
