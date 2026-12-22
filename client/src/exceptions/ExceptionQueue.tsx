@@ -17,6 +17,16 @@ const accent: Record<Severity, string> = {
   normal: 'bg-green-50 text-green-800',
 };
 
+function also(item: ProductAssessment, primary: ProductAssessment['findings'][number]) {
+  return (['yellow', 'insufficient_data'] as const)
+    .flatMap((severity) => {
+      const count = item.findings.filter((f) => f !== primary && f.severity === severity).length;
+      const name = severity === 'yellow' ? 'warning' : 'gap';
+      return count ? [count + ' ' + name + (count === 1 ? '' : 's')] : [];
+    })
+    .join(' · ');
+}
+
 export function ExceptionQueue({ rows }: { rows: WeeklyRow[] }) {
   const assessments = assess(rows);
   return <WeeklyReview key={assessments[0]?.week} assessments={assessments} />;
@@ -74,6 +84,7 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
               <ul key={s}>
                 {group.map((a) => {
                   const first = a.findings.find((f) => f.severity === s)!;
+                  const extra = also(a, first);
                   return (
                     <li key={a.sku} className="border-b border-slate-100">
                       <button
@@ -85,6 +96,11 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
                       >
                         <span>
                           <strong>{a.sku}</strong> · {first.rule}
+                          {extra && (
+                            <span className="block text-xs font-medium text-slate-600">
+                              Also · {extra}
+                            </span>
+                          )}
                         </span>
                         <span
                           className={
