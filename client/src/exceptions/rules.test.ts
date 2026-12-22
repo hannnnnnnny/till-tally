@@ -48,3 +48,18 @@ test('exact margin boundary with large integer-cent products', () => {
     'yellow',
   );
 });
+
+test('stock priority compares rational deficits before the SKU tiebreak', () => {
+  const ranks = (a: Partial<WeeklyRow>, z: Partial<WeeklyRow>) =>
+    assess([
+      { ...row, ...z, sku: 'Z' },
+      { ...row, ...a, sku: 'A' },
+    ])
+      .filter((a) => a.severity === 'red')
+      .map((a) => a.sku);
+  assert.deepEqual(ranks({ stock: 1, shipped: 3000 }, { stock: 1, shipped: 3001 }), ['Z', 'A']);
+  assert.deepEqual(ranks({ stock: 1, shipped: 28 }, { stock: 2, shipped: 56 }), ['A', 'Z']);
+  assert.deepEqual(ranks({ stock: 0, lead: 2 }, { stock: 12 }), ['Z', 'A']);
+  assert.deepEqual(ranks({ stock: 0, shipped: 0 }, { stock: 0 }), ['Z']);
+  assert.deepEqual(ranks({ stock: 28 }, { stock: 7, lead: 1 }), []);
+});
