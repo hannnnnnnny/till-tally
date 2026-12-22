@@ -281,6 +281,12 @@ export function WeeklyBrief({
             )}
             {!(stock && lead) && businessAction}
           </div>
+          {stock && lead && brief.business && (
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 rounded-xl border border-slate-200 bg-white px-4">
+              <h3 className="font-semibold">Business follow-up · {check(brief.business)}</h3>
+              <BusinessBridge brief={brief} />
+            </div>
+          )}
         </section>
       )}
       {matched && (
@@ -288,7 +294,6 @@ export function WeeklyBrief({
           <summary className="cursor-pointer font-semibold text-blue-700">
             Compare SKUs and check the calculation
           </summary>
-          {stock && lead && businessAction}
           {!brief.business && <BusinessBridge brief={brief} />}
           {!incomplete && <p className="mt-3 font-semibold">{decision(brief)}</p>}
           <p className="mt-2">
