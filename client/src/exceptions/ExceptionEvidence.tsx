@@ -1,4 +1,4 @@
-import { ruleVersion, type ProductAssessment } from './rules';
+import { gapLabel, ruleVersion, type ProductAssessment } from './rules';
 import type { WeeklyRow } from './weekly';
 
 function Source({ title, row }: { title: string; row?: WeeklyRow }) {
@@ -44,6 +44,13 @@ export function ExceptionEvidence({ assessment: a }: { assessment: ProductAssess
             {f.rule} · {f.severity.replace('_', ' ')}
           </h4>
           <p>{f.explanation}</p>
+          {f.shortfall && a.current && (
+            <p>
+              Estimated gap · {gapLabel(f.shortfall)}. Units = {a.current.shipped} shipped ÷ 7 ×{' '}
+              {a.current.lead} lead days − {a.current.stock} on hand. Incoming stock excluded. This
+              is not an order quantity.
+            </p>
+          )}
           <p>{f.action}</p>
         </div>
       ))}

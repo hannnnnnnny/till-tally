@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { ProductEvidence } from './ProductEvidence';
 import { currentTotals, weeklyBrief } from './brief';
-import type { ProductAssessment } from './rules';
+import { gapLabel, type ProductAssessment } from './rules';
 
 import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
@@ -83,7 +83,7 @@ function Metric({
 }
 
 function StockPriority({ item, open }: { item: ProductAssessment; open: () => void }) {
-  const cover = item.findings.find((f) => f.severity === 'red')?.cover;
+  const { cover, shortfall } = item.findings.find((f) => f.severity === 'red') ?? {};
   const lead = item.current?.lead;
   if (cover === undefined || !lead) return null;
   return (
@@ -111,6 +111,11 @@ function StockPriority({ item, open }: { item: ProductAssessment; open: () => vo
             style={{ width: (100 * cover) / lead + '%' }}
           />
         </div>
+        {shortfall && (
+          <p className="mt-1 font-medium text-rose-800 text-xs">
+            Est. {gapLabel(shortfall)} at this rate
+          </p>
+        )}
       </div>
       <button
         type="button"
