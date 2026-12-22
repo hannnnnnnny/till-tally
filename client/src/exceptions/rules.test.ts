@@ -94,6 +94,7 @@ test('diagnostics distinguish stale, blank, insufficient and measured zero', () 
   assert.doesNotMatch(margin.explanation, /06-14/);
   assert.match(result({ sales: 0 }).findings[2].explanation, /Nonpositive.*2026-06-14/);
   assert.match(result({ shipped: 0 }).findings[0].explanation, /zero shipped/);
+  assert.match(result({ shipped: 0 }).findings[0].action, /shipment record.*verified zero/);
   assert.match(result({ snapshot: null }).findings[0].explanation, /missing snapshot date/);
   for (const finding of assess([row])[0].findings.slice(1))
     assert.match(finding.explanation, /No matching SKU for 2026-06-07/);

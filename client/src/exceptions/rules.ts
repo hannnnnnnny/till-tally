@@ -27,7 +27,7 @@ export const priority: Severity[] = ['red', 'yellow', 'insufficient_data', 'norm
 function missing(
   rule: string,
   reason: string,
-  action = 'Check the source record before correcting this week.',
+  action = 'Check the weekly file for this SKU.',
 ): Finding {
   return {
     rule,
@@ -72,7 +72,9 @@ function stock(r: WeeklyRow): Finding {
     return missing(
       rule,
       r.week + ' · ' + gaps.join(' · ') + '.',
-      'Check the dated count and supplier records. Leave unknowns blank.',
+      !r.shipped
+        ? 'Check the shipment record. Keep a verified zero.'
+        : 'Check the dated count and supplier records. Leave unknowns blank.',
     );
   }
   const velocity = r.shipped / 7;
