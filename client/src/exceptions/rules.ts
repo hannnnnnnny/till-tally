@@ -24,12 +24,16 @@ export type ProductAssessment = {
   severity: Severity;
 };
 export const priority: Severity[] = ['red', 'yellow', 'insufficient_data', 'normal'];
-function missing(rule: string, reason: string): Finding {
+function missing(
+  rule: string,
+  reason: string,
+  action = 'Check the source record before correcting this week.',
+): Finding {
   return {
     rule,
     severity: 'insufficient_data',
     explanation: reason,
-    action: 'Supply the missing weekly inputs and import again.',
+    action,
   };
 }
 // Compare fractions by exact integer products, including at the ten-point boundary.
@@ -49,10 +53,20 @@ export function gapLabel(gap: NonNullable<Finding['shortfall']>) {
 }
 function stock(r: WeeklyRow): Finding {
   const rule = 'Stock cover';
-  if (r.stock === null || r.snapshot !== r.week)
-    return missing(rule, 'Supply a dated stock count for the week ending ' + r.week + '.');
-  if (r.lead === null) return missing(rule, 'Supply the supplier lead time in days.');
-  if (!r.shipped) return missing(rule, 'Zero shipped units give no measurable sales velocity.');
+  if (r.stock === null || r.snapshot !== r.week || r.lead === null || !r.shipped) {
+    const gaps = [
+      r.stock === null && 'missing on-hand count',
+      r.snapshot !== r.week &&
+        (r.snapshot ? 'snapshot dated ' + r.snapshot : 'missing snapshot date'),
+      r.lead === null && 'missing supplier lead time (days)',
+      !r.shipped && 'zero shipped units give no measurable rate',
+    ].filter(Boolean);
+    return missing(
+      rule,
+      r.week + ' · ' + gaps.join(' · ') + '.',
+      'Check the dated count and supplier records. Leave unknowns blank.',
+    );
+  }
   const velocity = r.shipped / 7;
   const cover = r.stock / velocity;
   const shipped = BigInt(r.shipped);
@@ -165,7 +179,7 @@ export function assess(rows: WeeklyRow[]): ProductAssessment[] {
       const earlier = earlierRows.find((row) => row.sku === sku);
       const findings = current
         ? [stock(current), returns(current, previous), margin(current, previous)]
-        : [missing('Weekly coverage', 'Supply a matched row for ' + week + '.')];
+        : [missing('Weekly coverage', 'No matched row for ' + week + '.')];
       const severity = priority.find((s) => findings.some((f) => f.severity === s)) ?? 'normal';
       return {
         sku,

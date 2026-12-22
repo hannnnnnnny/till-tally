@@ -29,7 +29,7 @@ test('guest can investigate exceptions and reuse a weekly mapping on mobile', as
   await expect(queue).not.toContainText('stock cover falls');
   await expect(queue).toContainText('4 / 28');
   await products.nth(2).click();
-  await expect(queue).toContainText('Supply the supplier lead time');
+  await expect(queue).toContainText('2026-06-14 · missing supplier lead time');
   await expect(queue).not.toContainText('stock cover falls');
   expect(
     await page.evaluate(
