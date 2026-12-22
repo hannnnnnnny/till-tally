@@ -117,10 +117,17 @@ export function productAction(brief: Brief) {
   );
 }
 
-export function comparisonBasis(brief: Brief, reported: number) {
+export function comparisonBasis(brief: Brief, reported: number, historical = false) {
   const expected = catalog.length;
   if (!brief.pairs.length)
-    return 'Latest week only · ' + reported + '/' + expected + ' SKUs reported';
+    return (
+      (historical ? 'Viewed' : 'Latest') +
+      ' week only · ' +
+      reported +
+      '/' +
+      expected +
+      ' SKUs reported'
+    );
   return (
     (brief.excluded.length ? 'Matched only · ' : '') +
     brief.pairs.length +
@@ -141,12 +148,16 @@ export function summaryText(
   priorWeek: string,
   week: string,
   stock?: ProductAssessment,
+  latestWeek = week,
 ) {
-  const basis = comparisonBasis(brief, latest.count);
+  const historical = latestWeek !== week;
+  const basis = comparisonBasis(brief, latest.count, historical);
   const period = brief.pairs.length
     ? 'Comparison · ' + priorWeek + ' → ' + week + ' · ' + basis
     : basis + ' · ' + week;
-  const lines = [period + ' · UTC · USD · Synthetic demo'];
+  const lines = [
+    (historical ? 'Historical review · ' : '') + period + ' · UTC · USD · Synthetic demo',
+  ];
   const cover = stock?.findings.find((f) => f.severity === 'red')?.cover;
   if (stock && cover !== undefined && stock.current?.lead) {
     lines.push(
@@ -156,7 +167,8 @@ export function summaryText(
         coverDays(cover) +
         ' est. cover vs ' +
         leadDays(stock.current.lead) +
-        ' lead time. Check the next delivery date.',
+        ' lead time.' +
+        (historical ? '' : ' Check the next delivery date.'),
     );
   }
   if (!brief.pairs.length) {

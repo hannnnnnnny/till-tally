@@ -36,11 +36,13 @@ function Metric({
   current,
   delta,
   icon: Icon,
+  historical,
 }: {
   label: string;
   current: bigint | null;
   delta?: bigint | null;
   icon: typeof Wallet;
+  historical: boolean;
 }) {
   const tone =
     delta && delta > 0n
@@ -63,7 +65,7 @@ function Metric({
               : 'text-2xl font-bold tracking-tight sm:text-4xl'
           }
         >
-          <span className="sr-only">Latest week </span>
+          <span className="sr-only">{historical ? 'Viewed' : 'Latest'} week </span>
           {usd(current)}
         </span>
         {delta !== undefined && (
@@ -134,19 +136,22 @@ export function WeeklyBrief({
   assessments,
   stock,
   openStock,
+  latestWeek,
 }: {
   assessments: ProductAssessment[];
   stock?: ProductAssessment;
   openStock: () => void;
+  latestWeek?: string;
 }) {
   const [first] = assessments;
   if (!first) return null;
+  const historical = !!latestWeek && first.week !== latestWeek;
   const brief = weeklyBrief(assessments);
   const { breakdown, pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } =
     brief;
   const lead = brief.followUp;
   const latest = currentTotals(assessments);
-  const summary = summaryText(brief, latest, first.priorWeek, first.week, stock);
+  const summary = summaryText(brief, latest, first.priorWeek, first.week, stock, latestWeek);
   const businessAction = brief.business && (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 className="font-semibold">Business follow-up</h3>
@@ -166,16 +171,17 @@ export function WeeklyBrief({
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs sm:text-sm text-slate-600">
           <CalendarDays size={15} aria-hidden="true" />
           <span>
-            Week ending <time dateTime={first.week}>{first.week}</time>
+            {historical ? 'Viewing' : 'Week ending'} <time dateTime={first.week}>{first.week}</time>
           </span>
           {matched && (
             <span>
               vs <time dateTime={first.priorWeek}>{first.priorWeek}</time>
             </span>
           )}
+          {historical && <strong>· Latest loaded {latestWeek}</strong>}
           <span>· USD / UTC</span>
           <strong className="rounded bg-slate-200 px-1.5 text-slate-700">
-            {comparisonBasis(brief, latest.count)}
+            {comparisonBasis(brief, latest.count, historical)}
           </strong>
         </p>
       </header>
@@ -195,8 +201,9 @@ export function WeeklyBrief({
               <ul>
                 {brief.missingCosts.map((row) => (
                   <li key={row.sku + row.week}>
-                    {row.sku} · {row.week === first.week ? 'Latest' : 'Earlier'} {row.week} · row{' '}
-                    {row.row} · {sourceLabel(row)}
+                    {row.sku} ·{' '}
+                    {row.week === first.week ? (historical ? 'Viewed' : 'Latest') : 'Earlier'}{' '}
+                    {row.week} · row {row.row} · {sourceLabel(row)}
                   </li>
                 ))}
               </ul>
@@ -206,12 +213,14 @@ export function WeeklyBrief({
       )}
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.25rem),1fr))] gap-3 sm:gap-4">
         <Metric
+          historical={historical}
           icon={Wallet}
           label="Net sales"
           current={matched ? currentNet : latest.net}
           delta={matched ? net : undefined}
         />
         <Metric
+          historical={historical}
           icon={Coins}
           label="Gross profit"
           current={matched ? currentProfit : latest.profit}
