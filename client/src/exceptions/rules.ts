@@ -5,6 +5,8 @@ export type Severity = 'red' | 'yellow' | 'insufficient_data' | 'normal';
 export type Finding = {
   severity: Severity;
   cover?: number;
+  // (lead × shipped − 7 × stock) / shipped days, or / 7 units.
+  shortfall?: { numerator: bigint; shipped: bigint };
   rule: string;
   explanation: string;
   action: string;
@@ -42,7 +44,9 @@ function stock(r: WeeklyRow): Finding {
   if (!r.shipped) return missing(rule, 'Zero shipped units give no measurable sales velocity.');
   const velocity = r.shipped / 7;
   const cover = r.stock / velocity;
-  const belowLead = BigInt(r.stock) * 7n < BigInt(r.lead) * BigInt(r.shipped);
+  const shipped = BigInt(r.shipped);
+  const numerator = BigInt(r.lead) * shipped - BigInt(r.stock) * 7n;
+  const belowLead = numerator > 0n;
   let action = 'Check the next delivery date and the latest stock count.';
   if (belowLead) {
     const gap = r.lead - cover;
@@ -56,6 +60,7 @@ function stock(r: WeeklyRow): Finding {
     rule,
     severity: belowLead ? 'red' : 'normal',
     cover,
+    shortfall: belowLead ? { numerator, shipped } : undefined,
     explanation:
       r.stock +
       ' units ÷ (' +
@@ -120,6 +125,19 @@ function margin(r: WeeklyRow, p?: WeeklyRow): Finding {
     action: 'Compare purchase costs, discounts and refunds.',
   };
 }
+function order(a: ProductAssessment, b: ProductAssessment) {
+  const rank = priority.indexOf(a.severity) - priority.indexOf(b.severity);
+  if (rank) return rank;
+  if (a.severity === 'red') {
+    const left = a.findings.find((f) => f.shortfall)?.shortfall;
+    const right = b.findings.find((f) => f.shortfall)?.shortfall;
+    if (left && right) {
+      const delta = right.numerator * left.shipped - left.numerator * right.shipped;
+      if (delta !== 0n) return delta > 0n ? 1 : -1;
+    }
+  }
+  return a.sku.localeCompare(b.sku);
+}
 export function assess(rows: WeeklyRow[]): ProductAssessment[] {
   if (!rows.length) return [];
   const week = rows.reduce((latest, r) => (r.week > latest ? r.week : latest), rows[0].week);
@@ -151,8 +169,5 @@ export function assess(rows: WeeklyRow[]): ProductAssessment[] {
         severity,
       };
     })
-    .sort(
-      (a, b) =>
-        priority.indexOf(a.severity) - priority.indexOf(b.severity) || a.sku.localeCompare(b.sku),
-    );
+    .sort(order);
 }
