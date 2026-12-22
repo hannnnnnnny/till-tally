@@ -1314,3 +1314,26 @@ test('three findings share one queue entry and expand to dated evidence', async 
   await expect(queue.getByRole('button')).toHaveCount(0);
   await expect(queue).toContainText('No alerts or data gaps');
 });
+
+test('a third business check opens without expanding the SKU ranking', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(page, '06-28', [
+    ['STOCK', 500, 375, 12],
+    ['RETURNS', 500, 450],
+    ...usual.slice(2),
+  ]);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief.getByRole('button', { name: 'Stock evidence for STOCK' })).toBeVisible();
+  await expect(
+    brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }),
+  ).toBeVisible();
+  await expect(brief.getByRole('heading', { name: /Business follow-up/ })).toBeVisible();
+  await brief.getByText('Check business totals').press('Enter');
+  await expect(
+    brief.getByText('Gross profit across all four SKUs · $500.00 → $425.00'),
+  ).toBeVisible();
+  await expect(brief.getByRole('table')).toHaveCount(0);
+  await applyWeek(page, '07-05', [['STOCK', 500, 475, 12]]);
+  await expect(brief).not.toContainText('Business follow-up');
+});
