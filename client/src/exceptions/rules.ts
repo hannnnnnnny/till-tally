@@ -98,10 +98,25 @@ function stock(r: WeeklyRow): Finding {
     action,
   };
 }
-function returns(r: WeeklyRow, p?: WeeklyRow): Finding {
+function missingPrior(rule: string, week: string) {
+  return missing(
+    rule,
+    'No matching SKU for ' + week + '.',
+    'Check the prior weekly file for this SKU.',
+  );
+}
+function returns(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
   const rule = 'Returns spike';
-  if (!p || r.shipped < 20 || p.shipped < 20)
-    return missing(rule, 'Supply adjacent weeks with at least 20 shipped units each.');
+  if (!p) return missingPrior(rule, priorWeek);
+  if (r.shipped < 20 || p.shipped < 20)
+    return missing(
+      rule,
+      [p, r]
+        .filter((row) => row.shipped < 20)
+        .map((row) => row.week + ' · ' + row.shipped + ' shipped')
+        .join(' / ') + '.',
+      'No comparison below 20 shipped units in either week.',
+    );
   const delta = 100 * (r.returned / r.shipped - p.returned / p.shipped);
   return {
     rule,
@@ -120,14 +135,30 @@ function returns(r: WeeklyRow, p?: WeeklyRow): Finding {
     action: 'Inspect the return records for the two weeks.',
   };
 }
-function margin(r: WeeklyRow, p?: WeeklyRow): Finding {
+function margin(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
   const rule = 'Gross margin decline';
-  if (!p || r.cogs === null || p.cogs === null)
-    return missing(rule, 'Supply both weeks of measured net cost of goods sold.');
+  if (!p) return missingPrior(rule, priorWeek);
+  if (r.cogs === null || p.cogs === null)
+    return missing(
+      rule,
+      'Missing net COGS · ' +
+        [p, r]
+          .filter((row) => row.cogs === null)
+          .map((row) => row.week + ' (row ' + row.row + ')')
+          .join(', ') +
+        '.',
+      'Verify net cost records. Use zero only when measured.',
+    );
   const current = Math.round(r.sales * 100) - Math.round(r.refunds * 100);
   const previous = Math.round(p.sales * 100) - Math.round(p.refunds * 100);
   if (current <= 0 || previous <= 0)
-    return missing(rule, 'Both weeks need positive net sales to calculate margin.');
+    return missing(
+      rule,
+      'Nonpositive net sales · ' +
+        [previous <= 0 && p.week, current <= 0 && r.week].filter(Boolean).join(', ') +
+        '.',
+      'Margin needs positive net sales in both weeks.',
+    );
   const profit = current - Math.round(r.cogs * 100),
     priorProfit = previous - Math.round(p.cogs * 100);
   return {
@@ -178,7 +209,11 @@ export function assess(rows: WeeklyRow[]): ProductAssessment[] {
         previous = rows.find((r) => r.week === priorWeek && r.sku === sku);
       const earlier = earlierRows.find((row) => row.sku === sku);
       const findings = current
-        ? [stock(current), returns(current, previous), margin(current, previous)]
+        ? [
+            stock(current),
+            returns(current, priorWeek, previous),
+            margin(current, priorWeek, previous),
+          ]
         : [missing('Weekly coverage', 'No matched row for ' + week + '.')];
       const severity = priority.find((s) => findings.some((f) => f.severity === s)) ?? 'normal';
       return {
