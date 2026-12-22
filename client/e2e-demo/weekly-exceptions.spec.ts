@@ -1455,3 +1455,26 @@ test('consecutive dates track gaps independently of partial SKU coverage', async
   await expect(partial).toHaveCount(0);
   await expect(page.getByText('20 matched weekly rows')).toBeVisible();
 });
+
+test('appended rows keep their own provenance beside a corrected subset', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual.slice(0, 2));
+  await submitRows(page, '06-21', [['STOCK', 500, null], usual[1]]);
+  await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
+  await applyWeek(page, '06-21', [['UNKNOWN', 500, null], usual[3]]);
+  await expect(
+    page.getByText(/Latest · 2026-06-21 · Session correction \+ import · 4 rows/),
+  ).toBeVisible();
+  const limits = page.getByLabel('Comparison limits');
+  await expect(limits).toContainText('STOCK · Latest 2026-06-21 · row 2 · Session correction');
+  await expect(limits).toContainText('UNKNOWN · Latest 2026-06-21 · row 2 · Session import');
+  await page.getByText('Compare SKUs and check the calculation').press('Enter');
+  for (const [sku, source] of [
+    ['STOCK', 'Session correction'],
+    ['UNKNOWN', 'Session import'],
+  ]) {
+    await expect(page.getByRole('rowgroup', { name: sku + ' weekly comparison' })).toContainText(
+      '2026-06-14 · Starting sample → 2026-06-21 · ' + source,
+    );
+  }
+});
