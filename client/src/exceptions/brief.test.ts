@@ -337,3 +337,22 @@ test('partial and latest-only handoffs never extrapolate across the catalog', ()
   assert.ok(solo.includes('Import the week ending 2026-06-14'));
   assert.doesNotMatch(solo, /Comparison|change|Unavailable/);
 });
+
+test('stabilized requires three measured weeks and a real decline before a flat result', () => {
+  const stable = historyCase(59.99, 60, 60);
+  assert.equal(stable?.kind, 'stabilized');
+  assert.deepEqual(
+    stable.points.map((p) => [p.profit, p.delta]),
+    [
+      [-999n, null],
+      [-1000n, -1n],
+      [-1000n, 0n],
+    ],
+  );
+  assert.equal(historyCase(25, 25), null);
+  assert.equal(historyCase(26, 25), null);
+  assert.equal(historyCase(null, 25), null);
+  assert.equal(historyCase(24, null), null);
+  assert.equal(historyCase(24, 25, null), null);
+  assert.ok(compare(latest()).pairs.every((p) => !p.history));
+});
