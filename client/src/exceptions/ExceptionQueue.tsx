@@ -17,7 +17,10 @@ const accent: Record<Severity, string> = {
   normal: 'bg-green-50 text-green-800',
 };
 
-function also(item: ProductAssessment, primary: ProductAssessment['findings'][number]) {
+function additionalFindings(
+  item: ProductAssessment,
+  primary: ProductAssessment['findings'][number],
+) {
   return (['yellow', 'insufficient_data'] as const)
     .flatMap((severity) => {
       const count = item.findings.filter((f) => f !== primary && f.severity === severity).length;
@@ -86,7 +89,7 @@ function WeeklyReview({
             </p>
           ) : (
             <p>
-              {count} {count === 1 ? 'product' : 'products'} · {counts}
+              By top priority · {count} {count === 1 ? 'product' : 'products'} · {counts}
             </p>
           )}
         </div>
@@ -97,7 +100,7 @@ function WeeklyReview({
               <ul key={s}>
                 {group.map((a) => {
                   const first = a.findings.find((f) => f.severity === s)!;
-                  const extra = also(a, first);
+                  const extra = additionalFindings(a, first);
                   return (
                     <li key={a.sku} className="border-b border-slate-100">
                       <button
