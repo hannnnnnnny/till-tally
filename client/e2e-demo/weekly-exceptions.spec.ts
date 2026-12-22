@@ -1357,3 +1357,47 @@ test('flat after a decline is stabilized in the comparison, without a new action
   await expect(brief).not.toContainText('Product follow-up');
   await expect(brief.getByText(/Stabilized/)).toHaveCount(1);
 });
+
+test('review follows the chosen Sunday without borrowing later rows or changing session history', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-28', usual);
+  await applyWeek(page, '07-05', usual);
+  const picker = page.getByRole('combobox', { name: 'Review week ending' });
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(picker).toHaveValue('2026-07-05');
+  await picker.press('ArrowDown');
+  await expect(picker).toBeFocused();
+  await expect(picker).toHaveValue('2026-06-28');
+  await expect(brief).toContainText('Latest loaded 2026-07-05');
+  await expect(brief).toContainText('Import the week ending 2026-06-21');
+  await expect(brief).toContainText('Viewed week only · 4/4 SKUs reported');
+  const copy = brief.getByRole('button', { name: 'Copy weekly summary' });
+  await copy.press('Enter');
+  const summary = brief.getByRole('textbox');
+  await expect(summary).toHaveValue(/Historical review · Viewed week only.*2026-06-28/);
+  await expect(summary).not.toHaveValue(/2026-07-05|change/);
+  await picker.press('ArrowDown');
+  await expect(brief).toContainText('Viewing 2026-06-14');
+  await expect(brief.getByRole('definition').last()).toContainText('Viewed week $540.00');
+  await copy.press('Enter');
+  await expect(summary).toHaveValue(/2026-06-07 → 2026-06-14.*\nStock risk · STOCK/);
+  await expect(page.getByText('16 matched weekly rows')).toBeVisible();
+  await picker.press('Home');
+  await expect(picker).toHaveValue('2026-07-05');
+  await expect(brief).not.toContainText('Latest loaded');
+  await picker.press('End');
+  await submitWeekly(page, (await readFile(sample, 'utf8')).replace('STOCK,', 'INVALID,'));
+  await expect(picker).toHaveValue('2026-06-07');
+  await applyWeek(page, '06-21', usual);
+  await expect(picker).toHaveValue('2026-07-05');
+  await picker.press('End');
+  await page.getByRole('button', { name: 'Reset demo' }).press('Enter');
+  await expect(picker).toHaveValue('2026-06-14');
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
