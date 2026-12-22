@@ -1257,3 +1257,27 @@ test('one retry after a failed second seed fetch loads both weeks exactly once',
   expect(hits).toEqual([2, 2]);
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
 });
+
+test('the largest stock gap leads the queue, brief and fallback copy', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('Est. 4 days short · 16 units at this rate');
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(page, '06-28', [
+    ['CONTROL', 500, 375, 24],
+    ['STOCK', 500, 375, 0],
+    usual[1],
+    usual[2],
+  ]);
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(queue.getByRole('button')).toHaveText([/STOCK/, /CONTROL/]);
+  await expect(brief).toContainText('Est. 7 days short · 28 units');
+  await brief.getByRole('button', { name: 'Stock evidence for STOCK' }).press('Enter');
+  await expect(queue.getByRole('button').first()).toBeFocused();
+  await expect(queue).toContainText('28 shipped ÷ 7 × 7 lead days − 0 on hand');
+  await brief.getByRole('button', { name: 'Copy weekly summary' }).press('Enter');
+  await expect(brief.getByRole('textbox')).toHaveValue(/Stock risk · STOCK · 0 days/);
+});
