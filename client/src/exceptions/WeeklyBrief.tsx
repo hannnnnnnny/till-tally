@@ -1,3 +1,4 @@
+import { sourceLabel } from './weekly';
 import { BusinessBridge } from './BusinessBridge';
 import { ProfitMethod } from './ProfitMethod';
 import {
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react';
 import { ProductEvidence } from './ProductEvidence';
 import { currentTotals, weeklyBrief } from './brief';
-import type { ProductAssessment } from './rules';
+import { gapLabel, type ProductAssessment } from './rules';
 
 import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
@@ -35,11 +36,13 @@ function Metric({
   current,
   delta,
   icon: Icon,
+  historical,
 }: {
   label: string;
   current: bigint | null;
   delta?: bigint | null;
   icon: typeof Wallet;
+  historical: boolean;
 }) {
   const tone =
     delta && delta > 0n
@@ -62,7 +65,7 @@ function Metric({
               : 'text-2xl font-bold tracking-tight sm:text-4xl'
           }
         >
-          <span className="sr-only">Latest week </span>
+          <span className="sr-only">{historical ? 'Viewed' : 'Latest'} week </span>
           {usd(current)}
         </span>
         {delta !== undefined && (
@@ -82,12 +85,20 @@ function Metric({
   );
 }
 
-function StockPriority({ item, open }: { item: ProductAssessment; open: () => void }) {
-  const cover = item.findings.find((f) => f.severity === 'red')?.cover;
+function StockPriority({
+  item,
+  open,
+  historical,
+}: {
+  item: ProductAssessment;
+  open: () => void;
+  historical: boolean;
+}) {
+  const { cover, shortfall } = item.findings.find((f) => f.severity === 'red') ?? {};
   const lead = item.current?.lead;
   if (cover === undefined || !lead) return null;
   return (
-    <article className="flex flex-col gap-2 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+    <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
       <h3 className="flex flex-wrap items-center gap-2 font-semibold text-rose-800">
         <PackageOpen size={18} aria-hidden="true" />
         Stock risk{' '}
@@ -95,7 +106,9 @@ function StockPriority({ item, open }: { item: ProductAssessment; open: () => vo
           {item.sku}
         </span>
       </h3>
-      <p className="text-lg font-semibold tracking-tight">Check the next delivery date</p>
+      <p className="text-lg font-semibold tracking-tight">
+        {historical ? 'Review delivery records' : 'Check the next delivery date'}
+      </p>
       <div>
         <div className="mb-2 flex flex-wrap justify-between gap-1 text-sm text-slate-600">
           <span>
@@ -105,12 +118,14 @@ function StockPriority({ item, open }: { item: ProductAssessment; open: () => vo
             <strong className="text-slate-900">{leadDays(lead)}</strong> lead time
           </span>
         </div>
-        <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-slate-100">
-          <div
-            className="h-full rounded-full bg-rose-500"
-            style={{ width: (100 * cover) / lead + '%' }}
-          />
+        <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-rose-500">
+          <div className="h-full bg-slate-200" style={{ width: (100 * cover) / lead + '%' }} />
         </div>
+        {shortfall && (
+          <p className="mt-1 text-right font-medium text-rose-800 text-xs">
+            Est. {gapLabel(shortfall)} at this rate
+          </p>
+        )}
       </div>
       <button
         type="button"
@@ -128,19 +143,22 @@ export function WeeklyBrief({
   assessments,
   stock,
   openStock,
+  latestWeek,
 }: {
   assessments: ProductAssessment[];
   stock?: ProductAssessment;
   openStock: () => void;
+  latestWeek: string;
 }) {
   const [first] = assessments;
   if (!first) return null;
+  const historical = first.week !== latestWeek;
   const brief = weeklyBrief(assessments);
   const { breakdown, pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } =
     brief;
   const lead = brief.followUp;
   const latest = currentTotals(assessments);
-  const summary = summaryText(brief, latest, first.priorWeek, first.week, stock);
+  const summary = summaryText(brief, latest, first.priorWeek, first.week, stock, latestWeek);
   const businessAction = brief.business && (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 className="font-semibold">Business follow-up</h3>
@@ -151,7 +169,7 @@ export function WeeklyBrief({
   const matched = pairs.length > 0;
   const incomplete = brief.excluded.length > 0 || profit === null;
   return (
-    <section aria-label="Weekly Business Brief" className="space-y-4">
+    <section aria-label="Weekly Business Brief" className="space-y-3 sm:space-y-4">
       <header>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Weekly brief</h1>
@@ -160,16 +178,17 @@ export function WeeklyBrief({
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs sm:text-sm text-slate-600">
           <CalendarDays size={15} aria-hidden="true" />
           <span>
-            Week ending <time dateTime={first.week}>{first.week}</time>
+            {historical ? 'Viewing' : 'Week ending'} <time dateTime={first.week}>{first.week}</time>
           </span>
           {matched && (
             <span>
               vs <time dateTime={first.priorWeek}>{first.priorWeek}</time>
             </span>
           )}
+          {historical && <strong>· Latest loaded {latestWeek}</strong>}
           <span>· USD / UTC</span>
           <strong className="rounded bg-slate-200 px-1.5 text-slate-700">
-            {comparisonBasis(brief, latest.count)}
+            {comparisonBasis(brief, latest.count, historical)}
           </strong>
         </p>
       </header>
@@ -189,8 +208,9 @@ export function WeeklyBrief({
               <ul>
                 {brief.missingCosts.map((row) => (
                   <li key={row.sku + row.week}>
-                    {row.sku} · {row.week === first.week ? 'Latest' : 'Earlier'} {row.week} · row{' '}
-                    {row.row}
+                    {row.sku} ·{' '}
+                    {row.week === first.week ? (historical ? 'Viewed' : 'Latest') : 'Earlier'}{' '}
+                    {row.week} · row {row.row} · {sourceLabel(row)}
                   </li>
                 ))}
               </ul>
@@ -200,12 +220,14 @@ export function WeeklyBrief({
       )}
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.25rem),1fr))] gap-3 sm:gap-4">
         <Metric
+          historical={historical}
           icon={Wallet}
           label="Net sales"
           current={matched ? currentNet : latest.net}
           delta={matched ? net : undefined}
         />
         <Metric
+          historical={historical}
           icon={Coins}
           label="Gross profit"
           current={matched ? currentProfit : latest.profit}
@@ -217,12 +239,12 @@ export function WeeklyBrief({
         <ProfitMethod />
       </div>
       {(stock || lead || brief.business) && (
-        <section className="space-y-3 pt-1 text-sm">
+        <section className="space-y-2 sm:space-y-3 sm:pt-1 text-sm">
           <h2 className="text-lg font-semibold tracking-tight">Check first</h2>
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            {stock && <StockPriority item={stock} open={openStock} />}
+            {stock && <StockPriority historical={historical} item={stock} open={openStock} />}
             {lead && breakdown && (
-              <article className="flex flex-col gap-2 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
                 <h3
                   aria-label="Product follow-up"
                   className="flex flex-wrap items-center gap-2 font-semibold text-indigo-800"
@@ -266,6 +288,12 @@ export function WeeklyBrief({
             )}
             {!(stock && lead) && businessAction}
           </div>
+          {stock && lead && brief.business && (
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 rounded-xl border border-slate-200 bg-white px-4">
+              <h3 className="font-semibold">Business follow-up · {check(brief.business)}</h3>
+              <BusinessBridge brief={brief} />
+            </div>
+          )}
         </section>
       )}
       {matched && (
@@ -273,7 +301,6 @@ export function WeeklyBrief({
           <summary className="cursor-pointer font-semibold text-blue-700">
             Compare SKUs and check the calculation
           </summary>
-          {stock && lead && businessAction}
           {!brief.business && <BusinessBridge brief={brief} />}
           {!incomplete && <p className="mt-3 font-semibold">{decision(brief)}</p>}
           <p className="mt-2">
@@ -311,6 +338,10 @@ export function WeeklyBrief({
                     Rows {p.previous.row} → {p.current.row} · Discounted sales {usd(p.prior.sales)}{' '}
                     → {usd(p.now.sales)} · Refunds {usd(p.prior.refunds)} → {usd(p.now.refunds)} ·
                     Net cost of goods {usd(p.prior.cost)} → {usd(p.now.cost)}
+                    <p className="text-xs">
+                      {p.previous.week} · {sourceLabel(p.previous)} → {p.current.week} ·{' '}
+                      {sourceLabel(p.current)}
+                    </p>
                     <ProfitHistory pair={p} selected={p === lead} />
                   </td>
                 </tr>

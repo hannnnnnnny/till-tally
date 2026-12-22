@@ -194,9 +194,9 @@ test('summary keeps partial changes scoped and omits unsupported findings', () =
   const text = handoff(latest({ cogs: null }).slice(0, 2));
   assert.ok(text.includes('Matched only · 2/4 SKUs'));
   assert.match(text, /Net sales change \$0.00/);
-  assert.doesNotMatch(text, /Gross profit change/);
-  assert.ok(text.includes('Check missing net COGS · ' + catalog[0] + ' 2026-06-14'));
-  assert.doesNotMatch(text, /follow-up|Overall|CSV row/);
+  assert.match(text, /Gross profit change Unavailable/);
+  assert.ok(text.includes('Check missing net COGS · ' + catalog[0] + ' 2026-06-14 (CSV row 2)'));
+  assert.doesNotMatch(text, /follow-up|Overall|on_hand/);
 });
 
 test('summary follows the actionable product without including raw source data', () => {
@@ -242,7 +242,7 @@ test('profit directions use cents, with recovery only on an actual increase afte
   assert.equal(historyCase(25, 26)?.kind, 'new');
   assert.equal(historyCase(26, 26)?.kind, 'new');
   assert.equal(historyCase(24, 24.99)?.kind, 'recovering');
-  assert.equal(historyCase(24, 25), null);
+  assert.equal(historyCase(24, 25)?.kind, 'stabilized');
   assert.equal(historyCase(26, 24), null);
   assert.equal(historyCase(0, 55)?.kind, 'repeat');
   assert.equal(historyCase(55, 70, 60)?.kind, 'repeat');
@@ -336,4 +336,41 @@ test('partial and latest-only handoffs never extrapolate across the catalog', ()
   assert.ok(solo.includes('Net sales $50.00 · Gross profit $25.00'));
   assert.ok(solo.includes('Import the week ending 2026-06-14'));
   assert.doesNotMatch(solo, /Comparison|change|Unavailable/);
+});
+
+test('stabilized requires three measured weeks and a real decline before a flat result', () => {
+  const stable = historyCase(59.99, 60, 60);
+  assert.equal(stable?.kind, 'stabilized');
+  assert.deepEqual(
+    stable.points.map((p) => [p.profit, p.delta]),
+    [
+      [-999n, null],
+      [-1000n, -1n],
+      [-1000n, 0n],
+    ],
+  );
+  assert.equal(historyCase(25, 25), null);
+  assert.equal(historyCase(26, 25), null);
+  assert.equal(historyCase(null, 25), null);
+  assert.equal(historyCase(24, null), null);
+  assert.equal(historyCase(24, 25, null), null);
+  assert.ok(compare(latest()).pairs.every((p) => !p.history));
+});
+
+test('handoff reports missing earlier cost with its own line while keeping measured zeros', () => {
+  const items = assess([...period('2026-06-07', { cogs: null, row: 12 }), ...latest({ cogs: 0 })]);
+  const copy = summaryText(
+    weeklyBrief(items),
+    currentTotals(items),
+    items[0].priorWeek,
+    items[0].week,
+  );
+  assert.match(copy, /4\/4 SKUs matched/);
+  assert.match(copy, /Gross profit change Unavailable/);
+  assert.ok(copy.includes('STOCK 2026-06-07 (CSV row 12)'));
+  assert.doesNotMatch(copy, /2026-06-14 \(CSV row/);
+  assert.ok(handoff(latest()).includes('Gross profit change $0.00'));
+  const only = handoff(period('2026-06-21', { sales: 0, cogs: 0 }).slice(0, 1));
+  assert.ok(only.includes('Net sales $0.00 · Gross profit $0.00'));
+  assert.doesNotMatch(only, /Unavailable|CSV row/);
 });

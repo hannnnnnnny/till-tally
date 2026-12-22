@@ -1,3 +1,4 @@
+import { sourceLabel } from './weekly';
 import type { weeklyBrief } from './brief';
 import { historyLabel, usd } from './briefText';
 
@@ -5,7 +6,11 @@ type Pair = ReturnType<typeof weeklyBrief>['pairs'][number];
 
 export function ProfitHistory({ pair, selected }: { pair: Pair; selected: boolean }) {
   const { history, sku } = pair;
-  if (!history || history.kind === 'limited' || (!selected && history.kind !== 'recovering'))
+  if (
+    !history ||
+    history.kind === 'limited' ||
+    (!selected && history.kind !== 'recovering' && history.kind !== 'stabilized')
+  )
     return null;
   return (
     <div className="mt-3 rounded-md bg-slate-50 p-2 text-slate-900">
@@ -26,7 +31,10 @@ export function ProfitHistory({ pair, selected }: { pair: Pair; selected: boolea
             <span>
               <span className="sr-only">Week ending </span>
               <time dateTime={source.week}>{source.week}</time>
-              <span className="block text-slate-600">CSV row {source.row}</span>
+              <span className="block text-slate-600">
+                CSV row {source.row}
+                <span className="block">{sourceLabel(source)}</span>
+              </span>
             </span>
             <span className="text-right">
               <span className="sr-only">Gross profit </span>

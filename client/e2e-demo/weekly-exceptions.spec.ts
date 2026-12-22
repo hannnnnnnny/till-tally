@@ -29,7 +29,7 @@ test('guest can investigate exceptions and reuse a weekly mapping on mobile', as
   await expect(queue).not.toContainText('stock cover falls');
   await expect(queue).toContainText('4 / 28');
   await products.nth(2).click();
-  await expect(queue).toContainText('Supply the supplier lead time');
+  await expect(queue).toContainText('2026-06-14 · missing supplier lead time');
   await expect(queue).not.toContainText('stock cover falls');
   expect(
     await page.evaluate(
@@ -471,8 +471,8 @@ test('clipboard fallback is selectable and refreshed on another import', async (
   await copy.click();
   await expect(manual).toHaveValue(/Import the week ending 2026-06-21/);
   await expect(manual).toHaveValue(/Latest week only · 1\/4 SKUs reported · 2026-06-28/);
-  await expect(manual).not.toHaveValue(/Gross profit/);
-  await expect(manual).toHaveValue(/Check missing net COGS · CONTROL 2026-06-28/);
+  await expect(manual).toHaveValue(/Gross profit Unavailable/);
+  await expect(manual).toHaveValue(/Check missing net COGS · CONTROL 2026-06-28 \(CSV row 2\)/);
   await expect(manual).not.toHaveValue(/change|follow-up|on_hand/);
 });
 
@@ -1123,8 +1123,10 @@ test('manual summary gives the stock check before the product contribution witho
   );
   await page.getByRole('button', { name: 'Apply weekly import' }).click();
   await copy.press('Enter');
-  await expect(summary).toHaveValue(/Net sales change \+\$40\.00\nCheck missing net COGS/);
-  await expect(summary).not.toHaveValue(/private-name|Stock risk|follow-up|CSV row/);
+  await expect(summary).toHaveValue(
+    /Net sales change \+\$40\.00 · Gross profit change Unavailable\nCheck missing net COGS · RETURNS 2026-06-21 \(CSV row 3\)/,
+  );
+  await expect(summary).not.toHaveValue(/private-name|Stock risk|follow-up|on_hand/);
 });
 
 test('one stable product check explains an exact tie and a one-cent correction resolves it', async ({
@@ -1254,4 +1256,256 @@ test('one retry after a failed second seed fetch loads both weeks exactly once',
   await expect(page.getByRole('main')).toBeFocused();
   expect(hits).toEqual([2, 2]);
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
+
+test('the largest stock gap leads the queue, brief and fallback copy', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief).toContainText('Est. 4 days short · 16 units at this rate');
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(page, '06-28', [
+    ['CONTROL', 500, 375, 24],
+    ['STOCK', 500, 375, 0],
+    usual[1],
+    usual[2],
+  ]);
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(queue.getByRole('button')).toHaveText([/STOCK/, /CONTROL/]);
+  await expect(brief).toContainText('Est. 7 days short · 28 units');
+  await brief.getByRole('button', { name: 'Stock evidence for STOCK' }).press('Enter');
+  await expect(queue.getByRole('button').first()).toBeFocused();
+  await expect(queue).toContainText('28 shipped ÷ 7 × 7 lead days − 0 on hand');
+  await brief.getByRole('button', { name: 'Copy weekly summary' }).press('Enter');
+  await expect(brief.getByRole('textbox')).toHaveValue(/Stock risk · STOCK · 0 days/);
+});
+
+test('three findings share one queue entry and expand to dated evidence', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  const week = '2026-06-28';
+  const csv = (await readFile(sample, 'utf8')).split('\n')[0];
+  await submitWeekly(
+    page,
+    [
+      csv,
+      ...usual.map(([sku], i) =>
+        [sku, week, 28, i ? 0 : 4, 500, 0, i ? 375 : null, i ? 40 : 12, week, 7].join(','),
+      ),
+    ].join('\n'),
+  );
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(queue).toContainText('1 product · Stock risk 1 · Warnings 0 · Data gaps 0');
+  const item = queue.getByRole('button');
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText('Also · 1 warning · 1 gap');
+  await item.press('Space');
+  for (const text of [
+    'Stock cover · red',
+    'Returns spike · yellow',
+    'Missing net COGS · 2026-06-28 (row 2) · Session import',
+  ])
+    await expect(queue).toContainText(text);
+  await expect(queue).not.toContainText('Supply the missing');
+  await applyWeek(page, '07-05', usual);
+  await applyWeek(page, '07-12', usual);
+  await expect(queue.getByRole('button')).toHaveCount(0);
+  await expect(queue).toContainText('No alerts or data gaps');
+});
+
+test('a third business check opens without expanding the SKU ranking', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(page, '06-28', [
+    ['STOCK', 500, 375, 12],
+    ['RETURNS', 500, 450],
+    ...usual.slice(2),
+  ]);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(brief.getByRole('button', { name: 'Stock evidence for STOCK' })).toBeVisible();
+  await expect(
+    brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }),
+  ).toBeVisible();
+  await expect(brief.getByRole('heading', { name: /Business follow-up/ })).toBeVisible();
+  await brief.getByText('Check business totals', { exact: true }).press('Enter');
+  await expect(
+    brief.getByText('Gross profit across all four SKUs · $500.00 → $425.00'),
+  ).toBeVisible();
+  await expect(brief.getByRole('table')).toHaveCount(0);
+  await applyWeek(page, '07-05', [['STOCK', 500, 475, 12]]);
+  await expect(brief).not.toContainText('Business follow-up');
+});
+
+test('flat after a decline is stabilized in the comparison, without a new action', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  for (const day of ['06-21', '06-28', '07-05'])
+    await applyWeek(page, day, [['STOCK', 500, day === '06-21' ? 499 : 501], ...usual.slice(1)]);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await brief.getByText('Compare SKUs and check the calculation').press('Enter');
+  const item = brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' });
+  await expect(item.getByText(/Stabilized/)).toBeVisible();
+  await expect(item.getByRole('listitem')).toHaveText([
+    /2026-06-21.*\$1\.00/,
+    /2026-06-28.*−\$1\.00.*−\$2\.00/,
+    /2026-07-05.*−\$1\.00.*\$0\.00/,
+  ]);
+  await expect(brief).not.toContainText('Recovering');
+  await expect(brief).not.toContainText('Product follow-up');
+  await expect(brief.getByText(/Stabilized/)).toHaveCount(1);
+});
+
+test('review follows the chosen Sunday without borrowing later rows or changing session history', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-28', usual);
+  await applyWeek(page, '07-05', usual);
+  const picker = page.getByRole('combobox', { name: 'Review week ending' });
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await expect(picker).toHaveValue('2026-07-05');
+  await picker.press('ArrowDown');
+  await expect(picker).toBeFocused();
+  await expect(picker).toHaveValue('2026-06-28');
+  await expect(brief).toContainText('Latest loaded 2026-07-05');
+  await expect(brief).toContainText('Import the week ending 2026-06-21');
+  await expect(brief).toContainText('Viewed week only · 4/4 SKUs reported');
+  const copy = brief.getByRole('button', { name: 'Copy weekly summary' });
+  await copy.press('Enter');
+  const summary = brief.getByRole('textbox');
+  await expect(summary).toHaveValue(/Historical review · Viewed week only.*2026-06-28/);
+  await expect(summary).not.toHaveValue(/2026-07-05|change/);
+  await picker.press('ArrowDown');
+  await expect(brief).toContainText('Viewing 2026-06-14');
+  await expect(brief).toContainText('Review delivery records');
+  await brief.getByRole('button', { name: 'Stock evidence for STOCK' }).press('Enter');
+  const past = page.getByRole('region', { name: 'STOCK evidence' });
+  await expect(past).toContainText('delivery records for 2026-06-14');
+  await expect(past).not.toContainText('stock is on the way');
+  await expect(brief.getByRole('definition').last()).toContainText('Viewed week $540.00');
+  await copy.press('Enter');
+  await expect(summary).toHaveValue(/2026-06-07 → 2026-06-14.*\nStock risk · STOCK/);
+  await expect(page.getByText('16 matched weekly rows')).toBeVisible();
+  await picker.press('Home');
+  await expect(picker).toHaveValue('2026-07-05');
+  await expect(brief).not.toContainText('Latest loaded');
+  await picker.press('End');
+  await submitWeekly(page, (await readFile(sample, 'utf8')).replace('STOCK,', 'INVALID,'));
+  await expect(picker).toHaveValue('2026-06-07');
+  await applyWeek(page, '06-21', usual);
+  await expect(picker).toHaveValue('2026-07-05');
+  await picker.press('End');
+  await page.getByRole('button', { name: 'Reset demo' }).press('Enter');
+  await expect(picker).toHaveValue('2026-06-14');
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
+
+test('source labels survive historical review and a confirmed older correction', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(page, csv);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await brief.getByRole('button', { name: 'Open STOCK gross profit evidence' }).press('Enter');
+  const weeks = brief.getByRole('group', { name: 'Compared weeks' });
+  await expect(weeks).toContainText(/Starting sample.*Session import/);
+  await applyWeek(page, '06-28', usual);
+  const picker = page.getByRole('combobox', { name: 'Review week ending' });
+  await picker.selectOption('2026-06-21');
+  await submitWeekly(page, csv.replace(',165,', ',,'));
+  await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
+  await expect(picker).toHaveValue('2026-06-28');
+  await expect(brief).toContainText('RETURNS · Earlier 2026-06-21 · row 3 · Session correction');
+  await picker.selectOption('2026-06-21');
+  await expect(brief).toContainText('RETURNS · Viewed 2026-06-21 · row 3 · Session correction');
+  await page.getByRole('button', { name: /RETURNS · Gross margin decline/ }).press('Enter');
+  const panel = page.getByRole('region', { name: 'RETURNS evidence' });
+  await expect(panel).toContainText('Matched weekly CSV row 3 · SKU RETURNS · Session correction');
+  await expect(panel).toContainText('Matched weekly CSV row 3 · SKU RETURNS · Starting sample');
+  await expect(panel).not.toContainText('weekly.csv');
+});
+
+test('consecutive dates track gaps independently of partial SKU coverage', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  await expect(page.getByText('All 4 SKUs · 2/2 loaded sample dates')).toBeVisible();
+  await applyWeek(page, '06-28', usual.slice(0, 2));
+  const partial = page.getByText('Partial · 2026-06-28 · Missing UNKNOWN, CONTROL');
+  await expect(partial).toBeVisible();
+  await expect(page.getByText('Consecutive sample dates · 2/5')).toBeVisible();
+  await expect(page.getByText('All 4 SKUs · 2/3 loaded sample dates')).toBeVisible();
+  await submitRows(page, '06-28', usual);
+  await expect(page.getByRole('status')).toContainText('Duplicate STOCK');
+  await expect(partial).toBeVisible();
+  await expect(page.getByText('10 matched weekly rows')).toBeVisible();
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(page, '07-05', usual);
+  await expect(page.getByText('Consecutive sample dates · 5/5')).toBeVisible();
+  await expect(page.getByText('All 4 SKUs · 4/5 loaded sample dates')).toBeVisible();
+  await expect(page.getByText(/Add only missing rows/)).toBeVisible();
+  await applyWeek(page, '06-28', usual.slice(2));
+  await expect(page.getByText('All 4 SKUs · 5/5 loaded sample dates')).toBeVisible();
+  await expect(partial).toHaveCount(0);
+  await expect(page.getByText('20 matched weekly rows')).toBeVisible();
+});
+
+test('appended rows keep their own provenance beside a corrected subset', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual.slice(0, 2));
+  await submitRows(page, '06-21', [['STOCK', 500, null], usual[1]]);
+  await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
+  await applyWeek(page, '06-21', [['UNKNOWN', 500, null], usual[3]]);
+  await expect(
+    page.getByText(/Latest · 2026-06-21 · Session correction \+ import · 4 rows/),
+  ).toBeVisible();
+  const limits = page.getByLabel('Comparison limits');
+  await expect(limits).toContainText('STOCK · Latest 2026-06-21 · row 2 · Session correction');
+  await expect(limits).toContainText('UNKNOWN · Latest 2026-06-21 · row 2 · Session import');
+  await page.getByText('Compare SKUs and check the calculation').press('Enter');
+  for (const [sku, source] of [
+    ['STOCK', 'Session correction'],
+    ['UNKNOWN', 'Session import'],
+  ]) {
+    await expect(page.getByRole('rowgroup', { name: sku + ' weekly comparison' })).toContainText(
+      '2026-06-14 · Starting sample → 2026-06-21 · ' + source,
+    );
+  }
+});
+
+test('stale counts, zero velocity and too few shipments explain separate limits', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const [header, stock, returns, unknown, control] = (await readFile(sample, 'utf8'))
+    .trim()
+    .split('\n');
+  await submitWeekly(
+    page,
+    [
+      header,
+      stock.replace('40,2026-06-21', '0,2026-06-20'),
+      returns.replace(',28,', ',0,'),
+      unknown.replace(',28,', ',19,'),
+      control,
+    ].join('\n'),
+  );
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(page.getByRole('button', { name: /Stock evidence for/ })).toHaveCount(0);
+  for (const [sku, reason] of [
+    ['STOCK', 'snapshot dated 2026-06-20'],
+    ['RETURNS', 'zero shipped units'],
+    ['UNKNOWN', '2026-06-21 · 19 shipped'],
+  ]) {
+    await queue.getByRole('button', { name: new RegExp('^' + sku + ' ·') }).press('Enter');
+    const panel = queue.getByRole('region', { name: sku + ' evidence' });
+    await expect(panel).toContainText(reason);
+    await expect(panel).not.toContainText('Estimated gap');
+  }
 });

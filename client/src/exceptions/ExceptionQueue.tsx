@@ -17,13 +17,34 @@ const accent: Record<Severity, string> = {
   normal: 'bg-green-50 text-green-800',
 };
 
-export function ExceptionQueue({ rows }: { rows: WeeklyRow[] }) {
+function additionalFindings(
+  item: ProductAssessment,
+  primary: ProductAssessment['findings'][number],
+) {
+  return (['yellow', 'insufficient_data'] as const)
+    .flatMap((severity) => {
+      const count = item.findings.filter((f) => f !== primary && f.severity === severity).length;
+      const name = severity === 'yellow' ? 'warning' : 'gap';
+      return count ? [count + ' ' + name + (count === 1 ? '' : 's')] : [];
+    })
+    .join(' · ');
+}
+
+export function ExceptionQueue({ rows, latestWeek }: { rows: WeeklyRow[]; latestWeek: string }) {
   const assessments = assess(rows);
-  return <WeeklyReview key={assessments[0]?.week} assessments={assessments} />;
+  return (
+    <WeeklyReview latestWeek={latestWeek} key={assessments[0]?.week} assessments={assessments} />
+  );
 }
 
 // Opening evidence is a choice for this week. A new week starts collapsed.
-function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
+function WeeklyReview({
+  assessments,
+  latestWeek,
+}: {
+  assessments: ProductAssessment[];
+  latestWeek: string;
+}) {
   const [selected, setSelected] = useState<string | null>(null);
   const active = assessments.find((a) => a.sku === selected && a.severity !== 'normal');
   // Count products once, using the same highest-priority finding as the list.
@@ -51,7 +72,12 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
     .join(' · ');
   return (
     <>
-      <WeeklyBrief assessments={assessments} stock={stock} openStock={openStock} />
+      <WeeklyBrief
+        latestWeek={latestWeek}
+        assessments={assessments}
+        stock={stock}
+        openStock={openStock}
+      />
       <section aria-label="Prioritized exceptions" className="space-y-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">
           <h2 className="text-lg font-semibold tracking-tight text-slate-900">Exceptions</h2>
@@ -63,7 +89,7 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
             </p>
           ) : (
             <p>
-              {count} {count === 1 ? 'product' : 'products'} · {counts}
+              By top priority · {count} {count === 1 ? 'product' : 'products'} · {counts}
             </p>
           )}
         </div>
@@ -74,6 +100,7 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
               <ul key={s}>
                 {group.map((a) => {
                   const first = a.findings.find((f) => f.severity === s)!;
+                  const extra = additionalFindings(a, first);
                   return (
                     <li key={a.sku} className="border-b border-slate-100">
                       <button
@@ -85,6 +112,11 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
                       >
                         <span>
                           <strong>{a.sku}</strong> · {first.rule}
+                          {extra && (
+                            <span className="block text-xs font-medium text-slate-600">
+                              Also · {extra}
+                            </span>
+                          )}
                         </span>
                         <span
                           className={
@@ -104,7 +136,7 @@ function WeeklyReview({ assessments }: { assessments: ProductAssessment[] }) {
                       </button>
                       {active?.sku === a.sku && (
                         <div className="px-4 pb-4">
-                          <ExceptionEvidence assessment={a} />
+                          <ExceptionEvidence assessment={a} historical={a.week !== latestWeek} />
                         </div>
                       )}
                     </li>

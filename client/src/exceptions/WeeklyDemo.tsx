@@ -42,6 +42,7 @@ export function WeeklyDemo() {
   const [seedFailed, setSeedFailed] = useState(false);
   const main = useRef<HTMLElement>(null);
   const [samplesData, setSamplesData] = useState<WeeklyRow[] | null>(null);
+  const [reviewWeek, setReviewWeek] = useState('');
   const [rows, setRows] = useState<WeeklyRow[]>([]);
   const [preview, setPreview] = useState<WeeklyPreview | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
@@ -77,6 +78,7 @@ export function WeeklyDemo() {
   const problem = preview && !isStockFile ? mappingProblem(preview.headers, mapping) : null;
   const selects = useRef<Partial<Record<WeeklyField, HTMLSelectElement | null>>>({});
   const attempts = useRef<number[]>([]);
+  const dates = [...new Set(rows.map((row) => row.week))].sort().reverse();
   const [resetCount, setResetCount] = useState(0);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -132,6 +134,7 @@ export function WeeklyDemo() {
         setPreview(null);
         return;
       }
+      setReviewWeek('');
       setRows([...rows, ...result.incoming]);
       setNotice(importReceipt('Imported', result.incoming));
       setPreview(null);
@@ -147,21 +150,38 @@ export function WeeklyDemo() {
             <ChartNoAxesColumn
               aria-hidden="true"
               strokeWidth={3}
-              className="size-8 rounded-lg bg-blue-700 p-1 text-white"
+              className="hidden sm:block size-8 rounded-lg bg-blue-700 p-1 text-white"
             />
-            <span className="text-xl font-bold tracking-tight">TillTally</span>
+            <span className="text-lg sm:text-xl font-bold tracking-tight">TillTally</span>
             <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
               Demo
             </span>
           </div>
+          {samplesData && (
+            <select
+              aria-label="Review week ending"
+              className="ml-auto max-w-full rounded-lg border border-slate-300 bg-white px-1 py-2 text-xs font-semibold text-blue-800 sm:px-3 sm:text-sm"
+              value={reviewWeek || dates[0]}
+              onChange={(event) => setReviewWeek(event.target.value)}
+            >
+              {dates.map((date, i) => (
+                <option key={date} value={date}>
+                  {i === 0 ? 'Latest' : 'View'} · {date}
+                </option>
+              ))}
+            </select>
+          )}
           <button
             type="button"
+            aria-label="Import CSV"
             disabled={!samplesData || busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+            className="inline-flex items-center gap-1 sm:gap-2 rounded-lg bg-blue-700 px-2 sm:px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
             onClick={() => weeklyInput.current?.focus()}
           >
             <Upload size={16} aria-hidden="true" />
-            Import CSV
+            <span>
+              <span className="hidden sm:inline">Import </span>CSV
+            </span>
           </button>
         </div>
       </header>
@@ -171,7 +191,10 @@ export function WeeklyDemo() {
         className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-8 sm:py-8"
       >
         {samplesData ? (
-          <ExceptionQueue rows={rows} />
+          <ExceptionQueue
+            rows={reviewWeek ? rows.filter((row) => row.week <= reviewWeek) : rows}
+            latestWeek={dates[0]}
+          />
         ) : (
           <div className="space-y-2 rounded-xl border bg-white p-4">
             <p role="status">
@@ -349,6 +372,7 @@ export function WeeklyDemo() {
                   type="button"
                   className="rounded bg-slate-900 p-2 text-white"
                   onClick={() => {
+                    setReviewWeek('');
                     setRows(
                       replaceWeek(rows, {
                         ...replacement,
@@ -421,6 +445,7 @@ export function WeeklyDemo() {
             className="underline"
             disabled={!samplesData || busy}
             onClick={() => {
+              setReviewWeek('');
               if (samplesData) setRows(samplesData);
               setResetCount((count) => count + 1);
               setReplacement(null);

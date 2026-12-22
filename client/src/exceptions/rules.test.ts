@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assess } from './rules';
+import { assess, gapLabel } from './rules';
 import type { WeeklyRow } from './weekly';
 const row: WeeklyRow = {
   sku: 'CONTROL',
@@ -47,4 +47,64 @@ test('exact margin boundary with large integer-cent products', () => {
       .severity,
     'yellow',
   );
+});
+
+test('stock priority compares rational deficits before the SKU tiebreak', () => {
+  const ranks = (a: Partial<WeeklyRow>, z: Partial<WeeklyRow>) =>
+    assess([
+      { ...row, ...z, sku: 'Z' },
+      { ...row, ...a, sku: 'A' },
+    ])
+      .filter((a) => a.severity === 'red')
+      .map((a) => a.sku);
+  assert.deepEqual(ranks({ stock: 1, shipped: 3000 }, { stock: 1, shipped: 3001 }), ['Z', 'A']);
+  assert.deepEqual(ranks({ stock: 1, shipped: 28 }, { stock: 2, shipped: 56 }), ['A', 'Z']);
+  assert.deepEqual(ranks({ stock: 0, lead: 2 }, { stock: 12 }), ['Z', 'A']);
+  assert.deepEqual(ranks({ stock: 0, shipped: 0 }, { stock: 0 }), ['Z']);
+  assert.deepEqual(ranks({ stock: 28 }, { stock: 7, lead: 1 }), []);
+});
+
+test('exposure labels do not round small deficits to zero or report unsafe units', () => {
+  const gap = (r: Partial<WeeklyRow>) => result(r).findings[0].shortfall;
+  assert.equal(gapLabel(gap({ stock: 12 })!), '4 days short · 16 units');
+  assert.equal(gapLabel(gap({ stock: 0 })!), '7 days short · 28 units');
+  assert.equal(gapLabel(gap({ stock: 4, lead: 1, shipped: 29 })!), '0.03 days short · 0.1 units');
+  assert.equal(
+    gapLabel(gap({ stock: 999, lead: 1, shipped: 6994 })!),
+    '<0.01 days short · 0.1 units',
+  );
+  assert.equal(
+    gapLabel(gap({ stock: 199, shipped: 1400, lead: 2 })!),
+    '1.01 days short · 201 units',
+  );
+  assert.equal(gapLabel(gap({ stock: 6, shipped: 7 })!), '1 day short · 1 unit');
+  assert.equal(gap({ stock: 28 }), undefined);
+  assert.equal(gap({ shipped: 0, stock: 0 }), undefined);
+  assert.doesNotMatch(gapLabel(gap({ stock: 0, lead: 1e10, shipped: 1e10 })!), /unit/);
+});
+
+test('diagnostics distinguish stale, blank, insufficient and measured zero', () => {
+  const [stock, returns, margin] = result(
+    { stock: null, lead: null, snapshot: '2026-06-12', shipped: 18, cogs: 0 },
+    { cogs: null, shipped: 19 },
+  ).findings;
+  assert.match(stock.explanation, /2026-06-14.*on-hand.*2026-06-12.*lead time/);
+  assert.match(returns.explanation, /2026-06-07 · 19 shipped.*2026-06-14 · 18 shipped/);
+  assert.match(margin.explanation, /net COGS.*2026-06-07/);
+  assert.doesNotMatch(margin.explanation, /06-14/);
+  assert.match(result({ sales: 0 }).findings[2].explanation, /Nonpositive.*2026-06-14/);
+  assert.match(result({ shipped: 0 }).findings[0].explanation, /zero shipped/);
+  assert.match(result({ shipped: 0 }).findings[0].action, /shipment record.*verified zero/);
+  assert.match(result({ snapshot: null }).findings[0].explanation, /missing snapshot date/);
+  for (const finding of assess([row])[0].findings.slice(1))
+    assert.match(finding.explanation, /No matching SKU for 2026-06-07/);
+});
+test('one red assessment retains the return warning and cost gap', () => {
+  const item = result({ stock: 0, returned: 4, cogs: null });
+  assert.equal(item.severity, 'red');
+  assert.deepEqual(
+    item.findings.map((f) => f.severity),
+    ['red', 'yellow', 'insufficient_data'],
+  );
+  assert.ok(result({ cogs: 0 }).findings.every((f) => f.severity === 'normal'));
 });

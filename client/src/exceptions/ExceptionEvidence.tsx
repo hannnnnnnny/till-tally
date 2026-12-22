@@ -1,5 +1,5 @@
-import { ruleVersion, type ProductAssessment } from './rules';
-import type { WeeklyRow } from './weekly';
+import { gapLabel, ruleVersion, type ProductAssessment } from './rules';
+import { sourceLabel, type WeeklyRow } from './weekly';
 
 function Source({ title, row }: { title: string; row?: WeeklyRow }) {
   if (!row) return <p>{title}: no matched source row.</p>;
@@ -9,7 +9,7 @@ function Source({ title, row }: { title: string; row?: WeeklyRow }) {
         {title} · {row.week}
       </h4>
       <p>
-        Matched weekly CSV row {row.row} · SKU {row.sku}
+        Matched weekly CSV row {row.row} · SKU {row.sku} · {sourceLabel(row)}
       </p>
       <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
         {Object.entries({
@@ -31,7 +31,13 @@ function Source({ title, row }: { title: string; row?: WeeklyRow }) {
     </section>
   );
 }
-export function ExceptionEvidence({ assessment: a }: { assessment: ProductAssessment }) {
+export function ExceptionEvidence({
+  assessment: a,
+  historical,
+}: {
+  assessment: ProductAssessment;
+  historical: boolean;
+}) {
   return (
     <section className="mt-4 space-y-3 border-t pt-4" aria-label={a.sku + ' evidence'}>
       <h3 className="text-lg font-semibold">{a.sku} evidence</h3>
@@ -44,15 +50,26 @@ export function ExceptionEvidence({ assessment: a }: { assessment: ProductAssess
             {f.rule} · {f.severity.replace('_', ' ')}
           </h4>
           <p>{f.explanation}</p>
-          <p>{f.action}</p>
+          {f.shortfall && a.current && (
+            <p>
+              Estimated gap · {gapLabel(f.shortfall)}. Units = {a.current.shipped} shipped ÷ 7 ×{' '}
+              {a.current.lead} lead days − {a.current.stock} on hand. Incoming stock excluded. This
+              is not an order quantity.
+            </p>
+          )}
+          <p>
+            {historical && f.rule === 'Stock cover' && f.cover !== undefined
+              ? 'Compare the dated count with delivery records for ' + a.week + '.'
+              : f.action}
+          </p>
         </div>
       ))}
       <p>
-        Cover assumes the latest week’s shipping rate continues. Returns use event dates and may
+        Cover assumes the viewed week’s shipping rate continues. Returns use event dates and may
         include units shipped in earlier weeks.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Source title="Current week" row={a.current} />
+        <Source title={historical ? 'Viewed week' : 'Current week'} row={a.current} />
         <Source title="Prior week" row={a.previous} />
       </div>
     </section>

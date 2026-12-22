@@ -1,3 +1,4 @@
+import { sourceLabel } from './weekly';
 import { ContributionBars } from './ContributionBars';
 import { ProfitMethod } from './ProfitMethod';
 import { useRef, useState } from 'react';
@@ -74,7 +75,10 @@ export function ProductEvidence({
                   {source.week}
                 </time>
                 <strong className="block text-base">{usd(amount.profit)}</strong>
-                <span className="text-xs text-slate-600">CSV row {source.row}</span>
+                <span className="text-xs text-slate-600">
+                  CSV row {source.row}
+                  <span className="block">{sourceLabel(source)}</span>
+                </span>
               </div>
             ))}
           </div>
