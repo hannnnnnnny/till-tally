@@ -1329,7 +1329,7 @@ test('a third business check opens without expanding the SKU ranking', async ({ 
     brief.getByRole('button', { name: 'Open RETURNS gross profit evidence' }),
   ).toBeVisible();
   await expect(brief.getByRole('heading', { name: /Business follow-up/ })).toBeVisible();
-  await brief.getByText('Check business totals').press('Enter');
+  await brief.getByText('Check business totals', { exact: true }).press('Enter');
   await expect(
     brief.getByText('Gross profit across all four SKUs · $500.00 → $425.00'),
   ).toBeVisible();
