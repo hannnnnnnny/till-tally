@@ -77,3 +77,28 @@ test('exposure labels do not round small deficits to zero or report unsafe units
   assert.equal(gap({ shipped: 0, stock: 0 }), undefined);
   assert.doesNotMatch(gapLabel(gap({ stock: 0, lead: 1e10, shipped: 1e10 })!), /unit/);
 });
+
+test('diagnostics distinguish stale, blank, insufficient and measured zero', () => {
+  const [stock, returns, margin] = result(
+    { stock: null, lead: null, snapshot: '2026-06-12', shipped: 18, cogs: 0 },
+    { cogs: null, shipped: 19 },
+  ).findings;
+  assert.match(stock.explanation, /2026-06-14.*on-hand.*2026-06-12.*lead time/);
+  assert.match(returns.explanation, /2026-06-07 · 19 shipped.*2026-06-14 · 18 shipped/);
+  assert.match(margin.explanation, /net COGS.*2026-06-07/);
+  assert.doesNotMatch(margin.explanation, /06-14/);
+  assert.match(result({ sales: 0 }).findings[2].explanation, /Nonpositive.*2026-06-14/);
+  assert.match(result({ shipped: 0 }).findings[0].explanation, /zero shipped/);
+  assert.match(result({ snapshot: null }).findings[0].explanation, /missing snapshot date/);
+  for (const finding of assess([row])[0].findings.slice(1))
+    assert.match(finding.explanation, /No matching SKU for 2026-06-07/);
+});
+test('one red assessment retains the return warning and cost gap', () => {
+  const item = result({ stock: 0, returned: 4, cogs: null });
+  assert.equal(item.severity, 'red');
+  assert.deepEqual(
+    item.findings.map((f) => f.severity),
+    ['red', 'yellow', 'insufficient_data'],
+  );
+  assert.ok(result({ cogs: 0 }).findings.every((f) => f.severity === 'normal'));
+});
