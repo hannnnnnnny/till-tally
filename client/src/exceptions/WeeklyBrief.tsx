@@ -90,7 +90,7 @@ function StockPriority({ item, open }: { item: ProductAssessment; open: () => vo
   const lead = item.current?.lead;
   if (cover === undefined || !lead) return null;
   return (
-    <article className="flex flex-col gap-2 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+    <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
       <h3 className="flex flex-wrap items-center gap-2 font-semibold text-rose-800">
         <PackageOpen size={18} aria-hidden="true" />
         Stock risk{' '}
@@ -162,7 +162,7 @@ export function WeeklyBrief({
   const matched = pairs.length > 0;
   const incomplete = brief.excluded.length > 0 || profit === null;
   return (
-    <section aria-label="Weekly Business Brief" className="space-y-4">
+    <section aria-label="Weekly Business Brief" className="space-y-3 sm:space-y-4">
       <header>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Weekly brief</h1>
@@ -232,12 +232,12 @@ export function WeeklyBrief({
         <ProfitMethod />
       </div>
       {(stock || lead || brief.business) && (
-        <section className="space-y-3 pt-1 text-sm">
+        <section className="space-y-2 sm:space-y-3 sm:pt-1 text-sm">
           <h2 className="text-lg font-semibold tracking-tight">Check first</h2>
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             {stock && <StockPriority item={stock} open={openStock} />}
             {lead && breakdown && (
-              <article className="flex flex-col gap-2 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
                 <h3
                   aria-label="Product follow-up"
                   className="flex flex-wrap items-center gap-2 font-semibold text-indigo-800"

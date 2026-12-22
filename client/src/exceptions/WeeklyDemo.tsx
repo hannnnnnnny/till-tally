@@ -150,9 +150,9 @@ export function WeeklyDemo() {
             <ChartNoAxesColumn
               aria-hidden="true"
               strokeWidth={3}
-              className="size-8 rounded-lg bg-blue-700 p-1 text-white"
+              className="hidden sm:block size-8 rounded-lg bg-blue-700 p-1 text-white"
             />
-            <span className="text-xl font-bold tracking-tight">TillTally</span>
+            <span className="text-lg sm:text-xl font-bold tracking-tight">TillTally</span>
             <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
               Demo
             </span>
@@ -175,11 +175,13 @@ export function WeeklyDemo() {
             type="button"
             aria-label="Import CSV"
             disabled={!samplesData || busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+            className="inline-flex items-center gap-1 sm:gap-2 rounded-lg bg-blue-700 px-2 sm:px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
             onClick={() => weeklyInput.current?.focus()}
           >
             <Upload size={16} aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">Import CSV</span>
+            <span>
+              <span className="hidden sm:inline">Import </span>CSV
+            </span>
           </button>
         </div>
       </header>
