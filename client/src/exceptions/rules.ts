@@ -36,6 +36,17 @@ function missing(rule: string, reason: string): Finding {
 function risesTenPoints(n: number, d: number, oldN: number, oldD: number) {
   return 10n * (BigInt(n) * BigInt(oldD) - BigInt(oldN) * BigInt(d)) >= BigInt(d) * BigInt(oldD);
 }
+export function gapLabel(gap: NonNullable<Finding['shortfall']>) {
+  const { numerator, shipped } = gap;
+  const days = Number(numerator) / Number(shipped);
+  const rounded = Number(days.toFixed(2));
+  const duration = days < 0.01 ? '<0.01 days' : rounded + (rounded === 1 ? ' day' : ' days');
+  if (numerator > BigInt(Number.MAX_SAFE_INTEGER)) return duration + ' short';
+  const units = Number((Number(numerator) / 7).toFixed(1));
+  return (
+    duration + ' short · ' + units.toLocaleString('en-US') + (units === 1 ? ' unit' : ' units')
+  );
+}
 function stock(r: WeeklyRow): Finding {
   const rule = 'Stock cover';
   if (r.stock === null || r.snapshot !== r.week)
@@ -49,7 +60,7 @@ function stock(r: WeeklyRow): Finding {
   const belowLead = numerator > 0n;
   let action = 'Check the next delivery date and the latest stock count.';
   if (belowLead) {
-    const gap = r.lead - cover;
+    const gap = Number(numerator) / r.shipped;
     const days = Math.round(gap);
     const duration = gap < 1 ? 'less than a day' : `about ${days} ${days === 1 ? 'day' : 'days'}`;
     action =
