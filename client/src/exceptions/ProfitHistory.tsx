@@ -1,3 +1,4 @@
+import { sourceLabel } from './weekly';
 import type { weeklyBrief } from './brief';
 import { historyLabel, usd } from './briefText';
 
@@ -26,7 +27,10 @@ export function ProfitHistory({ pair, selected }: { pair: Pair; selected: boolea
             <span>
               <span className="sr-only">Week ending </span>
               <time dateTime={source.week}>{source.week}</time>
-              <span className="block text-slate-600">CSV row {source.row}</span>
+              <span className="block text-slate-600">
+                CSV row {source.row}
+                <span className="block">{sourceLabel(source)}</span>
+              </span>
             </span>
             <span className="text-right">
               <span className="sr-only">Gross profit </span>
