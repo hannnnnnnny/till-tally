@@ -31,7 +31,13 @@ function Source({ title, row }: { title: string; row?: WeeklyRow }) {
     </section>
   );
 }
-export function ExceptionEvidence({ assessment: a }: { assessment: ProductAssessment }) {
+export function ExceptionEvidence({
+  assessment: a,
+  historical,
+}: {
+  assessment: ProductAssessment;
+  historical: boolean;
+}) {
   return (
     <section className="mt-4 space-y-3 border-t pt-4" aria-label={a.sku + ' evidence'}>
       <h3 className="text-lg font-semibold">{a.sku} evidence</h3>
@@ -51,7 +57,11 @@ export function ExceptionEvidence({ assessment: a }: { assessment: ProductAssess
               is not an order quantity.
             </p>
           )}
-          <p>{f.action}</p>
+          <p>
+            {historical && f.rule === 'Stock cover' && f.cover !== undefined
+              ? 'Compare the dated count with delivery records for ' + a.week + '.'
+              : f.action}
+          </p>
         </div>
       ))}
       <p>
@@ -59,7 +69,7 @@ export function ExceptionEvidence({ assessment: a }: { assessment: ProductAssess
         include units shipped in earlier weeks.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Source title="Current week" row={a.current} />
+        <Source title={historical ? 'Viewed week' : 'Current week'} row={a.current} />
         <Source title="Prior week" row={a.previous} />
       </div>
     </section>

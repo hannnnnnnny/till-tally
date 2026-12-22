@@ -133,7 +133,7 @@ function WeeklyReview({
                       </button>
                       {active?.sku === a.sku && (
                         <div className="px-4 pb-4">
-                          <ExceptionEvidence assessment={a} />
+                          <ExceptionEvidence assessment={a} historical={a.week !== latestWeek} />
                         </div>
                       )}
                     </li>

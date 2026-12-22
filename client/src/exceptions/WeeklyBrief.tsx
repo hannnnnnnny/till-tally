@@ -85,7 +85,15 @@ function Metric({
   );
 }
 
-function StockPriority({ item, open }: { item: ProductAssessment; open: () => void }) {
+function StockPriority({
+  item,
+  open,
+  historical,
+}: {
+  item: ProductAssessment;
+  open: () => void;
+  historical: boolean;
+}) {
   const { cover, shortfall } = item.findings.find((f) => f.severity === 'red') ?? {};
   const lead = item.current?.lead;
   if (cover === undefined || !lead) return null;
@@ -98,7 +106,9 @@ function StockPriority({ item, open }: { item: ProductAssessment; open: () => vo
           {item.sku}
         </span>
       </h3>
-      <p className="text-lg font-semibold tracking-tight">Check the next delivery date</p>
+      <p className="text-lg font-semibold tracking-tight">
+        {historical ? 'Review delivery records' : 'Check the next delivery date'}
+      </p>
       <div>
         <div className="mb-2 flex flex-wrap justify-between gap-1 text-sm text-slate-600">
           <span>
@@ -138,11 +148,11 @@ export function WeeklyBrief({
   assessments: ProductAssessment[];
   stock?: ProductAssessment;
   openStock: () => void;
-  latestWeek?: string;
+  latestWeek: string;
 }) {
   const [first] = assessments;
   if (!first) return null;
-  const historical = !!latestWeek && first.week !== latestWeek;
+  const historical = first.week !== latestWeek;
   const brief = weeklyBrief(assessments);
   const { breakdown, pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } =
     brief;
@@ -232,7 +242,7 @@ export function WeeklyBrief({
         <section className="space-y-2 sm:space-y-3 sm:pt-1 text-sm">
           <h2 className="text-lg font-semibold tracking-tight">Check first</h2>
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            {stock && <StockPriority item={stock} open={openStock} />}
+            {stock && <StockPriority historical={historical} item={stock} open={openStock} />}
             {lead && breakdown && (
               <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
                 <h3

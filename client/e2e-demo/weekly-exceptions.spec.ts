@@ -1383,6 +1383,11 @@ test('review follows the chosen Sunday without borrowing later rows or changing 
   await expect(summary).not.toHaveValue(/2026-07-05|change/);
   await picker.press('ArrowDown');
   await expect(brief).toContainText('Viewing 2026-06-14');
+  await expect(brief).toContainText('Review delivery records');
+  await brief.getByRole('button', { name: 'Stock evidence for STOCK' }).press('Enter');
+  const past = page.getByRole('region', { name: 'STOCK evidence' });
+  await expect(past).toContainText('delivery records for 2026-06-14');
+  await expect(past).not.toContainText('stock is on the way');
   await expect(brief.getByRole('definition').last()).toContainText('Viewed week $540.00');
   await copy.press('Enter');
   await expect(summary).toHaveValue(/2026-06-07 → 2026-06-14.*\nStock risk · STOCK/);
