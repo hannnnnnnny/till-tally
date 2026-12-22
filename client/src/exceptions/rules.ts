@@ -42,14 +42,22 @@ function risesTenPoints(n: number, d: number, oldN: number, oldD: number) {
 }
 export function gapLabel(gap: NonNullable<Finding['shortfall']>) {
   const { numerator, shipped } = gap;
-  const days = Number(numerator) / Number(shipped);
-  const rounded = Number(days.toFixed(2));
-  const duration = days < 0.01 ? '<0.01 days' : rounded + (rounded === 1 ? ' day' : ' days');
+  // Round only the displayed estimate, including exact half steps such as 1.005 days.
+  const hundredths = (100n * numerator + shipped / 2n) / shipped;
+  const days = hundredths / 100n;
+  const fraction = String(hundredths % 100n)
+    .padStart(2, '0')
+    .replace(/0+$/, '');
+  const duration =
+    numerator * 100n < shipped
+      ? '<0.01 days'
+      : days.toLocaleString('en-US') +
+        (fraction ? '.' + fraction : '') +
+        (hundredths === 100n ? ' day' : ' days');
   if (numerator > BigInt(Number.MAX_SAFE_INTEGER)) return duration + ' short';
-  const units = Number((Number(numerator) / 7).toFixed(1));
-  return (
-    duration + ' short · ' + units.toLocaleString('en-US') + (units === 1 ? ' unit' : ' units')
-  );
+  const tenths = (numerator * 10n + 3n) / 7n;
+  const units = (tenths / 10n).toLocaleString('en-US') + (tenths % 10n ? '.' + (tenths % 10n) : '');
+  return duration + ' short · ' + units + (tenths === 10n ? ' unit' : ' units');
 }
 function stock(r: WeeklyRow): Finding {
   const rule = 'Stock cover';

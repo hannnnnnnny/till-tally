@@ -73,6 +73,11 @@ test('exposure labels do not round small deficits to zero or report unsafe units
     gapLabel(gap({ stock: 999, lead: 1, shipped: 6994 })!),
     '<0.01 days short · 0.1 units',
   );
+  assert.equal(
+    gapLabel(gap({ stock: 199, shipped: 1400, lead: 2 })!),
+    '1.01 days short · 201 units',
+  );
+  assert.equal(gapLabel(gap({ stock: 6, shipped: 7 })!), '1 day short · 1 unit');
   assert.equal(gap({ stock: 28 }), undefined);
   assert.equal(gap({ shipped: 0, stock: 0 }), undefined);
   assert.doesNotMatch(gapLabel(gap({ stock: 0, lead: 1e10, shipped: 1e10 })!), /unit/);
