@@ -356,3 +356,21 @@ test('stabilized requires three measured weeks and a real decline before a flat 
   assert.equal(historyCase(24, 25, null), null);
   assert.ok(compare(latest()).pairs.every((p) => !p.history));
 });
+
+test('handoff reports missing earlier cost with its own line while keeping measured zeros', () => {
+  const items = assess([...period('2026-06-07', { cogs: null, row: 12 }), ...latest({ cogs: 0 })]);
+  const copy = summaryText(
+    weeklyBrief(items),
+    currentTotals(items),
+    items[0].priorWeek,
+    items[0].week,
+  );
+  assert.match(copy, /4\/4 SKUs matched/);
+  assert.match(copy, /Gross profit change Unavailable/);
+  assert.ok(copy.includes('STOCK 2026-06-07 (CSV row 12)'));
+  assert.doesNotMatch(copy, /2026-06-14 \(CSV row/);
+  assert.ok(handoff(latest()).includes('Gross profit change $0.00'));
+  const only = handoff(period('2026-06-21', { sales: 0, cogs: 0 }).slice(0, 1));
+  assert.ok(only.includes('Net sales $0.00 · Gross profit $0.00'));
+  assert.doesNotMatch(only, /Unavailable|CSV row/);
+});
