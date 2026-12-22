@@ -1,10 +1,11 @@
-import type { WeeklyRow } from './weekly';
+import { sourceLabel, type WeeklyRow } from './weekly';
 export function WeekSources({ rows }: { rows: WeeklyRow[] }) {
   const weeks = new Map<string, { count: number; source: string }>();
   for (const row of rows) {
-    const week = weeks.get(row.week) ?? { count: 0, source: 'Session import' };
+    const label = sourceLabel(row);
+    const week = weeks.get(row.week) ?? { count: 0, source: label };
     week.count++;
-    if (row.source) week.source = row.source;
+    if (week.source !== label) week.source = 'Session correction + import';
     weeks.set(row.week, week);
   }
   const dates = [...weeks.keys()].sort().reverse();

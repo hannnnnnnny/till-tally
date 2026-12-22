@@ -1,5 +1,5 @@
 import { gapLabel, ruleVersion, type ProductAssessment } from './rules';
-import type { WeeklyRow } from './weekly';
+import { sourceLabel, type WeeklyRow } from './weekly';
 
 function Source({ title, row }: { title: string; row?: WeeklyRow }) {
   if (!row) return <p>{title}: no matched source row.</p>;
@@ -9,7 +9,7 @@ function Source({ title, row }: { title: string; row?: WeeklyRow }) {
         {title} · {row.week}
       </h4>
       <p>
-        Matched weekly CSV row {row.row} · SKU {row.sku}
+        Matched weekly CSV row {row.row} · SKU {row.sku} · {sourceLabel(row)}
       </p>
       <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
         {Object.entries({
@@ -55,7 +55,7 @@ export function ExceptionEvidence({ assessment: a }: { assessment: ProductAssess
         </div>
       ))}
       <p>
-        Cover assumes the latest week’s shipping rate continues. Returns use event dates and may
+        Cover assumes the viewed week’s shipping rate continues. Returns use event dates and may
         include units shipped in earlier weeks.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">

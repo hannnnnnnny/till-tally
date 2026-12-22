@@ -17,6 +17,7 @@ export const catalog = ['STOCK', 'RETURNS', 'UNKNOWN', 'CONTROL'];
 export type WeeklyRow = ReturnType<typeof readRow> & {
   source?: 'Starting sample' | 'Session correction';
 };
+export const sourceLabel = (row: WeeklyRow) => row.source ?? 'Session import';
 export class WeeklyFieldError extends Error {
   constructor(
     readonly field: WeeklyField,
