@@ -1478,3 +1478,34 @@ test('appended rows keep their own provenance beside a corrected subset', async 
     );
   }
 });
+
+test('stale counts, zero velocity and too few shipments explain separate limits', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const [header, stock, returns, unknown, control] = (await readFile(sample, 'utf8'))
+    .trim()
+    .split('\n');
+  await submitWeekly(
+    page,
+    [
+      header,
+      stock.replace('40,2026-06-21', '0,2026-06-20'),
+      returns.replace(',28,', ',0,'),
+      unknown.replace(',28,', ',19,'),
+      control,
+    ].join('\n'),
+  );
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(page.getByRole('button', { name: /Stock evidence for/ })).toHaveCount(0);
+  for (const [sku, reason] of [
+    ['STOCK', 'snapshot dated 2026-06-20'],
+    ['RETURNS', 'zero shipped units'],
+    ['UNKNOWN', '2026-06-21 · 19 shipped'],
+  ]) {
+    await queue.getByRole('button', { name: new RegExp('^' + sku + ' ·') }).press('Enter');
+    const panel = queue.getByRole('region', { name: sku + ' evidence' });
+    await expect(panel).toContainText(reason);
+    await expect(panel).not.toContainText('Estimated gap');
+  }
+});
