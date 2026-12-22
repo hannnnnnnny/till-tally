@@ -1337,3 +1337,23 @@ test('a third business check opens without expanding the SKU ranking', async ({ 
   await applyWeek(page, '07-05', [['STOCK', 500, 475, 12]]);
   await expect(brief).not.toContainText('Business follow-up');
 });
+
+test('flat after a decline is stabilized in the comparison, without a new action', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  for (const day of ['06-21', '06-28', '07-05'])
+    await applyWeek(page, day, [['STOCK', 500, day === '06-21' ? 499 : 501], ...usual.slice(1)]);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  await brief.getByText('Compare SKUs and check the calculation').press('Enter');
+  const item = brief.getByRole('rowgroup', { name: 'STOCK weekly comparison' });
+  await expect(item.getByText(/Stabilized/)).toBeVisible();
+  await expect(item.getByRole('listitem')).toHaveText([
+    /2026-06-21.*\$1\.00/,
+    /2026-06-28.*−\$1\.00.*−\$2\.00/,
+    /2026-07-05.*−\$1\.00.*\$0\.00/,
+  ]);
+  await expect(brief).not.toContainText('Recovering');
+  await expect(brief).not.toContainText('Product follow-up');
+  await expect(brief.getByText(/Stabilized/)).toHaveCount(1);
+});
