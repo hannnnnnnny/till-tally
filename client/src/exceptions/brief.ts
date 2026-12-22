@@ -1,4 +1,4 @@
-import { catalog, type WeeklyRow } from './weekly';
+import { sourceLabel, catalog, type WeeklyRow } from './weekly';
 import type { ProductAssessment } from './rules';
 
 const cents = (value: number) => BigInt(Math.round(value * 100));
@@ -81,7 +81,15 @@ function profitHistory(
     return {
       kind: 'limited',
       reason:
-        'Missing net COGS for ' + item.sku + ' on ' + earlierWeek + ' (row ' + earlier.row + ').',
+        'Missing net COGS for ' +
+        item.sku +
+        ' on ' +
+        earlierWeek +
+        ' (row ' +
+        earlier.row +
+        ') · ' +
+        sourceLabel(earlier) +
+        '.',
     } as const;
   const before = prior.profit - first;
   const latest = now.profit - prior.profit;

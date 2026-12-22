@@ -1,4 +1,4 @@
-import type { WeeklyRow } from './weekly';
+import { sourceLabel, type WeeklyRow } from './weekly';
 
 export const ruleVersion = 1;
 export type Severity = 'red' | 'yellow' | 'insufficient_data' | 'normal';
@@ -144,7 +144,7 @@ function margin(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
       'Missing net COGS · ' +
         [p, r]
           .filter((row) => row.cogs === null)
-          .map((row) => row.week + ' (row ' + row.row + ')')
+          .map((row) => row.week + ' (row ' + row.row + ') · ' + sourceLabel(row))
           .join(', ') +
         '.',
       'Verify net cost records. Use zero only when measured.',

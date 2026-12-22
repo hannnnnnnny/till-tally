@@ -1,3 +1,4 @@
+import { sourceLabel } from './weekly';
 import { BusinessBridge } from './BusinessBridge';
 import { ProfitMethod } from './ProfitMethod';
 import {
@@ -195,7 +196,7 @@ export function WeeklyBrief({
                 {brief.missingCosts.map((row) => (
                   <li key={row.sku + row.week}>
                     {row.sku} · {row.week === first.week ? 'Latest' : 'Earlier'} {row.week} · row{' '}
-                    {row.row}
+                    {row.row} · {sourceLabel(row)}
                   </li>
                 ))}
               </ul>
@@ -316,6 +317,10 @@ export function WeeklyBrief({
                     Rows {p.previous.row} → {p.current.row} · Discounted sales {usd(p.prior.sales)}{' '}
                     → {usd(p.now.sales)} · Refunds {usd(p.prior.refunds)} → {usd(p.now.refunds)} ·
                     Net cost of goods {usd(p.prior.cost)} → {usd(p.now.cost)}
+                    <p className="text-xs">
+                      {p.previous.week} · {sourceLabel(p.previous)} → {p.current.week} ·{' '}
+                      {sourceLabel(p.current)}
+                    </p>
                     <ProfitHistory pair={p} selected={p === lead} />
                   </td>
                 </tr>
