@@ -74,6 +74,8 @@ export function historyLabel(history: History) {
       return 'Repeat decline · Gross profit fell two weeks in a row.';
     case 'new':
       return 'New decline · Gross profit was flat or up the week before.';
+    case 'stabilized':
+      return 'Stabilized · Gross profit held flat after a decline.';
     case 'recovering':
       return 'Recovering · Gross profit rose after a decline.';
     case 'limited':

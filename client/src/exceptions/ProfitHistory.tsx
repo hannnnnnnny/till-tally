@@ -6,7 +6,11 @@ type Pair = ReturnType<typeof weeklyBrief>['pairs'][number];
 
 export function ProfitHistory({ pair, selected }: { pair: Pair; selected: boolean }) {
   const { history, sku } = pair;
-  if (!history || history.kind === 'limited' || (!selected && history.kind !== 'recovering'))
+  if (
+    !history ||
+    history.kind === 'limited' ||
+    (!selected && history.kind !== 'recovering' && history.kind !== 'stabilized')
+  )
     return null;
   return (
     <div className="mt-3 rounded-md bg-slate-50 p-2 text-slate-900">
