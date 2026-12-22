@@ -1,10 +1,14 @@
 # Weekly retail exceptions demo
 
-Open the [synthetic demo](https://hannnnnnnny.github.io/till-tally/) or watch the [31-second independent walkthrough](https://hannnnnnnny.github.io/till-tally/verification/weekly-exceptions.mp4).
+Open the [synthetic demo](https://hannnnnnnny.github.io/till-tally/#/exceptions) or watch the [31-second independent walkthrough](https://hannnnnnnny.github.io/till-tally/verification/weekly-exceptions.mp4).
 
 The guest workspace opens with four synthetic SKUs over two weeks. STOCK has 12 units and ships 4 per day, giving 3 estimated days of cover against a 7-day lead time. RETURNS rose from 0/28 to 4/28. UNKNOWN lacks supplier lead time. CONTROL meets the normal criteria and stays out of the queue.
 
-Open a product to check the arithmetic and matched CSV rows. Download the next synthetic week and import it. The mapping stays in this tab for subsequent weekly uploads. The importer checks the whole file before changing any rows. Reset restores the eight seeded rows. Reloading also clears guest changes.
+Use the date selector to review an earlier Sunday. The brief, queue and copied summary follow the selected week. **Latest** returns to the newest loaded week. Importing a new week, confirming a correction or resetting the demo also returns to the latest date.
+
+Open a product to check its arithmetic, CSV line and source. **Starting sample** identifies seeded rows. **Session import** identifies additions and **Session correction** identifies confirmed replacements. The progress count separates consecutive dates from dates with all four SKUs. If a week is partial, add only the listed missing products for that date.
+
+Try another week. Download the next synthetic week and import it. The mapping stays in this tab for subsequent weekly uploads. The importer checks the whole file before changing any rows. Reset restores the eight seeded rows. Reloading also clears guest changes.
 
 The walkthrough was recorded from an isolated build by the independent reviewer. The mobile check used a separate 375 × 812 guest. Coverage includes keyboard access, mapping reuse, atomic rejection, cross-guest isolation and file limits. The [milestone tracker](https://github.com/hannnnnnnny/till-tally/issues/238) links the individual PRs, CI and published-browser result.
 
@@ -23,7 +27,7 @@ A correction must cover exactly the SKUs already saved for that date. The compar
 
 ## Weekly Business Brief · Playbook v2
 
-**Did we sell more but earn less?** Compare the two seven-day UTC periods ending on the latest Sunday in the weekly CSV history and the Sunday immediately before it. “Sell more” means higher net sales in USD. “Earn less” means lower gross profit dollars. The separate margin rule measures a percentage. Use the [weekly metric contract](exception-metric-contract.md) and the earlier → later row numbers in **Compare SKUs and check the calculation** to trace each change.
+**Did we sell more but earn less?** Compare the two seven-day UTC periods ending on the selected Sunday (latest by default) and the Sunday immediately before it. “Sell more” means higher net sales in USD. “Earn less” means lower gross profit dollars. The separate margin rule measures a percentage. Use the [weekly metric contract](exception-metric-contract.md) and the earlier → later row numbers in **Compare SKUs and check the calculation** to trace each change.
 
 - Sales already include discounts. Subtract merchandise refunds recorded during the period once. Returned unit counts feed the returns rule separately. A refund can relate to an earlier sale, so the comparison stays provisional. The CSV supplies neither a closed returns window nor order cohorts.
 - Subtract net cost of goods sold from net sales. The cost already accounts for reversals on returns. Tax and shipping are excluded. Fees and operating expenses are unavailable, so net profit cannot be calculated. The data has no campaign assignment or counterfactual for measuring promotion impact.
@@ -32,7 +36,7 @@ A correction must cover exactly the SKUs already saved for that date. The compar
 - If net sales rise and gross profit falls materially, review the largest product loss even without a product warning. With flat or falling net sales and a material decline, open **Check business totals** to reconcile the change across all four products.
 - Outside the higher-sales review, the product follow-up picks the largest loss with its own yellow returns or margin finding. A red stock finding still comes first in the queue. Open the named product’s evidence to focus its source rows without changing the ranking.
 - For either scope, add later minus earlier discounted sales, earlier minus later refunds, and earlier minus later net COGS. Check the most negative contribution first, including ties. These amounts explain the arithmetic. They cannot establish a promotion effect or a supplier price change.
-- **Copy weekly summary** writes the dates, supported changes or latest totals, applicable checks and missing inputs as plain text to your clipboard. If clipboard access fails, select the text manually. No file rows are copied or sent. Opening a new reporting week closes prior evidence.
+- **Copy weekly summary** writes the dates, supported changes or latest totals, applicable checks and missing inputs as plain text to your clipboard. If clipboard access fails, select the text manually. Missing costs include the SKU, date and CSV row number. Raw rows and filenames stay out of the summary. Opening a new reporting week closes prior evidence.
 
 ### Is this product’s gross profit falling again?
 
@@ -42,7 +46,7 @@ Open a fresh signed-out guest. Under **Product follow-up**, the two starting wee
 2. Import [June 28](../sample-data/weekly-history/week-2026-06-28.csv).
 3. Import [July 5](../sample-data/weekly-history/week-2026-07-05.csv).
 
-STOCK shows **Repeat decline**. Press Enter on **Open STOCK gross profit evidence**. The three Sundays show $114 → $90 → $40, changes of −$24 and −$50. Each amount refers to row 2 of its own weekly CSV. The red stock alert still opens separately. In the comparison, RETURNS shows **Recovering** for $115 → $100 → $120. A rise after a decline is a direction of change, not a prediction.
+STOCK shows **Repeat decline**. Press Enter on **Open STOCK gross profit evidence**. The three Sundays show $114 → $90 → $40, changes of −$24 and −$50. Each amount refers to row 2 of its own weekly CSV. The red stock alert still opens separately. In the comparison, RETURNS shows **Recovering** for $115 → $100 → $120. **Stabilized** means gross profit fell and then stayed equal to the cent. For example, $1 → −$1 → −$1 qualifies. Flat profit across all three weeks and missing earlier costs produce no such label. These labels describe past figures only.
 
 Change the June 21 STOCK cost from 166 to 200 and reselect that week. Cancel once to keep the old figures. After confirmation the series becomes $80 → $90 → $40. **New decline** means the first change was flat or positive. The current −$50 check stays the same. **Copy weekly summary** includes the two signed changes for a supported product check.
 
