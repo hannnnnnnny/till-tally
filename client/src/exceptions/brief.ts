@@ -68,9 +68,11 @@ function profitHistory(
   prior: Amounts,
   now: Amounts,
 ) {
-  if (prior.profit === null || now.profit === null || now.profit === prior.profit) return null;
+  if (prior.profit === null || now.profit === null) return null;
+  const flat = now.profit === prior.profit;
   const { earlier, earlierWeek, hasEarlierWeek } = item;
   if (!earlier) {
+    if (flat) return null;
     const reason = hasEarlierWeek
       ? 'No ' + item.sku + ' row for ' + earlierWeek + '.'
       : 'No weekly rows for ' + earlierWeek + '.';
@@ -78,24 +80,31 @@ function profitHistory(
   }
   const first = amounts(earlier).profit;
   if (first === null)
-    return {
-      kind: 'limited',
-      reason:
-        'Missing net COGS for ' +
-        item.sku +
-        ' on ' +
-        earlierWeek +
-        ' (row ' +
-        earlier.row +
-        ') · ' +
-        sourceLabel(earlier) +
-        '.',
-    } as const;
+    return flat
+      ? null
+      : ({
+          kind: 'limited',
+          reason:
+            'Missing net COGS for ' +
+            item.sku +
+            ' on ' +
+            earlierWeek +
+            ' (row ' +
+            earlier.row +
+            ') · ' +
+            sourceLabel(earlier) +
+            '.',
+        } as const);
   const before = prior.profit - first;
   const latest = now.profit - prior.profit;
-  if (latest > 0n && before >= 0n) return null;
-  const kind: 'repeat' | 'new' | 'recovering' =
-    latest > 0n ? 'recovering' : before < 0n ? 'repeat' : 'new';
+  if (latest >= 0n && before >= 0n) return null;
+  const kind: 'repeat' | 'new' | 'recovering' | 'stabilized' = flat
+    ? 'stabilized'
+    : latest > 0n
+      ? 'recovering'
+      : before < 0n
+        ? 'repeat'
+        : 'new';
   return {
     kind,
     points: [

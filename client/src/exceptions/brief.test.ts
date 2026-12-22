@@ -242,7 +242,7 @@ test('profit directions use cents, with recovery only on an actual increase afte
   assert.equal(historyCase(25, 26)?.kind, 'new');
   assert.equal(historyCase(26, 26)?.kind, 'new');
   assert.equal(historyCase(24, 24.99)?.kind, 'recovering');
-  assert.equal(historyCase(24, 25), null);
+  assert.equal(historyCase(24, 25)?.kind, 'stabilized');
   assert.equal(historyCase(26, 24), null);
   assert.equal(historyCase(0, 55)?.kind, 'repeat');
   assert.equal(historyCase(55, 70, 60)?.kind, 'repeat');
