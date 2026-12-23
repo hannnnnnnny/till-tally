@@ -1,3 +1,4 @@
+import { rateText } from './rates';
 import { sourceLabel } from './weekly';
 import { BusinessBridge } from './BusinessBridge';
 import { ProfitMethod } from './ProfitMethod';
@@ -157,6 +158,7 @@ export function WeeklyBrief({
   const { breakdown, pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } =
     brief;
   const lead = brief.followUp;
+  const { returnCheck } = brief;
   const latest = currentTotals(assessments);
   const summary = summaryText(brief, latest, first.priorWeek, first.week, stock, latestWeek);
   const businessAction = brief.business && (
@@ -238,7 +240,7 @@ export function WeeklyBrief({
         <p>Provisional · Refunds may relate to earlier sales.</p>
         <ProfitMethod />
       </div>
-      {(stock || lead || brief.business) && (
+      {(stock || lead || brief.business || returnCheck) && (
         <section className="space-y-2 sm:space-y-3 sm:pt-1 text-sm">
           <h2 className="text-lg font-semibold tracking-tight">Check first</h2>
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
@@ -294,6 +296,19 @@ export function WeeklyBrief({
             )}
             {!(stock && lead) && businessAction}
           </div>
+          {returnCheck && (
+            <button
+              type="button"
+              onClick={() => openEvidence(returnCheck.sku)}
+              className="flex w-full flex-wrap items-center gap-x-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-sm font-semibold text-amber-950"
+            >
+              <span>Check recorded returns · {returnCheck.sku}</span>
+              <span className="ml-auto tabular-nums">
+                {rateText(returnCheck.rates.change, true)}
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
           {stock && lead && brief.business && (
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 rounded-xl border border-slate-200 bg-white px-4">
               <h3 className="font-semibold">Business follow-up · {check(brief.business)}</h3>
