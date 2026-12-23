@@ -66,7 +66,6 @@ function WeeklyReview({
       severity: s,
       items: assessments.filter((a) => a.severity === s),
     }));
-  const stock = groups.find((group) => group.severity === 'red')?.items[0];
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   function openEvidence(sku: string) {
     const node = buttons.current.get(sku);
@@ -88,12 +87,7 @@ function WeeklyReview({
     .join(' · ');
   return (
     <>
-      <WeeklyBrief
-        latestWeek={latestWeek}
-        assessments={assessments}
-        stock={stock}
-        openEvidence={openEvidence}
-      />
+      <WeeklyBrief latestWeek={latestWeek} assessments={assessments} openEvidence={openEvidence} />
       <section aria-label="Prioritized exceptions" className="space-y-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">
           <h2 className="text-lg font-semibold tracking-tight text-slate-900">Exceptions</h2>

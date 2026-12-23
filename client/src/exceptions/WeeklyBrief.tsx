@@ -142,12 +142,10 @@ function StockPriority({
 
 export function WeeklyBrief({
   assessments,
-  stock,
   openEvidence,
   latestWeek,
 }: {
   assessments: ProductAssessment[];
-  stock?: ProductAssessment;
   openEvidence: (sku: string) => void;
   latestWeek: string;
 }) {
@@ -157,6 +155,7 @@ export function WeeklyBrief({
   const brief = weeklyBrief(assessments);
   const { breakdown, pairs, currentProfit, previousProfit, currentNet, previousNet, net, profit } =
     brief;
+  const [stock, ...otherRisks] = brief.stockRisks;
   const lead = brief.followUp;
   const { returnCheck } = brief;
   const latest = currentTotals(assessments);
@@ -296,6 +295,28 @@ export function WeeklyBrief({
             )}
             {!(stock && lead) && businessAction}
           </div>
+          {otherRisks.length > 0 && (
+            <div
+              className="flex flex-wrap items-center gap-2 text-sm"
+              role="group"
+              aria-label="Other stock risks"
+            >
+              <strong>
+                {otherRisks.length} more stock {otherRisks.length === 1 ? 'risk' : 'risks'}
+              </strong>
+              {otherRisks.map((item) => (
+                <button
+                  type="button"
+                  key={item.sku}
+                  aria-label={'Stock evidence for ' + item.sku}
+                  onClick={() => openEvidence(item.sku)}
+                  className="rounded-lg border border-rose-200 bg-white px-3 py-2 font-semibold text-rose-800 underline"
+                >
+                  {item.sku}
+                </button>
+              ))}
+            </div>
+          )}
           {returnCheck && (
             <button
               type="button"

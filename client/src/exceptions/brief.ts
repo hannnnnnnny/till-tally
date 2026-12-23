@@ -204,6 +204,7 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
         )
       : null;
   return {
+    stockRisks: assessments.filter((item) => item.severity === 'red'),
     returnCheck: returnPriority(assessments, followUp?.sku),
     equalLosses,
     bridge,
