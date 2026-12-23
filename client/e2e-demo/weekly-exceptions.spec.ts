@@ -1559,6 +1559,9 @@ test('profitable week keeps independent returns and both stock shortcuts', async
   await expect(brief).toContainText('+$25.00');
   await expect(brief).not.toContainText('Product follow-up');
   await expect(brief).toContainText('1 more stock risk');
+  await expect(brief.getByRole('group', { name: 'Other stock risks' })).toContainText(
+    'Est. 1 day short · 4 units',
+  );
   const outcomes = [
     ['Stock evidence for STOCK', 'STOCK'],
     ['Stock evidence for CONTROL', 'CONTROL'],

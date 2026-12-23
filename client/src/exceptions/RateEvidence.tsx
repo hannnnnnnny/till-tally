@@ -63,8 +63,8 @@ export function RateEvidence({
       ))}
       {!margin && (
         <p className="mt-2 text-slate-600">
-          Recorded returns may come from earlier shipments. The rate can exceed 100% because the
-          weeks do not track a single order cohort.
+          Returns count when recorded. They can come from earlier shipments, so the rate can exceed
+          100%.
         </p>
       )}
     </div>

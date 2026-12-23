@@ -312,42 +312,57 @@ export function WeeklyBrief({
               </article>
             )}
             {!(stock && lead) && businessAction}
+            {(otherRisks.length > 0 || returnCheck) && (
+              <div
+                className={
+                  'space-y-2 sm:space-y-3 ' +
+                  ((stock && lead) || (brief.business && (stock || lead)) ? 'sm:col-span-2' : '')
+                }
+              >
+                {otherRisks.length > 0 && (
+                  <div
+                    className="rounded-xl border border-slate-200 bg-white p-3 text-sm sm:p-4"
+                    role="group"
+                    aria-label="Other stock risks"
+                  >
+                    <strong>
+                      {otherRisks.length} more stock {otherRisks.length === 1 ? 'risk' : 'risks'}
+                    </strong>
+                    {otherRisks.map((item) => {
+                      const gap = item.findings.find((f) => f.shortfall)?.shortfall;
+                      return (
+                        <button
+                          type="button"
+                          key={item.sku}
+                          aria-label={'Stock evidence for ' + item.sku}
+                          onClick={() => openEvidence(item.sku)}
+                          className="mt-1 flex w-full flex-wrap items-center justify-between gap-1 py-2 text-left font-semibold text-rose-800"
+                        >
+                          <span className="underline">{item.sku}</span>
+                          {gap && (
+                            <span className="text-xs tabular-nums">Est. {gapLabel(gap)}</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {returnCheck && (
+                  <button
+                    type="button"
+                    onClick={() => openEvidence(returnCheck.sku)}
+                    className="flex w-full items-center gap-x-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 sm:p-4 text-left text-sm font-semibold text-amber-950"
+                  >
+                    <span>Check recorded returns · {returnCheck.sku}</span>
+                    <span className="ml-auto shrink-0 tabular-nums">
+                      {rateText(returnCheck.rates.change, true)}
+                    </span>
+                    <ArrowRight className="hidden sm:block" size={16} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-          {otherRisks.length > 0 && (
-            <div
-              className="flex flex-wrap items-center gap-2 text-sm"
-              role="group"
-              aria-label="Other stock risks"
-            >
-              <strong>
-                {otherRisks.length} more stock {otherRisks.length === 1 ? 'risk' : 'risks'}
-              </strong>
-              {otherRisks.map((item) => (
-                <button
-                  type="button"
-                  key={item.sku}
-                  aria-label={'Stock evidence for ' + item.sku}
-                  onClick={() => openEvidence(item.sku)}
-                  className="rounded-lg border border-rose-200 bg-white px-3 py-2 font-semibold text-rose-800 underline"
-                >
-                  {item.sku}
-                </button>
-              ))}
-            </div>
-          )}
-          {returnCheck && (
-            <button
-              type="button"
-              onClick={() => openEvidence(returnCheck.sku)}
-              className="flex w-full items-center gap-x-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-sm font-semibold text-amber-950"
-            >
-              <span>Check recorded returns · {returnCheck.sku}</span>
-              <span className="ml-auto shrink-0 tabular-nums">
-                {rateText(returnCheck.rates.change, true)}
-              </span>
-              <ArrowRight className="hidden sm:block" size={16} aria-hidden="true" />
-            </button>
-          )}
           {stock && lead && brief.business && (
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 rounded-xl border border-slate-200 bg-white px-4">
               <h3 className="font-semibold">Business follow-up · {check(brief.business)}</h3>
