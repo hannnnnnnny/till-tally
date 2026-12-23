@@ -108,9 +108,9 @@ test('sample recovery exports the missing fixture rows only for the specified da
   const saved = readWeek(preview(stock), mapping);
   const recovered = weeklyPreview(subset);
   assert.equal(planWeek(saved, recovered, mapping).kind, 'append');
-  assert.equal(
-    planWeek([...saved, readWeek(recovered, mapping)[0]], recovered, mapping).kind,
-    'unchanged',
+  assert.throws(
+    () => planWeek([...saved, readWeek(recovered, mapping)[0]], recovered, mapping),
+    /Duplicate RETURNS/,
   );
   assert.throws(() => planWeek(saved, weeklyPreview(file), mapping), /Duplicate/);
 });
