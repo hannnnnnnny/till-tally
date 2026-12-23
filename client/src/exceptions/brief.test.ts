@@ -389,3 +389,27 @@ test('returns rank by exact movement independent of gross profit and red priorit
   assert.equal(compare(latest()).returnCheck, undefined);
   assert.equal(weeklyBrief(assess([])).returnCheck, undefined);
 });
+
+test('handoff prioritizes risks then records independent returns in the viewed period', () => {
+  const rows = latest({ stock: 0, returned: 4 });
+  rows[3].stock = 24;
+  const items = assess([...prior, ...rows]);
+  const brief = weeklyBrief(items);
+  const text = summaryText(brief, currentTotals(items), '2026-06-07', '2026-06-14', '2026-06-21');
+  assert.deepEqual(
+    brief.stockRisks.map((a) => a.sku),
+    ['STOCK', 'CONTROL'],
+  );
+  assert.match(
+    text,
+    /STOCK.*7 days short · 28 units.*\nStock risk · CONTROL.*1 day short · 4 units/,
+  );
+  assert.match(text, /Check recorded returns · STOCK · \+14.29 pp/);
+  assert.match(text, /Review delivery records/);
+  assert.doesNotMatch(text, /next delivery date|Product follow-up/);
+  rows[3].stock = 0;
+  assert.deepEqual(
+    compare(rows).stockRisks.map((a) => a.sku),
+    ['CONTROL', 'STOCK'],
+  );
+});
