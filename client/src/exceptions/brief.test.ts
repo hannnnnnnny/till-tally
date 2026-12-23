@@ -374,3 +374,18 @@ test('handoff reports missing earlier cost with its own line while keeping measu
   assert.ok(only.includes('Net sales $0.00 · Gross profit $0.00'));
   assert.doesNotMatch(only, /Unavailable|CSV row/);
 });
+
+test('returns rank by exact movement independent of gross profit and red priority', () => {
+  const rows = latest({ stock: 0, returned: 4, cogs: 20 });
+  rows[1].returned = 4;
+  assert.equal(compare(rows).profit, 500n);
+  assert.equal(compare(rows).followUp, undefined);
+  assert.equal(compare(rows).returnCheck?.sku, 'RETURNS');
+  rows[1].shipped = 29;
+  assert.equal(compare(rows).returnCheck?.sku, 'STOCK');
+  assert.equal(compare(latest({ returned: 4, cogs: null })).returnCheck?.sku, 'STOCK');
+  assert.equal(compare(latest({ returned: 4, cogs: 35 })).returnCheck, undefined);
+  assert.equal(compare(latest({ returned: 4, shipped: 19 })).returnCheck, undefined);
+  assert.equal(compare(latest()).returnCheck, undefined);
+  assert.equal(weeklyBrief(assess([])).returnCheck, undefined);
+});
