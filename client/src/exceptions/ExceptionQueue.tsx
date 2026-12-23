@@ -19,6 +19,12 @@ const accent: Record<Severity, string> = {
   normal: 'bg-green-50 text-green-800',
 };
 
+function ruleName(f: ProductAssessment['findings'][number]) {
+  if (f.severity !== 'insufficient_data') return f.rule;
+  if (f.rule === 'Returns spike') return 'Return rate';
+  if (f.rule === 'Gross margin decline') return 'Gross margin';
+  return f.rule;
+}
 function findingSummary(item: ProductAssessment, first: ProductAssessment['findings'][number]) {
   const { rates, cover } = first;
   if (cover !== undefined && item.current?.lead)
@@ -125,7 +131,7 @@ function WeeklyReview({
                         onClick={() => setSelected(active?.sku === a.sku ? null : a.sku)}
                       >
                         <span>
-                          <strong>{a.sku}</strong> · {first.rule}
+                          <strong>{a.sku}</strong> · {ruleName(first)}
                           {summary && (
                             <span className="block text-xs font-medium text-slate-700 tabular-nums">
                               {summary}

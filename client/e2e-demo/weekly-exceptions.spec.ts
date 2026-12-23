@@ -1426,7 +1426,7 @@ test('source labels survive historical review and a confirmed older correction',
   await expect(brief).toContainText('RETURNS · Earlier 2026-06-21 · row 3 · Session correction');
   await picker.selectOption('2026-06-21');
   await expect(brief).toContainText('RETURNS · Viewed 2026-06-21 · row 3 · Session correction');
-  await page.getByRole('button', { name: /RETURNS · Gross margin decline/ }).press('Enter');
+  await page.getByRole('button', { name: /RETURNS · Gross margin/ }).press('Enter');
   const panel = page.getByRole('region', { name: 'RETURNS evidence' });
   await expect(panel).toContainText('Matched weekly CSV row 3 · SKU RETURNS · Session correction');
   await expect(panel).toContainText('Matched weekly CSV row 3 · SKU RETURNS · Starting sample');
