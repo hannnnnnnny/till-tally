@@ -428,3 +428,22 @@ test('reported-week amounts include extra SKUs without changing paired movement'
   assert.equal(compare(rows, []).reported, null);
   assert.equal(weeklyBrief([]).reported, null);
 });
+
+test('unpaired missing COGS changes only reported profit and keeps its source', () => {
+  const only = prior.slice(0, 1);
+  const extra: WeeklyRow = { ...latest()[1], row: 8, cogs: null, source: 'Session correction' };
+  const items = assess([...only, latest()[0], extra]);
+  const brief = weeklyBrief(items);
+  assert.deepEqual(brief.reportedGaps, [extra]);
+  assert.deepEqual(brief.missingCosts, []);
+  assert.equal(brief.profit, 0n);
+  assert.equal(brief.reported?.profit, null);
+  const copy = summaryText(brief, currentTotals(items), items[0].priorWeek, items[0].week);
+  assert.ok(copy.includes('Gross profit change $0.00'));
+  assert.ok(
+    copy.includes('Reported 2026-06-14 · 2/4 SKUs · Net sales $100.00 · Gross profit Unavailable'),
+  );
+  assert.match(copy, /Unmatched.*RETURNS.*CSV row 8 · Session correction/);
+  assert.equal(compare([extra], []).reportedGaps.length, 0);
+  assert.equal(compare([{ ...extra, cogs: 0 }, latest()[0]], only).reportedGaps.length, 0);
+});
