@@ -19,6 +19,7 @@ import { gapLabel, type ProductAssessment } from './rules';
 import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
+  reportedLine,
   summaryText,
   comparisonBasis,
   coverDays,
@@ -219,7 +220,10 @@ export function WeeklyBrief({
           )}
         </aside>
       )}
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.25rem),1fr))] gap-3 sm:gap-4">
+      <dl
+        aria-label={matched && brief.excluded.length ? 'Matched SKUs only' : 'Viewed week totals'}
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.25rem),1fr))] gap-3 sm:gap-4"
+      >
         <Metric
           historical={historical}
           icon={Wallet}
@@ -235,6 +239,14 @@ export function WeeklyBrief({
           delta={matched ? profit : undefined}
         />
       </dl>
+      {brief.reported && (
+        <aside
+          aria-label="Reported week"
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs tabular-nums"
+        >
+          {reportedLine(brief, first.week)}
+        </aside>
+      )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-600">
         <p>Provisional · Refunds may relate to earlier sales.</p>
         <ProfitMethod />

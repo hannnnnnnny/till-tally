@@ -141,6 +141,21 @@ export function comparisonBasis(brief: Brief, reported: number, historical = fal
   );
 }
 
+export function reportedLine(brief: Brief, week: string) {
+  const { reported } = brief;
+  return reported
+    ? 'Reported ' +
+        week +
+        ' · ' +
+        reported.count +
+        '/' +
+        catalog.length +
+        ' SKUs · Net sales ' +
+        usd(reported.net) +
+        ' · Gross profit ' +
+        usd(reported.profit)
+    : '';
+}
 export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' days');
 export const coverDays = (value: number) =>
   value > 0 && value < 0.01 ? '<0.01 days' : leadDays(Number(value.toFixed(2)));
@@ -188,6 +203,7 @@ export function summaryText(
         ' · Gross profit change ' +
         usd(brief.profit, true),
     );
+    if (brief.reported) lines.push(reportedLine(brief, week));
     if (brief.excluded.length)
       lines.push(
         ...brief.missingRows.map(
