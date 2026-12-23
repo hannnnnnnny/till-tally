@@ -1715,3 +1715,31 @@ test('partial June 28 download contains only absent fixture rows with no automat
   await expect(page.getByRole('status')).toContainText('Duplicate UNKNOWN');
   await expect(page.getByText('12 matched weekly rows')).toBeVisible();
 });
+
+test('pending file read locks reset and reselection and clears the previous Apply', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = File.prototype.text;
+    File.prototype.text = async function () {
+      if (this.name === 'delayed.csv')
+        await new Promise<void>((resolve) =>
+          document.addEventListener('release-read', () => resolve(), { once: true }),
+        );
+      return original.call(this);
+    };
+  });
+  await page.goto('/#/exceptions');
+  await upload(page, await readFile(sample, 'utf8'));
+  const apply = page.getByRole('button', { name: 'Apply weekly import' });
+  await expect(apply).toBeVisible();
+  await upload(page, await readFile(historyFiles[1], 'utf8'), 'delayed.csv');
+  await expect(page.getByLabel('Choose a synthetic or sanitized weekly CSV')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Reset demo' })).toBeDisabled();
+  await expect(apply).toHaveCount(0);
+  await page.evaluate(() => document.dispatchEvent(new Event('release-read')));
+  await expect(page.getByText(/Ready to add · 2026-06-28 · 4 rows/)).toBeVisible();
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  await page.getByRole('button', { name: 'Reset demo' }).press('Enter');
+  await expect(apply).toHaveCount(0);
+});
