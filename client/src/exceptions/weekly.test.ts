@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sampleSubset } from './sampleRecovery';
-import { fields, mappingProblem, readWeek, replaceWeek, planWeek } from './weekly';
+import { inspectWeek, fields, mappingProblem, readWeek, replaceWeek, planWeek } from './weekly';
 import { weeklyPreview } from './weeklyCsv';
 
 const header = fields.join(',');
@@ -113,4 +113,34 @@ test('sample recovery exports the missing fixture rows only for the specified da
     'unchanged',
   );
   assert.throws(() => planWeek(saved, weeklyPreview(file), mapping), /Duplicate/);
+});
+
+test('inspection is read-only and follows the current column mapping and protected dates', () => {
+  const before = structuredClone(saved);
+  const revised = preview(stock.replace(',166,', ',0,'), returns);
+  assert.match(
+    inspectWeek([], revised, mapping, []).description,
+    /Ready to add · 2026-06-21 · 2 rows · STOCK, RETURNS/,
+  );
+  assert.match(
+    inspectWeek(saved, preview(returns, stock), mapping, []).description,
+    /Already loaded/,
+  );
+  assert.match(
+    inspectWeek(saved, revised, mapping, []).description,
+    /Correction · Confirmation required/,
+  );
+  assert.match(
+    inspectWeek(saved, revised, mapping, ['2026-06-21']).description,
+    /Cannot import.*read-only/,
+  );
+  assert.match(
+    inspectWeek(saved, revised, { ...mapping, cogs: 'sku' }, []).description,
+    /Cannot import/,
+  );
+  assert.match(
+    inspectWeek(saved, preview(stock, stock), mapping, []).description,
+    /Cannot import.*Duplicate/,
+  );
+  assert.deepEqual(saved, before);
 });
