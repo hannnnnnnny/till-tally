@@ -8,7 +8,7 @@ Use the date selector to review an earlier Sunday. The brief, queue and copied s
 
 Open a product to check its arithmetic, CSV line and source. **Starting sample** identifies seeded rows. **Session import** identifies additions and **Session correction** identifies confirmed replacements. The progress count separates consecutive dates from dates with all four SKUs. If a week is partial, add only the listed missing products for that date.
 
-Try another week. Download the next synthetic week and import it. The mapping stays in this tab for subsequent weekly uploads. The importer checks the whole file before changing any rows. Reset restores the eight seeded rows. Reloading also clears guest changes.
+Download the next synthetic week and import it. The mapping stays in this tab for subsequent weekly uploads. The importer checks the whole file before changing any rows. Reset restores the eight seeded rows. Reloading also clears guest changes.
 
 The walkthrough was recorded from an isolated build by the independent reviewer. The mobile check used a separate 375 × 812 guest. Coverage includes keyboard access, mapping reuse, atomic rejection, cross-guest isolation and file limits. The [milestone tracker](https://github.com/hannnnnnnny/till-tally/issues/238) links the individual PRs, CI and published-browser result.
 
@@ -22,6 +22,10 @@ Use the guest route `/#/exceptions` and the downloaded synthetic June 21 sample.
 2. Select the same file again. An exact match across every saved SKU and measured field leaves history unchanged, even after reordering rows or changing 165 to 165.00. Repeating a key twice in one file rejects both copies. A partial overlap cannot replace a week. Supply only new SKUs to append missing rows.
 3. Remove one comma from the RETURNS row. The error names the first bad line, observed width and expected width. Tab to **Return to weekly file chooser** and press Enter. Choose the corrected file under the same name. Cancelling the picker keeps the prior message. Changing a mapping clears a stale validation error.
 4. Restore the original 165 cost with all four SKUs and apply. Check the proposed date, count, old and new values and source lines. The first button is **Cancel correction**. To save instead, choose **Confirm replacement for 2026-06-21**. Only that imported week changes. The two starting weeks are read-only. A new file selection discards an unconfirmed proposal.
+
+To try a partial week, keep only STOCK and RETURNS in the [June 28 sample](../sample-data/weekly-history/week-2026-06-28.csv). Apply that file, then select **Download 2 missing sample rows** for June 28. The download contains only the bundled UNKNOWN and CONTROL rows. Choosing it previews the date, count and SKUs before you apply. Existing imported values never enter the download. If those rows have since been added, applying the subset again rejects the overlap.
+
+When you change a mapped column, the preview updates. It distinguishes additions, identical weeks, corrections requiring confirmation and invalid inputs. The preview itself changes no weekly data.
 
 A correction must cover exactly the SKUs already saved for that date. The comparison uses mapped weekly inputs only. Extra columns and source line positions are excluded from equality. All edits last only for this guest tab.
 
