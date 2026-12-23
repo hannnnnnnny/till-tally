@@ -1636,3 +1636,23 @@ test('returns compare both shipment counts and disappear below the minimum', asy
   await expect(panel).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Check recorded returns/ })).toHaveCount(0);
 });
+
+test('margin evidence crosses zero and does not invent a ratio on zero net sales', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  await applyWeek(page, '06-28', [['STOCK', 500, 550], ...usual.slice(1)]);
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  const control = queue.getByRole('button', { name: /STOCK · Gross margin/ });
+  await expect(control).toContainText('25.00% → −10.00% · −35.00 pp');
+  await control.press('Enter');
+  const pair = queue.getByRole('group', { name: 'Gross profit / net sales' });
+  await expect(pair).toContainText('$125.00 / $500.00');
+  await expect(pair).toContainText('−$50.00 / $500.00');
+  await submitRows(page, '06-28', [['STOCK', 500, 0, 40, 500], ...usual.slice(1)]);
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(pair).toHaveCount(0);
+  await expect(queue).toContainText('Gross margin decline · Unavailable');
+  await expect(queue).toContainText('Nonpositive net sales · 2026-06-28');
+});
