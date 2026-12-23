@@ -413,3 +413,18 @@ test('handoff prioritizes risks then records independent returns in the viewed p
     ['CONTROL', 'STOCK'],
   );
 });
+
+test('reported-week amounts include extra SKUs without changing paired movement', () => {
+  const rows = latest({ sales: 55.01, cogs: 20 }).slice(0, 2);
+  rows[1].cogs = 0;
+  const b = compare(rows, prior.slice(0, 1));
+  assert.deepEqual(b.reported, { count: 2, net: 10501n, profit: 8501n });
+  assert.equal(b.net, 501n);
+  assert.equal(b.profit, 1001n);
+  assert.equal(b.currentProfit, 3501n);
+  assert.equal(b.review, false);
+  assert.equal(b.followUp, undefined);
+  assert.equal(compare(rows).reported, null);
+  assert.equal(compare(rows, []).reported, null);
+  assert.equal(weeklyBrief([]).reported, null);
+});
