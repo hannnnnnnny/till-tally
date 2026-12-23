@@ -166,6 +166,10 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     ? pairs.flatMap((pair) => [pair.previous, pair.current])
     : assessments.flatMap((item) => (item.current ? [item.current] : []));
   const missingCosts = costRows.filter((row) => row.cogs === null);
+  const unpaired = pairs.length
+    ? assessments.flatMap(({ current, previous }) => (current && !previous ? [current] : []))
+    : [];
+  const reported = unpaired.length ? currentTotals(assessments) : null;
   const previousProfit = total(pairs.map(({ prior }) => prior.profit));
   const currentProfit = total(pairs.map(({ now }) => now.profit));
   const previousNet = pairs.reduce((sum, pair) => sum + pair.prior.net, 0n);
@@ -208,6 +212,7 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     returnCheck: returnPriority(assessments, followUp?.sku),
     equalLosses,
     bridge,
+    reported,
     missingCosts,
     missingRows,
     hasPrior,
