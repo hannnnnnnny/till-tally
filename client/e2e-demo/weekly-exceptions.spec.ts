@@ -1690,3 +1690,28 @@ test('unpaired cost gap leaves the matched change intact and points to the physi
   await expect(brief.getByLabel('Matched SKUs only')).toContainText('+$25.00');
   await expect(brief).not.toContainText('Business follow-up');
 });
+
+test('partial June 28 download contains only absent fixture rows with no automatic writes', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-28', [['STOCK', 999.99, 120], usual[1]]);
+  const link = page.getByRole('link', { name: 'Download 2 missing sample rows · 2026-06-28' });
+  const pending = page.waitForEvent('download');
+  await link.press('Enter');
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe('missing-2026-06-28.csv');
+  const csv = await readFile(await download.path(), 'utf8');
+  const [header, , , unknown, control] = (await readFile(historyFiles[1], 'utf8'))
+    .trim()
+    .split('\n');
+  expect(csv.trim().split(/\r?\n/)).toEqual([header, unknown, control]);
+  await expect(page.getByText('10 matched weekly rows')).toBeVisible();
+  await submitWeekly(page, csv);
+  await expect(link).toHaveCount(0);
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+  await expect(page.getByRole('definition').first()).toContainText('$2,059.99');
+  await submitWeekly(page, csv);
+  await expect(page.getByRole('status')).toContainText('Duplicate UNKNOWN');
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+});
