@@ -1579,3 +1579,39 @@ test('profitable week keeps independent returns and both stock shortcuts', async
   await applyWeek(page, '07-05', usual);
   await expect(brief.getByRole('group', { name: 'Other stock risks' })).toHaveCount(0);
 });
+
+test('handoff preserves stock order and return checks across clipboard fallback and historical review', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (value: string) => {
+          if (document.body.dataset.handoff) throw Error('unavailable');
+          document.body.dataset.handoff = value;
+        },
+      },
+    }),
+  );
+  await loadRisks(page);
+  const copy = page.getByRole('button', { name: 'Copy weekly summary' });
+  await copy.press('Enter');
+  await expect(page.getByText('Weekly summary copied.')).toBeVisible();
+  const text = (await page.locator('body').getAttribute('data-handoff'))!;
+  expect(text).toMatch(
+    /STOCK.*7 days short · 28 units.*\nStock risk · CONTROL.*1 day short · 4 units/,
+  );
+  expect(text).toContain('Check recorded returns · RETURNS · +14.29 pp');
+  expect(text).not.toMatch(/\.csv|Product follow-up/);
+  await copy.press('Enter');
+  const manual = page.getByRole('textbox', { name: 'Weekly summary' });
+  await expect(manual).toHaveValue(text);
+  await applyWeek(page, '07-05', usual);
+  await page.getByLabel('Review week ending').selectOption('2026-06-28');
+  await copy.press('Enter');
+  await expect(manual).toHaveValue(
+    'Historical review · ' +
+      text.replaceAll('Check the next delivery date.', 'Review delivery records.'),
+  );
+  await expect(page.getByRole('group', { name: 'Other stock risks' })).toContainText('CONTROL');
+});
