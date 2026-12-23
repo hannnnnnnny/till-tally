@@ -1109,7 +1109,7 @@ test('manual summary gives the stock check before the product contribution witho
   await expect(summary).toHaveValue(
     [
       'Comparison · 2026-06-07 → 2026-06-14 · 4/4 SKUs matched · UTC · USD · Synthetic demo',
-      'Stock risk · STOCK · 3 days est. cover vs 7 days lead time. Check the next delivery date.',
+      'Stock risk · STOCK · 3 days est. cover vs 7 days lead time. Est. 4 days short · 16 units at this rate. Check the next delivery date.',
       'Net sales change −$40.00 · Gross profit change −$20.00',
       'Overall gross profit fell. Net sales did not increase.',
       'Product follow-up · RETURNS had the largest gross profit decline (−$20.00). Check refunds · contribution to profit −$40.00. Verify refunds recorded in each week against the refund ledger.',

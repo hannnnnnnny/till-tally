@@ -1,5 +1,5 @@
 import { catalog } from './weekly';
-import type { ProductAssessment } from './rules';
+import { gapLabel } from './rules';
 import type { weeklyBrief, currentTotals } from './brief';
 
 export function usd(value: bigint | null, change = false) {
@@ -149,7 +149,6 @@ export function summaryText(
   latest: ReturnType<typeof currentTotals>,
   priorWeek: string,
   week: string,
-  stock?: ProductAssessment,
   latestWeek = week,
 ) {
   const historical = latestWeek !== week;
@@ -160,8 +159,9 @@ export function summaryText(
   const lines = [
     (historical ? 'Historical review · ' : '') + period + ' · UTC · USD · Synthetic demo',
   ];
-  const cover = stock?.findings.find((f) => f.severity === 'red')?.cover;
-  if (stock && cover !== undefined && stock.current?.lead) {
+  for (const stock of brief.stockRisks) {
+    const { cover, shortfall } = stock.findings.find((f) => f.severity === 'red') ?? {};
+    if (cover === undefined || !shortfall || !stock.current?.lead) continue;
     lines.push(
       'Stock risk · ' +
         stock.sku +
@@ -169,8 +169,10 @@ export function summaryText(
         coverDays(cover) +
         ' est. cover vs ' +
         leadDays(stock.current.lead) +
-        ' lead time.' +
-        (historical ? '' : ' Check the next delivery date.'),
+        ' lead time. Est. ' +
+        gapLabel(shortfall) +
+        ' at this rate.' +
+        (historical ? ' Review delivery records.' : ' Check the next delivery date.'),
     );
   }
   if (!brief.pairs.length) {

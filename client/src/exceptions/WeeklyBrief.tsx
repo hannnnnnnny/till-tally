@@ -159,7 +159,7 @@ export function WeeklyBrief({
   const lead = brief.followUp;
   const { returnCheck } = brief;
   const latest = currentTotals(assessments);
-  const summary = summaryText(brief, latest, first.priorWeek, first.week, stock, latestWeek);
+  const summary = summaryText(brief, latest, first.priorWeek, first.week, latestWeek);
   const businessAction = brief.business && (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 className="font-semibold">Business follow-up</h3>
