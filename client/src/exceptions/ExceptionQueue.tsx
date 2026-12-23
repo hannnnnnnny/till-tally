@@ -1,3 +1,5 @@
+import { rateText } from './rates';
+import { coverDays, leadDays } from './briefText';
 import { ChevronDown } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { WeeklyBrief } from './WeeklyBrief';
@@ -17,6 +19,16 @@ const accent: Record<Severity, string> = {
   normal: 'bg-green-50 text-green-800',
 };
 
+function findingSummary(item: ProductAssessment, first: ProductAssessment['findings'][number]) {
+  const { rates, cover } = first;
+  if (cover !== undefined && item.current?.lead)
+    return coverDays(cover) + ' est. cover / ' + leadDays(item.current.lead) + ' lead';
+  if (rates)
+    return (
+      rateText(rates.prior) + ' → ' + rateText(rates.current) + ' · ' + rateText(rates.change, true)
+    );
+  return null;
+}
 function additionalFindings(
   item: ProductAssessment,
   primary: ProductAssessment['findings'][number],
@@ -100,6 +112,7 @@ function WeeklyReview({
               <ul key={s}>
                 {group.map((a) => {
                   const first = a.findings.find((f) => f.severity === s)!;
+                  const summary = findingSummary(a, first);
                   const extra = additionalFindings(a, first);
                   return (
                     <li key={a.sku} className="border-b border-slate-100">
@@ -112,6 +125,11 @@ function WeeklyReview({
                       >
                         <span>
                           <strong>{a.sku}</strong> · {first.rule}
+                          {summary && (
+                            <span className="block text-xs font-medium text-slate-700 tabular-nums">
+                              {summary}
+                            </span>
+                          )}
                           {extra && (
                             <span className="block text-xs font-medium text-slate-600">
                               Also · {extra}
