@@ -1525,3 +1525,57 @@ test('seed queue shows measured cover and return points before expanding either 
   await expect(rates).toContainText('exceed 100%');
   await expect(page.getByRole('button', { name: /Check recorded returns/ })).toHaveCount(0);
 });
+
+async function loadRisks(page: Page) {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', usual);
+  const day = '2026-06-28';
+  const header = (await readFile(sample, 'utf8')).split('\n')[0];
+  await submitWeekly(
+    page,
+    [
+      header,
+      ...usual.map(([sku], i) =>
+        [
+          sku,
+          day,
+          28,
+          i === 1 ? 4 : 0,
+          500,
+          0,
+          i === 1 ? 350 : 375,
+          [0, 40, 40, 24][i],
+          day,
+          7,
+        ].join(','),
+      ),
+    ].join('\n'),
+  );
+}
+test('profitable week keeps independent returns and both stock shortcuts', async ({ page }) => {
+  await loadRisks(page);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(brief).toContainText('+$25.00');
+  await expect(brief).not.toContainText('Product follow-up');
+  await expect(brief).toContainText('1 more stock risk');
+  const outcomes = [
+    ['Stock evidence for STOCK', 'STOCK'],
+    ['Stock evidence for CONTROL', 'CONTROL'],
+    ['Check recorded returns · RETURNS', 'RETURNS'],
+  ];
+  for (const [name, sku] of outcomes) {
+    await brief.getByRole('button', { name }).press('Enter');
+    const row = queue.getByRole('button', { name: new RegExp('^' + sku + ' ·') });
+    await expect(row).toBeFocused();
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+    await expect(row).toBeInViewport();
+    await expect(queue.getByRole('region', { name: sku + ' evidence' })).toBeVisible();
+  }
+  await expect(queue.getByRole('button').first()).toContainText('STOCK');
+  await expect(brief.getByRole('button', { name: /Check recorded returns/ })).toContainText(
+    '+14.29 pp',
+  );
+  await applyWeek(page, '07-05', usual);
+  await expect(brief.getByRole('group', { name: 'Other stock risks' })).toHaveCount(0);
+});
