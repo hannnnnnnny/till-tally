@@ -1,7 +1,29 @@
+import { sampleSubset } from './sampleRecovery';
+import june21Text from '../../public/samples/week-2026-06-21.csv?raw';
+import june28Text from '../../../sample-data/weekly-history/week-2026-06-28.csv?raw';
+import july5Text from '../../../sample-data/weekly-history/week-2026-07-05.csv?raw';
 import june28 from '../../../sample-data/weekly-history/week-2026-06-28.csv?url';
 import july5 from '../../../sample-data/weekly-history/week-2026-07-05.csv?url';
 import { catalog, type WeeklyRow } from './weekly';
 
+const fixtureText: Record<string, string> = {
+  '2026-06-21': june21Text,
+  '2026-06-28': june28Text,
+  '2026-07-05': july5Text,
+};
+function RecoveryLink({ week, missing }: { week: string; missing: string[] }) {
+  const csv = fixtureText[week] && sampleSubset(fixtureText[week], week, missing);
+  if (!csv) return null;
+  return (
+    <a
+      className="block w-fit py-2 font-semibold text-blue-700 underline"
+      href={'data:text/csv;charset=utf-8,' + encodeURIComponent(csv)}
+      download={'missing-' + week + '.csv'}
+    >
+      Download {missing.length} missing sample {missing.length === 1 ? 'row' : 'rows'} · {week}
+    </a>
+  );
+}
 export function NextSample({
   rows,
   june21,
@@ -38,6 +60,7 @@ export function NextSample({
       {partial.map(({ week, missing }) => (
         <p className="font-medium text-amber-900" key={week}>
           Partial · {week} · Missing {missing.join(', ')}
+          <RecoveryLink week={week} missing={missing} />
         </p>
       ))}
     </div>
