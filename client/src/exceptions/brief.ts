@@ -115,6 +115,21 @@ function profitHistory(
   } as const;
 }
 
+function returnPriority(items: ProductAssessment[], profitSku?: string) {
+  const eligible = items.flatMap(({ sku, findings }) => {
+    if (sku === profitSku) return [];
+    const rates = findings.find(
+      (f) => f.severity === 'yellow' && f.rates?.kind === 'returns',
+    )?.rates;
+    return rates ? [{ sku, rates }] : [];
+  });
+  return eligible.sort((a, b) => {
+    const left = a.rates.change,
+      right = b.rates.change;
+    const diff = right.numerator * left.denominator - left.numerator * right.denominator;
+    return diff === 0n ? a.sku.localeCompare(b.sku) : diff > 0n ? 1 : -1;
+  })[0];
+}
 export function weeklyBrief(assessments: ProductAssessment[]) {
   const hasPrior = assessments.some((item) => item.previous);
   const pairs = assessments.flatMap((item) => {
@@ -189,6 +204,7 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
         )
       : null;
   return {
+    returnCheck: returnPriority(assessments, followUp?.sku),
     equalLosses,
     bridge,
     missingCosts,
