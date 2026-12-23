@@ -1,3 +1,4 @@
+import { rateComparison, type RateComparison } from './rates';
 import { sourceLabel, type WeeklyRow } from './weekly';
 
 export const ruleVersion = 1;
@@ -5,6 +6,7 @@ export type Severity = 'red' | 'yellow' | 'insufficient_data' | 'normal';
 export type Finding = {
   severity: Severity;
   cover?: number;
+  rates?: RateComparison;
   // (lead × shipped − 7 × stock) / shipped days, or / 7 units.
   shortfall?: { numerator: bigint; shipped: bigint };
   rule: string;
@@ -127,9 +129,10 @@ function returns(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
         .join(' / ') + '.',
       'No comparison below 20 shipped units in either week.',
     );
-  const delta = 100 * (r.returned / r.shipped - p.returned / p.shipped);
+  const rates = rateComparison('returns', p.returned, p.shipped, r.returned, r.shipped);
   return {
     rule,
+    rates,
     severity: risesTenPoints(r.returned, r.shipped, p.returned, p.shipped) ? 'yellow' : 'normal',
     explanation:
       r.returned +
@@ -140,7 +143,7 @@ function returns(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
       ' / ' +
       p.shipped +
       ' in the prior week; change ' +
-      delta.toFixed(2) +
+      ((100 * Number(rates.change.numerator)) / Number(rates.change.denominator)).toFixed(2) +
       ' percentage points. Alert at an increase of 10 points or more.',
     action: 'Inspect the return records for the two weeks.',
   };
