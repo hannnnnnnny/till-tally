@@ -1509,3 +1509,19 @@ test('stale counts, zero velocity and too few shipments explain separate limits'
     await expect(panel).not.toContainText('Estimated gap');
   }
 });
+
+test('seed queue shows measured cover and return points before expanding either row', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  const items = queue.getByRole('button');
+  await expect(items.first()).toContainText('3 days est. cover / 7 days lead');
+  await expect(items.nth(1)).toContainText('0.00% → 14.29% · +14.29 pp');
+  await expect(items.last()).not.toContainText(/pp|%/);
+  await items.nth(1).press('Enter');
+  const rates = queue.getByRole('group', { name: 'Recorded returns / shipped' });
+  await expect(rates).toContainText(/2026-06-07.*0 \/ 28.*0.00%.*2026-06-14.*4 \/ 28.*14.29%/);
+  await expect(rates).toContainText('exceed 100%');
+  await expect(page.getByRole('button', { name: /Check recorded returns/ })).toHaveCount(0);
+});
