@@ -176,6 +176,7 @@ function margin(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
     priorProfit = previous - Math.round(p.cogs * 100);
   return {
     rule,
+    rates: rateComparison('margin', priorProfit, previous, profit, current),
     severity: risesTenPoints(priorProfit, previous, profit, current) ? 'yellow' : 'normal',
     explanation:
       'Current profit / net sales: ' +
