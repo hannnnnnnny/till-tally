@@ -1615,3 +1615,24 @@ test('handoff preserves stock order and return checks across clipboard fallback 
   );
   await expect(page.getByRole('group', { name: 'Other stock risks' })).toContainText('CONTROL');
 });
+
+test('returns compare both shipment counts and disappear below the minimum', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(
+    page,
+    csv.replace('RETURNS,2026-06-21,28,0', 'RETURNS,2026-06-21,20,25').replace(',165,', ',,'),
+  );
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  const trigger = queue.getByRole('button', { name: /RETURNS · Returns spike/ });
+  await expect(trigger).toContainText('14.29% → 125.00% · +110.71 pp');
+  await expect(trigger).toContainText('Also · 1 gap');
+  await trigger.press('Enter');
+  const panel = queue.getByRole('group', { name: 'Recorded returns / shipped' });
+  await expect(panel).toContainText(/4 \/ 28.*25 \/ 20/);
+  await submitWeekly(page, csv.replace('RETURNS,2026-06-21,28,0', 'RETURNS,2026-06-21,19,25'));
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(queue).toContainText('2026-06-21 · 19 shipped');
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Check recorded returns/ })).toHaveCount(0);
+});
