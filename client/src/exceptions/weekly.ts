@@ -227,6 +227,38 @@ export function planWeek(
   );
 }
 
+export function inspectWeek(
+  existing: WeeklyRow[],
+  preview: WeeklyPreview,
+  mapping: ColumnMapping,
+  protectedWeeks: readonly string[],
+) {
+  try {
+    const plan = planWeek(existing, preview, mapping, protectedWeeks);
+    const title = {
+      append: 'Ready to add',
+      unchanged: 'Already loaded · No changes',
+      replace: 'Correction · Confirmation required',
+    }[plan.kind];
+    const count = plan.incoming.length;
+    return {
+      plan,
+      description: [
+        title,
+        plan.week,
+        count + (count === 1 ? ' row' : ' rows'),
+        plan.incoming.map((row) => row.sku).join(', '),
+      ].join(' · '),
+    } as const;
+  } catch (error) {
+    return {
+      error,
+      description:
+        'Cannot import · ' + (error instanceof Error ? error.message : 'Check the weekly file.'),
+    } as const;
+  }
+}
+
 export type Replacement = Extract<ReturnType<typeof planWeek>, { kind: 'replace' }>;
 export function replaceWeek(existing: WeeklyRow[], plan: Replacement) {
   return [...existing.filter((row) => row.week !== plan.week), ...plan.incoming];
