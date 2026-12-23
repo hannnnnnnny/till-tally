@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { rateText } from './rates';
 import { assess, gapLabel } from './rules';
 import type { WeeklyRow } from './weekly';
 const row: WeeklyRow = {
@@ -107,4 +108,22 @@ test('one red assessment retains the return warning and cost gap', () => {
     ['red', 'yellow', 'insufficient_data'],
   );
   assert.ok(result({ cogs: 0 }).findings.every((f) => f.severity === 'normal'));
+});
+
+test('return rates keep exact denominators at a rounded threshold', () => {
+  const [below, at, above] = [99999, 100000, 100001].map(
+    (returned) => result({ returned, shipped: 1000000 }).findings[1],
+  );
+  for (const finding of [below, at, above])
+    assert.equal(rateText(finding.rates!.change, true), '+10.00 pp');
+  assert.deepEqual([below.severity, at.severity, above.severity], ['normal', 'yellow', 'yellow']);
+  const measured = result({ returned: 35 }).findings[1].rates!;
+  assert.equal(rateText(measured.current), '125.00%');
+  assert.equal(rateText(measured.change, true), '+125.00 pp');
+  assert.equal(result({ shipped: 19 }).findings[1].rates, undefined);
+  assert.equal(result({}, { shipped: 19 }).findings[1].rates, undefined);
+  assert.equal(
+    rateText(result({ returned: 1, shipped: 30000 }).findings[1].rates!.change, true),
+    '+<0.01 pp',
+  );
 });
