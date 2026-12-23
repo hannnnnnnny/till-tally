@@ -67,12 +67,16 @@ function WeeklyReview({
       items: assessments.filter((a) => a.severity === s),
     }));
   const stock = groups.find((group) => group.severity === 'red')?.items[0];
-  const stockButton = useRef<HTMLButtonElement>(null);
-  function openStock() {
-    if (!stock) return;
-    setSelected(stock.sku);
-    stockButton.current?.focus();
-    stockButton.current?.scrollIntoView({ block: 'start' });
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  function openEvidence(sku: string) {
+    const node = buttons.current.get(sku);
+    if (!node) return;
+    setSelected(sku);
+    node.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (document.activeElement === node)
+        node.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
   }
   const count = groups.reduce((total, group) => total + group.items.length, 0);
   const counts = groups
@@ -88,7 +92,7 @@ function WeeklyReview({
         latestWeek={latestWeek}
         assessments={assessments}
         stock={stock}
-        openStock={openStock}
+        openEvidence={openEvidence}
       />
       <section aria-label="Prioritized exceptions" className="space-y-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">
@@ -117,7 +121,10 @@ function WeeklyReview({
                   return (
                     <li key={a.sku} className="border-b border-slate-100">
                       <button
-                        ref={a === stock ? stockButton : undefined}
+                        ref={(node) => {
+                          if (node) buttons.current.set(a.sku, node);
+                          else buttons.current.delete(a.sku);
+                        }}
                         type="button"
                         className="flex w-full scroll-mt-4 items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
                         aria-expanded={active?.sku === a.sku}

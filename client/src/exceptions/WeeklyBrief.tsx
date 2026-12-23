@@ -142,12 +142,12 @@ function StockPriority({
 export function WeeklyBrief({
   assessments,
   stock,
-  openStock,
+  openEvidence,
   latestWeek,
 }: {
   assessments: ProductAssessment[];
   stock?: ProductAssessment;
-  openStock: () => void;
+  openEvidence: (sku: string) => void;
   latestWeek: string;
 }) {
   const [first] = assessments;
@@ -242,7 +242,13 @@ export function WeeklyBrief({
         <section className="space-y-2 sm:space-y-3 sm:pt-1 text-sm">
           <h2 className="text-lg font-semibold tracking-tight">Check first</h2>
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            {stock && <StockPriority historical={historical} item={stock} open={openStock} />}
+            {stock && (
+              <StockPriority
+                historical={historical}
+                item={stock}
+                open={() => openEvidence(stock.sku)}
+              />
+            )}
             {lead && breakdown && (
               <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
                 <h3
