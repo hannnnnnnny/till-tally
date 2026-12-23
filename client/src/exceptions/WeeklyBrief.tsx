@@ -339,13 +339,13 @@ export function WeeklyBrief({
             <button
               type="button"
               onClick={() => openEvidence(returnCheck.sku)}
-              className="flex w-full flex-wrap items-center gap-x-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-sm font-semibold text-amber-950"
+              className="flex w-full items-center gap-x-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-sm font-semibold text-amber-950"
             >
               <span>Check recorded returns · {returnCheck.sku}</span>
-              <span className="ml-auto tabular-nums">
+              <span className="ml-auto shrink-0 tabular-nums">
                 {rateText(returnCheck.rates.change, true)}
               </span>
-              <ArrowRight size={16} aria-hidden="true" />
+              <ArrowRight className="hidden sm:block" size={16} aria-hidden="true" />
             </button>
           )}
           {stock && lead && brief.business && (

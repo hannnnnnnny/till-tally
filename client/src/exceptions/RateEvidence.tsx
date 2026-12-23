@@ -37,7 +37,7 @@ export function RateEvidence({
       {rows.map(({ week: date, value, ratio }) => (
         <div
           key={date}
-          className="mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1"
+          className="mt-2 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)_minmax(0,auto)] items-center gap-x-2 gap-y-1"
         >
           <time dateTime={date}>{date}</time>
           <span className="text-right">
@@ -63,8 +63,8 @@ export function RateEvidence({
       ))}
       {!margin && (
         <p className="mt-2 text-slate-600">
-          Returns can include earlier shipments. These weekly counts can exceed 100% and do not
-          track the same orders.
+          Recorded returns may come from earlier shipments. The rate can exceed 100% because the
+          weeks do not track a single order cohort.
         </p>
       )}
     </div>
