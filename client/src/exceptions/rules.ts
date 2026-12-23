@@ -168,20 +168,7 @@ function margin(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
     rule,
     rates: rateComparison('margin', priorProfit, previous, profit, current),
     severity: risesTenPoints(priorProfit, previous, profit, current) ? 'yellow' : 'normal',
-    explanation:
-      'Current profit / net sales: ' +
-      profit / 100 +
-      ' / ' +
-      current / 100 +
-      ' (' +
-      ((100 * profit) / current).toFixed(2) +
-      '%). Prior: ' +
-      priorProfit / 100 +
-      ' / ' +
-      previous / 100 +
-      ' (' +
-      ((100 * priorProfit) / previous).toFixed(2) +
-      '%). Alert at a decline of 10 percentage points or more.',
+    explanation: 'Alert at a decline of 10 percentage points (pp) or more.',
     action: 'Compare purchase costs, discounts and refunds.',
   };
 }

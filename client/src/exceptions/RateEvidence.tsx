@@ -1,3 +1,4 @@
+import { usd } from './briefText';
 import { rateText, type RateComparison } from './rates';
 
 export function RateEvidence({
@@ -17,7 +18,9 @@ export function RateEvidence({
   const minimum = Math.min(0, ...rows.map((row) => row.ratio));
   const scale = 100 / (maximum - minimum || 1);
   const zero = -minimum * scale;
-  const label = 'Recorded returns / shipped';
+  const margin = rates.kind === 'margin';
+  const label = margin ? 'Gross profit / net sales' : 'Recorded returns / shipped';
+  const amount = (n: bigint) => (margin ? usd(n) : String(n));
   return (
     <div
       role="group"
@@ -38,21 +41,32 @@ export function RateEvidence({
         >
           <time dateTime={date}>{date}</time>
           <span className="text-right">
-            {String(value.numerator)} / {String(value.denominator)}
+            {amount(value.numerator)} / {amount(value.denominator)}
           </span>
           <strong className="text-right">{rateText(value)}</strong>
           <span aria-hidden="true" className="relative col-span-3 h-1.5 rounded bg-slate-200">
             <span
-              className="absolute h-full rounded bg-indigo-600"
-              style={{ left: zero + '%', width: ratio * scale + '%' }}
+              className={'absolute h-full rounded ' + (ratio < 0 ? 'bg-rose-600' : 'bg-indigo-600')}
+              style={{
+                left: Math.min(zero, zero + ratio * scale) + '%',
+                width: Math.abs(ratio) * scale + '%',
+              }}
             />
+            {minimum < 0 && (
+              <span
+                className="absolute -top-0.5 h-2.5 border-l border-slate-800"
+                style={{ left: zero + '%' }}
+              />
+            )}
           </span>
         </div>
       ))}
-      <p className="mt-2 text-slate-600">
-        Returns are recorded by event date and may include earlier shipments. The rate can exceed
-        100%.
-      </p>
+      {!margin && (
+        <p className="mt-2 text-slate-600">
+          Returns can include earlier shipments. These weekly counts can exceed 100% and do not
+          track the same orders.
+        </p>
+      )}
     </div>
   );
 }

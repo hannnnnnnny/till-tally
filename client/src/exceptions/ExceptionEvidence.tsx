@@ -48,11 +48,10 @@ export function ExceptionEvidence({
       {a.findings.map((f) => (
         <div key={f.rule}>
           <h4 className="font-semibold">
-            {f.rule} · {f.severity.replace('_', ' ')}
+            {f.rule} ·{' '}
+            {f.severity === 'insufficient_data' ? 'Unavailable' : f.severity.replace('_', ' ')}
           </h4>
-          {f.rates?.kind === 'returns' && (
-            <RateEvidence rates={f.rates} week={a.week} priorWeek={a.priorWeek} />
-          )}
+          {f.rates && <RateEvidence rates={f.rates} week={a.week} priorWeek={a.priorWeek} />}
           <p>{f.explanation}</p>
           {f.shortfall && a.current && (
             <p>
