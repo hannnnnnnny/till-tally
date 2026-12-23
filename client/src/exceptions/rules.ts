@@ -134,17 +134,7 @@ function returns(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
     rule,
     rates,
     severity: risesTenPoints(r.returned, r.shipped, p.returned, p.shipped) ? 'yellow' : 'normal',
-    explanation:
-      r.returned +
-      ' / ' +
-      r.shipped +
-      ' units returned this week versus ' +
-      p.returned +
-      ' / ' +
-      p.shipped +
-      ' in the prior week; change ' +
-      ((100 * Number(rates.change.numerator)) / Number(rates.change.denominator)).toFixed(2) +
-      ' percentage points. Alert at an increase of 10 points or more.',
+    explanation: 'Alert at a rise of 10 percentage points (pp) or more.',
     action: 'Inspect the return records for the two weeks.',
   };
 }

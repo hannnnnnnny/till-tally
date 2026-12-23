@@ -1,3 +1,4 @@
+import { RateEvidence } from './RateEvidence';
 import { gapLabel, ruleVersion, type ProductAssessment } from './rules';
 import { sourceLabel, type WeeklyRow } from './weekly';
 
@@ -49,6 +50,9 @@ export function ExceptionEvidence({
           <h4 className="font-semibold">
             {f.rule} · {f.severity.replace('_', ' ')}
           </h4>
+          {f.rates?.kind === 'returns' && (
+            <RateEvidence rates={f.rates} week={a.week} priorWeek={a.priorWeek} />
+          )}
           <p>{f.explanation}</p>
           {f.shortfall && a.current && (
             <p>
@@ -64,10 +68,7 @@ export function ExceptionEvidence({
           </p>
         </div>
       ))}
-      <p>
-        Cover assumes the viewed week’s shipping rate continues. Returns use event dates and may
-        include units shipped in earlier weeks.
-      </p>
+      <p>Cover assumes the viewed week’s shipping rate continues.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Source title={historical ? 'Viewed week' : 'Current week'} row={a.current} />
         <Source title="Prior week" row={a.previous} />
