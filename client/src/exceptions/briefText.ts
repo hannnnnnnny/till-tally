@@ -1,3 +1,4 @@
+import { rateText } from './rates';
 import { catalog } from './weekly';
 import { gapLabel } from './rules';
 import type { weeklyBrief, currentTotals } from './brief';
@@ -214,6 +215,16 @@ export function summaryText(
       }
     }
     if (brief.business) lines.push('Business follow-up · ' + check(brief.business));
+  }
+  if (brief.returnCheck) {
+    const { sku, rates } = brief.returnCheck;
+    lines.push(
+      'Check recorded returns · ' +
+        sku +
+        ' · ' +
+        rateText(rates.change, true) +
+        ' vs prior week. Returns may relate to earlier shipments.',
+    );
   }
   if (brief.missingCosts.length)
     lines.push(
