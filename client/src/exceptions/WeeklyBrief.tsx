@@ -19,6 +19,7 @@ import { gapLabel, type ProductAssessment } from './rules';
 import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
+  reportedGap,
   reportedLine,
   summaryText,
   comparisonBasis,
@@ -245,6 +246,11 @@ export function WeeklyBrief({
           className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs tabular-nums"
         >
           {reportedLine(brief, first.week)}
+          {brief.reportedGaps.map((row) => (
+            <p key={row.sku} className="mt-1 font-medium text-amber-900">
+              {reportedGap(row)}
+            </p>
+          ))}
         </aside>
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-600">

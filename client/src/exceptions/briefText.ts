@@ -1,5 +1,5 @@
 import { rateText } from './rates';
-import { catalog } from './weekly';
+import { catalog, sourceLabel } from './weekly';
 import { gapLabel } from './rules';
 import type { weeklyBrief, currentTotals } from './brief';
 
@@ -141,6 +141,18 @@ export function comparisonBasis(brief: Brief, reported: number, historical = fal
   );
 }
 
+export function reportedGap(row: Brief['reportedGaps'][number]) {
+  return (
+    'Unmatched · Check net COGS for ' +
+    row.sku +
+    ' · ' +
+    row.week +
+    ' · CSV row ' +
+    row.row +
+    ' · ' +
+    sourceLabel(row)
+  );
+}
 export function reportedLine(brief: Brief, week: string) {
   const { reported } = brief;
   return reported
@@ -203,7 +215,8 @@ export function summaryText(
         ' · Gross profit change ' +
         usd(brief.profit, true),
     );
-    if (brief.reported) lines.push(reportedLine(brief, week));
+    if (brief.reported)
+      lines.push(reportedLine(brief, week), ...brief.reportedGaps.map(reportedGap));
     if (brief.excluded.length)
       lines.push(
         ...brief.missingRows.map(

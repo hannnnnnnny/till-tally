@@ -213,6 +213,7 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     equalLosses,
     bridge,
     reported,
+    reportedGaps: unpaired.filter((row) => row.cogs === null),
     missingCosts,
     missingRows,
     hasPrior,
