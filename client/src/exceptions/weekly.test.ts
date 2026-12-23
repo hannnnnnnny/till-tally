@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { sampleSubset } from './sampleRecovery';
 import { fields, mappingProblem, readWeek, replaceWeek, planWeek } from './weekly';
 import { weeklyPreview } from './weeklyCsv';
 
@@ -94,4 +95,22 @@ test('mapping readiness identifies the first unassigned or reused selection with
   assert.equal(mappingProblem(headers, { ...fixed, cogs: 'sales' })?.field, 'cogs');
   assert.match(mappingProblem([...headers, 'item'], fixed)!.message, /Duplicate column names/);
   assert.equal(mapping.sku, 'sku');
+});
+
+test('sample recovery exports the missing fixture rows only for the specified date', () => {
+  const file = [header, stock, returns].join('\n');
+  const subset = sampleSubset(file, '2026-06-21', ['RETURNS']);
+  assert.ok(subset);
+  assert.equal(subset, header + '\r\n' + returns);
+  assert.equal(sampleSubset(file, '2026-06-28', ['RETURNS']), null);
+  assert.equal(sampleSubset(file, '2026-06-21', ['OTHER']), null);
+  assert.equal(sampleSubset(file, '2026-06-21', []), null);
+  const saved = readWeek(preview(stock), mapping);
+  const recovered = weeklyPreview(subset);
+  assert.equal(planWeek(saved, recovered, mapping).kind, 'append');
+  assert.equal(
+    planWeek([...saved, readWeek(recovered, mapping)[0]], recovered, mapping).kind,
+    'unchanged',
+  );
+  assert.throws(() => planWeek(saved, weeklyPreview(file), mapping), /Duplicate/);
 });
