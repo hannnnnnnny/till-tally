@@ -127,3 +127,16 @@ test('return rates keep exact denominators at a rounded threshold', () => {
     '+<0.01 pp',
   );
 });
+
+test('margin evidence keeps negative profits and skips unmeasurable ratios', () => {
+  const rates = result({ sales: 500, cogs: 550 }, { sales: 500, cogs: 375 }).findings[2].rates!;
+  assert.equal(rateText(rates.prior), '25.00%');
+  assert.equal(rateText(rates.current), '−10.00%');
+  assert.equal(rateText(rates.change, true), '−35.00 pp');
+  assert.equal(rates.current.numerator, -5000n);
+  for (const changes of [{ cogs: null }, { refunds: 280 }, { refunds: 281 }]) {
+    assert.equal(result(changes).findings[2].rates, undefined);
+    assert.equal(result({}, changes).findings[2].rates, undefined);
+  }
+  assert.equal(rateText(result({ cogs: 0 }).findings[2].rates!.current), '100.00%');
+});
