@@ -1656,3 +1656,37 @@ test('margin evidence crosses zero and does not invent a ratio on zero net sales
   await expect(queue).toContainText('Gross margin decline · Unavailable');
   await expect(queue).toContainText('Nonpositive net sales · 2026-06-28');
 });
+
+test('unpaired cost gap leaves the matched change intact and points to the physical line', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', [usual[0]]);
+  const header = (await readFile(sample, 'utf8')).split('\n')[0];
+  const csv = [
+    header,
+    'STOCK,2026-06-28,28,0,500,0,350,40,2026-06-28,7',
+    '',
+    'RETURNS,2026-06-28,28,0,500,0,,40,2026-06-28,7',
+  ].join('\n');
+  await submitWeekly(page, csv);
+  const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
+  const reported = brief.getByLabel('Reported week');
+  await expect(brief.getByLabel('Matched SKUs only')).toContainText('$150.00');
+  await expect(reported).toContainText('2/4 SKUs · Net sales $1,000.00 · Gross profit Unavailable');
+  await expect(reported).toContainText('RETURNS · 2026-06-28 · CSV row 4 · Session import');
+  await expect(brief.getByLabel('Comparison limits')).not.toContainText('net COGS');
+  await brief.getByRole('button', { name: 'Copy weekly summary' }).press('Enter');
+  await expect(brief.getByRole('textbox')).toHaveValue(
+    /Gross profit change \+\$25.00\nReported.*Unavailable\nUnmatched.*CSV row 4/,
+  );
+  await submitWeekly(page, csv.replace('0,,40', '0,0,40'));
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(reported).toContainText('Gross profit $650.00');
+  await expect(reported).not.toContainText('Unmatched');
+  await expect(brief.getByLabel('Matched SKUs only')).toContainText('+$25.00');
+  await expect(brief).not.toContainText('Business follow-up');
+});
