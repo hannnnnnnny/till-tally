@@ -1743,3 +1743,35 @@ test('pending file read locks reset and reselection and clears the previous Appl
   await page.getByRole('button', { name: 'Reset demo' }).press('Enter');
   await expect(apply).toHaveCount(0);
 });
+
+test('weekly inspection follows mapping and only commits on explicit approval', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8')).replace('sku,', 'item,');
+  const apply = page.getByRole('button', { name: 'Apply weekly import' });
+  const preview = page.locator('#weekly-inspection');
+  await upload(page, csv);
+  await expect(apply).toBeDisabled();
+  await expect(preview).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'sku', exact: true }).selectOption('item');
+  await expect(preview).toContainText(
+    'Ready to add · 2026-06-21 · 4 rows · STOCK, RETURNS, UNKNOWN, CONTROL',
+  );
+  await upload(page, csv.replace(',166,', ',bad,'));
+  await expect(preview).toContainText(/Cannot import.*cogs on row 2/);
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  await upload(page, csv);
+  await apply.press('Enter');
+  await upload(page, csv);
+  await expect(preview).toContainText('Already loaded · No changes');
+  await upload(page, csv.replace(',166,', ',0,'));
+  await expect(preview).toContainText('Correction · Confirmation required');
+  await expect(page.getByRole('heading', { name: /Replace 4 rows/ })).toHaveCount(0);
+  await apply.press('Enter');
+  await page.getByRole('button', { name: 'Cancel correction' }).press('Enter');
+  await upload(page, csv);
+  await expect(preview).toContainText('Already loaded · No changes');
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
