@@ -1,3 +1,4 @@
+import { rateComparison, type RateComparison } from './rates';
 import { sourceLabel, type WeeklyRow } from './weekly';
 
 export const ruleVersion = 1;
@@ -5,6 +6,7 @@ export type Severity = 'red' | 'yellow' | 'insufficient_data' | 'normal';
 export type Finding = {
   severity: Severity;
   cover?: number;
+  rates?: RateComparison;
   // (lead × shipped − 7 × stock) / shipped days, or / 7 units.
   shortfall?: { numerator: bigint; shipped: bigint };
   rule: string;
@@ -127,21 +129,12 @@ function returns(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
         .join(' / ') + '.',
       'No comparison below 20 shipped units in either week.',
     );
-  const delta = 100 * (r.returned / r.shipped - p.returned / p.shipped);
+  const rates = rateComparison('returns', p.returned, p.shipped, r.returned, r.shipped);
   return {
     rule,
+    rates,
     severity: risesTenPoints(r.returned, r.shipped, p.returned, p.shipped) ? 'yellow' : 'normal',
-    explanation:
-      r.returned +
-      ' / ' +
-      r.shipped +
-      ' units returned this week versus ' +
-      p.returned +
-      ' / ' +
-      p.shipped +
-      ' in the prior week; change ' +
-      delta.toFixed(2) +
-      ' percentage points. Alert at an increase of 10 points or more.',
+    explanation: 'Alert at a rise of 10 percentage points (pp) or more.',
     action: 'Inspect the return records for the two weeks.',
   };
 }
@@ -173,21 +166,9 @@ function margin(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
     priorProfit = previous - Math.round(p.cogs * 100);
   return {
     rule,
+    rates: rateComparison('margin', priorProfit, previous, profit, current),
     severity: risesTenPoints(priorProfit, previous, profit, current) ? 'yellow' : 'normal',
-    explanation:
-      'Current profit / net sales: ' +
-      profit / 100 +
-      ' / ' +
-      current / 100 +
-      ' (' +
-      ((100 * profit) / current).toFixed(2) +
-      '%). Prior: ' +
-      priorProfit / 100 +
-      ' / ' +
-      previous / 100 +
-      ' (' +
-      ((100 * priorProfit) / previous).toFixed(2) +
-      '%). Alert at a decline of 10 percentage points or more.',
+    explanation: 'Alert at a decline of 10 percentage points (pp) or more.',
     action: 'Compare purchase costs, discounts and refunds.',
   };
 }

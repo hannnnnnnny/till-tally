@@ -374,3 +374,76 @@ test('handoff reports missing earlier cost with its own line while keeping measu
   assert.ok(only.includes('Net sales $0.00 · Gross profit $0.00'));
   assert.doesNotMatch(only, /Unavailable|CSV row/);
 });
+
+test('returns rank by exact movement independent of gross profit and red priority', () => {
+  const rows = latest({ stock: 0, returned: 4, cogs: 20 });
+  rows[1].returned = 4;
+  assert.equal(compare(rows).profit, 500n);
+  assert.equal(compare(rows).followUp, undefined);
+  assert.equal(compare(rows).returnCheck?.sku, 'RETURNS');
+  rows[1].shipped = 29;
+  assert.equal(compare(rows).returnCheck?.sku, 'STOCK');
+  assert.equal(compare(latest({ returned: 4, cogs: null })).returnCheck?.sku, 'STOCK');
+  assert.equal(compare(latest({ returned: 4, cogs: 35 })).returnCheck, undefined);
+  assert.equal(compare(latest({ returned: 4, shipped: 19 })).returnCheck, undefined);
+  assert.equal(compare(latest()).returnCheck, undefined);
+  assert.equal(weeklyBrief(assess([])).returnCheck, undefined);
+});
+
+test('handoff prioritizes risks then records independent returns in the viewed period', () => {
+  const rows = latest({ stock: 0, returned: 4 });
+  rows[3].stock = 24;
+  const items = assess([...prior, ...rows]);
+  const brief = weeklyBrief(items);
+  const text = summaryText(brief, currentTotals(items), '2026-06-07', '2026-06-14', '2026-06-21');
+  assert.deepEqual(
+    brief.stockRisks.map((a) => a.sku),
+    ['STOCK', 'CONTROL'],
+  );
+  assert.match(
+    text,
+    /STOCK.*7 days short · 28 units.*\nStock risk · CONTROL.*1 day short · 4 units/,
+  );
+  assert.match(text, /Check recorded returns · STOCK · \+14.29 pp/);
+  assert.match(text, /Review delivery records/);
+  assert.doesNotMatch(text, /next delivery date|Product follow-up/);
+  rows[3].stock = 0;
+  assert.deepEqual(
+    compare(rows).stockRisks.map((a) => a.sku),
+    ['CONTROL', 'STOCK'],
+  );
+});
+
+test('reported-week amounts include extra SKUs without changing paired movement', () => {
+  const rows = latest({ sales: 55.01, cogs: 20 }).slice(0, 2);
+  rows[1].cogs = 0;
+  const b = compare(rows, prior.slice(0, 1));
+  assert.deepEqual(b.reported, { count: 2, net: 10501n, profit: 8501n });
+  assert.equal(b.net, 501n);
+  assert.equal(b.profit, 1001n);
+  assert.equal(b.currentProfit, 3501n);
+  assert.equal(b.review, false);
+  assert.equal(b.followUp, undefined);
+  assert.equal(compare(rows).reported, null);
+  assert.equal(compare(rows, []).reported, null);
+  assert.equal(weeklyBrief([]).reported, null);
+});
+
+test('unpaired missing COGS changes only reported profit and keeps its source', () => {
+  const only = prior.slice(0, 1);
+  const extra: WeeklyRow = { ...latest()[1], row: 8, cogs: null, source: 'Session correction' };
+  const items = assess([...only, latest()[0], extra]);
+  const brief = weeklyBrief(items);
+  assert.deepEqual(brief.reportedGaps, [extra]);
+  assert.deepEqual(brief.missingCosts, []);
+  assert.equal(brief.profit, 0n);
+  assert.equal(brief.reported?.profit, null);
+  const copy = summaryText(brief, currentTotals(items), items[0].priorWeek, items[0].week);
+  assert.ok(copy.includes('Gross profit change $0.00'));
+  assert.ok(
+    copy.includes('Reported 2026-06-14 · 2/4 SKUs · Net sales $100.00 · Gross profit Unavailable'),
+  );
+  assert.match(copy, /Unmatched.*RETURNS.*CSV row 8 · Session correction/);
+  assert.equal(compare([extra], []).reportedGaps.length, 0);
+  assert.equal(compare([{ ...extra, cogs: 0 }, latest()[0]], only).reportedGaps.length, 0);
+});

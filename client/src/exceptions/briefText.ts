@@ -1,5 +1,6 @@
-import { catalog } from './weekly';
-import type { ProductAssessment } from './rules';
+import { rateText } from './rates';
+import { catalog, sourceLabel } from './weekly';
+import { gapLabel } from './rules';
 import type { weeklyBrief, currentTotals } from './brief';
 
 export function usd(value: bigint | null, change = false) {
@@ -140,6 +141,33 @@ export function comparisonBasis(brief: Brief, reported: number, historical = fal
   );
 }
 
+export function reportedGap(row: Brief['reportedGaps'][number]) {
+  return (
+    'Unmatched · Check net COGS for ' +
+    row.sku +
+    ' · ' +
+    row.week +
+    ' · CSV row ' +
+    row.row +
+    ' · ' +
+    sourceLabel(row)
+  );
+}
+export function reportedLine(brief: Brief, week: string) {
+  const { reported } = brief;
+  return reported
+    ? 'Reported ' +
+        week +
+        ' · ' +
+        reported.count +
+        '/' +
+        catalog.length +
+        ' SKUs · Net sales ' +
+        usd(reported.net) +
+        ' · Gross profit ' +
+        usd(reported.profit)
+    : '';
+}
 export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' days');
 export const coverDays = (value: number) =>
   value > 0 && value < 0.01 ? '<0.01 days' : leadDays(Number(value.toFixed(2)));
@@ -149,7 +177,6 @@ export function summaryText(
   latest: ReturnType<typeof currentTotals>,
   priorWeek: string,
   week: string,
-  stock?: ProductAssessment,
   latestWeek = week,
 ) {
   const historical = latestWeek !== week;
@@ -160,8 +187,9 @@ export function summaryText(
   const lines = [
     (historical ? 'Historical review · ' : '') + period + ' · UTC · USD · Synthetic demo',
   ];
-  const cover = stock?.findings.find((f) => f.severity === 'red')?.cover;
-  if (stock && cover !== undefined && stock.current?.lead) {
+  for (const stock of brief.stockRisks) {
+    const { cover, shortfall } = stock.findings.find((f) => f.severity === 'red') ?? {};
+    if (cover === undefined || !shortfall || !stock.current?.lead) continue;
     lines.push(
       'Stock risk · ' +
         stock.sku +
@@ -169,8 +197,10 @@ export function summaryText(
         coverDays(cover) +
         ' est. cover vs ' +
         leadDays(stock.current.lead) +
-        ' lead time.' +
-        (historical ? '' : ' Check the next delivery date.'),
+        ' lead time. Est. ' +
+        gapLabel(shortfall) +
+        ' at this rate.' +
+        (historical ? ' Review delivery records.' : ' Check the next delivery date.'),
     );
   }
   if (!brief.pairs.length) {
@@ -185,6 +215,8 @@ export function summaryText(
         ' · Gross profit change ' +
         usd(brief.profit, true),
     );
+    if (brief.reported)
+      lines.push(reportedLine(brief, week), ...brief.reportedGaps.map(reportedGap));
     if (brief.excluded.length)
       lines.push(
         ...brief.missingRows.map(
@@ -212,6 +244,16 @@ export function summaryText(
       }
     }
     if (brief.business) lines.push('Business follow-up · ' + check(brief.business));
+  }
+  if (brief.returnCheck) {
+    const { sku, rates } = brief.returnCheck;
+    lines.push(
+      'Check recorded returns · ' +
+        sku +
+        ' · ' +
+        rateText(rates.change, true) +
+        ' vs prior week. Returns may relate to earlier shipments.',
+    );
   }
   if (brief.missingCosts.length)
     lines.push(

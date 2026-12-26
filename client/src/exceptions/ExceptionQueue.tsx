@@ -1,3 +1,5 @@
+import { rateText } from './rates';
+import { coverDays, leadDays } from './briefText';
 import { ChevronDown } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { WeeklyBrief } from './WeeklyBrief';
@@ -17,6 +19,22 @@ const accent: Record<Severity, string> = {
   normal: 'bg-green-50 text-green-800',
 };
 
+function ruleName(f: ProductAssessment['findings'][number]) {
+  if (f.severity !== 'insufficient_data') return f.rule;
+  if (f.rule === 'Returns spike') return 'Return rate';
+  if (f.rule === 'Gross margin decline') return 'Gross margin';
+  return f.rule;
+}
+function findingSummary(item: ProductAssessment, first: ProductAssessment['findings'][number]) {
+  const { rates, cover } = first;
+  if (cover !== undefined && item.current?.lead)
+    return coverDays(cover) + ' est. cover / ' + leadDays(item.current.lead) + ' lead';
+  if (rates)
+    return (
+      rateText(rates.prior) + ' → ' + rateText(rates.current) + ' · ' + rateText(rates.change, true)
+    );
+  return null;
+}
 function additionalFindings(
   item: ProductAssessment,
   primary: ProductAssessment['findings'][number],
@@ -54,13 +72,16 @@ function WeeklyReview({
       severity: s,
       items: assessments.filter((a) => a.severity === s),
     }));
-  const stock = groups.find((group) => group.severity === 'red')?.items[0];
-  const stockButton = useRef<HTMLButtonElement>(null);
-  function openStock() {
-    if (!stock) return;
-    setSelected(stock.sku);
-    stockButton.current?.focus();
-    stockButton.current?.scrollIntoView({ block: 'start' });
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  function openEvidence(sku: string) {
+    const node = buttons.current.get(sku);
+    if (!node) return;
+    setSelected(sku);
+    node.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (document.activeElement === node)
+        node.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
   }
   const count = groups.reduce((total, group) => total + group.items.length, 0);
   const counts = groups
@@ -72,12 +93,7 @@ function WeeklyReview({
     .join(' · ');
   return (
     <>
-      <WeeklyBrief
-        latestWeek={latestWeek}
-        assessments={assessments}
-        stock={stock}
-        openStock={openStock}
-      />
+      <WeeklyBrief latestWeek={latestWeek} assessments={assessments} openEvidence={openEvidence} />
       <section aria-label="Prioritized exceptions" className="space-y-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">
           <h2 className="text-lg font-semibold tracking-tight text-slate-900">Exceptions</h2>
@@ -100,18 +116,27 @@ function WeeklyReview({
               <ul key={s}>
                 {group.map((a) => {
                   const first = a.findings.find((f) => f.severity === s)!;
+                  const summary = findingSummary(a, first);
                   const extra = additionalFindings(a, first);
                   return (
                     <li key={a.sku} className="border-b border-slate-100">
                       <button
-                        ref={a === stock ? stockButton : undefined}
+                        ref={(node) => {
+                          if (node) buttons.current.set(a.sku, node);
+                          else buttons.current.delete(a.sku);
+                        }}
                         type="button"
                         className="flex w-full scroll-mt-4 items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
                         aria-expanded={active?.sku === a.sku}
                         onClick={() => setSelected(active?.sku === a.sku ? null : a.sku)}
                       >
                         <span>
-                          <strong>{a.sku}</strong> · {first.rule}
+                          <strong>{a.sku}</strong> · {ruleName(first)}
+                          {summary && (
+                            <span className="block text-xs font-medium text-slate-700 tabular-nums">
+                              {summary}
+                            </span>
+                          )}
                           {extra && (
                             <span className="block text-xs font-medium text-slate-600">
                               Also · {extra}

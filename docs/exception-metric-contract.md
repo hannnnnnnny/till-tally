@@ -13,6 +13,12 @@ The current and prior periods are adjacent seven-day UTC windows ending on the f
 
 Stock is red when cover is strictly less than lead time. Returns are yellow at an increase of at least 10 percentage points. Margin is yellow at a decline of at least 10 percentage points. Lead time is a positive SKU input in days. Each rule reports its own state and missing inputs. A SKU is normal only when all applicable rules evaluate normal. Rank red, yellow, insufficient_data, normal. Count each SKU once under its highest priority and show additional warnings and gaps on that row.
 
+Percentage points (pp) measure the difference between rates. A rise from 0/28 to 4/28 is +14.29 pp. Apply the existing thresholds and rank changes before rounding. Gross profit can be negative even when net sales are positive, so a valid margin can be below zero.
+
+The brief lists every qualifying stock risk in priority order. It also links to the largest measured returns spike among SKUs without a product profit card, breaking exact ties by SKU. That check uses the two shipment counts and recorded returns independently of profit. It does not match returns to the original orders.
+
+If a viewed SKU lacks a preceding row, the matched cards exclude it. When at least one pair remains, the separate reported line includes all rows for the viewed week and has no delta. A blank cost on an unpaired product makes that reported profit unavailable while the matched changes can still be measured.
+
 Within red, sort by the largest estimated shortfall in days. Compare the unrounded fractions and break ties by SKU. Other groups retain SKU order. For a positive shipment count, let D = lead days × shipped units − 7 × measured on-hand units. A positive D means the estimated gap is D / shipped units in days and D / 7 in units. Omit the unit estimate if D exceeds the safe integer range. Both estimates assume the observed shipping rate continues and exclude incoming deliveries. They do not specify a purchase quantity.
 
 For synthetic weeks ending 2026-06-07 and 2026-06-14, ship 28 units each week per SKU, return zero in both, measure 40 on hand, use seven-day lead time and record sales of 280, refunds zero and net COGS 140 each week. Make one change per case:

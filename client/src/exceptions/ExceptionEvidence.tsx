@@ -1,4 +1,5 @@
-import { gapLabel, ruleVersion, type ProductAssessment } from './rules';
+import { RateEvidence } from './RateEvidence';
+import { priority, gapLabel, ruleVersion, type ProductAssessment } from './rules';
 import { sourceLabel, type WeeklyRow } from './weekly';
 
 function Source({ title, row }: { title: string; row?: WeeklyRow }) {
@@ -44,30 +45,33 @@ export function ExceptionEvidence({
       <p>
         Rule version {ruleVersion}. Compare seven-day UTC periods ending {a.week} and {a.priorWeek}.
       </p>
-      {a.findings.map((f) => (
-        <div key={f.rule}>
-          <h4 className="font-semibold">
-            {f.rule} · {f.severity.replace('_', ' ')}
-          </h4>
-          <p>{f.explanation}</p>
-          {f.shortfall && a.current && (
-            <p>
-              Estimated gap · {gapLabel(f.shortfall)}. Units = {a.current.shipped} shipped ÷ 7 ×{' '}
-              {a.current.lead} lead days − {a.current.stock} on hand. Incoming stock excluded. This
-              is not an order quantity.
-            </p>
-          )}
-          <p>
-            {historical && f.rule === 'Stock cover' && f.cover !== undefined
-              ? 'Compare the dated count with delivery records for ' + a.week + '.'
-              : f.action}
-          </p>
-        </div>
-      ))}
-      <p>
-        Cover assumes the viewed week’s shipping rate continues. Returns use event dates and may
-        include units shipped in earlier weeks.
-      </p>
+      {[...a.findings]
+        .sort((x, y) => priority.indexOf(x.severity) - priority.indexOf(y.severity))
+        .map((f) => (
+          <div key={f.rule}>
+            <h4 className="font-semibold">
+              {f.rule} ·{' '}
+              {f.severity === 'insufficient_data' ? 'Unavailable' : f.severity.replace('_', ' ')}
+            </h4>
+            {f.rates && <RateEvidence rates={f.rates} week={a.week} priorWeek={a.priorWeek} />}
+            <p>{f.explanation}</p>
+            {f.shortfall && a.current && (
+              <p>
+                Estimated gap · {gapLabel(f.shortfall)}. Units = {a.current.shipped} shipped ÷ 7 ×{' '}
+                {a.current.lead} lead days − {a.current.stock} on hand. Incoming stock excluded.
+                This is not an order quantity.
+              </p>
+            )}
+            {f.severity !== 'normal' && (
+              <p>
+                {historical && f.rule === 'Stock cover' && f.cover !== undefined
+                  ? 'Compare the dated count with delivery records for ' + a.week + '.'
+                  : f.action}
+              </p>
+            )}
+          </div>
+        ))}
+      <p>Cover assumes the viewed week’s shipping rate continues.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Source title={historical ? 'Viewed week' : 'Current week'} row={a.current} />
         <Source title="Prior week" row={a.previous} />

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fields, mappingProblem, readWeek, replaceWeek, planWeek } from './weekly';
+import { sampleSubset } from './sampleRecovery';
+import { inspectWeek, fields, mappingProblem, readWeek, replaceWeek, planWeek } from './weekly';
 import { weeklyPreview } from './weeklyCsv';
 
 const header = fields.join(',');
@@ -94,4 +95,52 @@ test('mapping readiness identifies the first unassigned or reused selection with
   assert.equal(mappingProblem(headers, { ...fixed, cogs: 'sales' })?.field, 'cogs');
   assert.match(mappingProblem([...headers, 'item'], fixed)!.message, /Duplicate column names/);
   assert.equal(mapping.sku, 'sku');
+});
+
+test('sample recovery exports the missing fixture rows only for the specified date', () => {
+  const file = [header, stock, returns].join('\n');
+  const subset = sampleSubset(file, '2026-06-21', ['RETURNS']);
+  assert.ok(subset);
+  assert.equal(subset, header + '\r\n' + returns);
+  assert.equal(sampleSubset(file, '2026-06-28', ['RETURNS']), null);
+  assert.equal(sampleSubset(file, '2026-06-21', ['OTHER']), null);
+  assert.equal(sampleSubset(file, '2026-06-21', []), null);
+  const saved = readWeek(preview(stock), mapping);
+  const recovered = weeklyPreview(subset);
+  assert.equal(planWeek(saved, recovered, mapping).kind, 'append');
+  assert.throws(
+    () => planWeek([...saved, readWeek(recovered, mapping)[0]], recovered, mapping),
+    /Duplicate RETURNS/,
+  );
+  assert.throws(() => planWeek(saved, weeklyPreview(file), mapping), /Duplicate/);
+});
+
+test('inspection is read-only and follows the current column mapping and protected dates', () => {
+  const before = structuredClone(saved);
+  const revised = preview(stock.replace(',166,', ',0,'), returns);
+  assert.match(
+    inspectWeek([], revised, mapping, []).description,
+    /Ready to add · 2026-06-21 · 2 rows · STOCK, RETURNS/,
+  );
+  assert.match(
+    inspectWeek(saved, preview(returns, stock), mapping, []).description,
+    /Already loaded/,
+  );
+  assert.match(
+    inspectWeek(saved, revised, mapping, []).description,
+    /Correction · Confirmation required/,
+  );
+  assert.match(
+    inspectWeek(saved, revised, mapping, ['2026-06-21']).description,
+    /Cannot import.*read-only/,
+  );
+  assert.match(
+    inspectWeek(saved, revised, { ...mapping, cogs: 'sku' }, []).description,
+    /Cannot import/,
+  );
+  assert.match(
+    inspectWeek(saved, preview(stock, stock), mapping, []).description,
+    /Cannot import.*Duplicate/,
+  );
+  assert.deepEqual(saved, before);
 });

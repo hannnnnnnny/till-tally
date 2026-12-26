@@ -115,6 +115,21 @@ function profitHistory(
   } as const;
 }
 
+function returnPriority(items: ProductAssessment[], profitSku?: string) {
+  const eligible = items.flatMap(({ sku, findings }) => {
+    if (sku === profitSku) return [];
+    const rates = findings.find(
+      (f) => f.severity === 'yellow' && f.rates?.kind === 'returns',
+    )?.rates;
+    return rates ? [{ sku, rates }] : [];
+  });
+  return eligible.sort((a, b) => {
+    const left = a.rates.change,
+      right = b.rates.change;
+    const diff = right.numerator * left.denominator - left.numerator * right.denominator;
+    return diff === 0n ? a.sku.localeCompare(b.sku) : diff > 0n ? 1 : -1;
+  })[0];
+}
 export function weeklyBrief(assessments: ProductAssessment[]) {
   const hasPrior = assessments.some((item) => item.previous);
   const pairs = assessments.flatMap((item) => {
@@ -151,6 +166,10 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     ? pairs.flatMap((pair) => [pair.previous, pair.current])
     : assessments.flatMap((item) => (item.current ? [item.current] : []));
   const missingCosts = costRows.filter((row) => row.cogs === null);
+  const unpaired = pairs.length
+    ? assessments.flatMap(({ current, previous }) => (current && !previous ? [current] : []))
+    : [];
+  const reported = unpaired.length ? currentTotals(assessments) : null;
   const previousProfit = total(pairs.map(({ prior }) => prior.profit));
   const currentProfit = total(pairs.map(({ now }) => now.profit));
   const previousNet = pairs.reduce((sum, pair) => sum + pair.prior.net, 0n);
@@ -189,8 +208,12 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
         )
       : null;
   return {
+    stockRisks: assessments.filter((item) => item.severity === 'red'),
+    returnCheck: returnPriority(assessments, followUp?.sku),
     equalLosses,
     bridge,
+    reported,
+    reportedGaps: unpaired.filter((row) => row.cogs === null),
     missingCosts,
     missingRows,
     hasPrior,

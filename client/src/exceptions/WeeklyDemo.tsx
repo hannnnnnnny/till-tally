@@ -16,7 +16,7 @@ import {
   type WeeklyField,
   readWeek,
   validateCurrency,
-  planWeek,
+  inspectWeek,
   replaceWeek,
   type Replacement,
   fields,
@@ -76,6 +76,10 @@ export function WeeklyDemo() {
     hasSnapshotHeaders(preview.headers) &&
     !fields.every((field) => preview.headers.includes(mapping[field]));
   const problem = preview && !isStockFile ? mappingProblem(preview.headers, mapping) : null;
+  const inspection =
+    preview && !isStockFile && !problem
+      ? inspectWeek(rows, preview, mapping, samples.slice(0, 2))
+      : null;
   const selects = useRef<Partial<Record<WeeklyField, HTMLSelectElement | null>>>({});
   const attempts = useRef<number[]>([]);
   const dates = [...new Set(rows.map((row) => row.week))].sort().reverse();
@@ -114,9 +118,10 @@ export function WeeklyDemo() {
     }
   }
   function apply() {
-    if (!samplesData || busy || !preview || problem) return;
+    if (!samplesData || busy || !inspection) return;
     try {
-      const result = planWeek(rows, preview, mapping, samples.slice(0, 2));
+      if (!inspection.plan) throw inspection.error;
+      const result = inspection.plan;
       if (result.kind === 'replace') {
         setPreview(null);
         setReplacement(result);
@@ -276,7 +281,18 @@ export function WeeklyDemo() {
           )}
           {samplesData && preview && !isStockFile && (
             <>
-              <p>{preview.rowsTotal} rows available. Confirm the column mapping.</p>
+              {inspection && !notice && (
+                <p
+                  id="weekly-inspection"
+                  aria-live="polite"
+                  className={
+                    'rounded-lg p-3 font-medium ' +
+                    (inspection.plan ? 'bg-blue-50 text-blue-950' : 'bg-amber-50 text-amber-950')
+                  }
+                >
+                  {inspection.description}
+                </p>
+              )}
               {problem && (
                 <div className="rounded-lg bg-amber-50 p-3 text-amber-950">
                   <p role="status" id="mapping-problem">
@@ -338,7 +354,8 @@ export function WeeklyDemo() {
                 ))}
               </div>
               <button
-                disabled={!!problem}
+                aria-describedby={inspection && !notice ? 'weekly-inspection' : undefined}
+                disabled={busy || !inspection}
                 className="rounded bg-slate-900 p-2 text-white disabled:opacity-50"
                 onClick={apply}
               >
