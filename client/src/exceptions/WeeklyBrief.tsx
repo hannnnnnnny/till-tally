@@ -19,6 +19,10 @@ import { gapLabel, type ProductAssessment } from './rules';
 import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
+  marginLabel,
+  offsetLabel,
+  nextCheck,
+  countCheck,
   reportedGap,
   reportedLine,
   summaryText,
@@ -94,7 +98,7 @@ function StockPriority({
   historical,
 }: {
   item: ProductAssessment;
-  open: () => void;
+  open: React.MouseEventHandler<HTMLButtonElement>;
   historical: boolean;
 }) {
   const { cover, shortfall } = item.findings.find((f) => f.severity === 'red') ?? {};
@@ -148,7 +152,7 @@ export function WeeklyBrief({
   latestWeek,
 }: {
   assessments: ProductAssessment[];
-  openEvidence: (sku: string) => void;
+  openEvidence: (sku: string, origin: HTMLButtonElement) => void;
   latestWeek: string;
 }) {
   const [first] = assessments;
@@ -205,6 +209,9 @@ export function WeeklyBrief({
           ) : (
             brief.excluded.length > 0 && <p>{decision(brief)}</p>
           )}
+          {brief.priorGaps.map((row) => (
+            <p key={row.sku}>{reportedGap(row)}</p>
+          ))}
           {brief.missingCosts.length > 0 && (
             <div className="text-sm">
               <p className="font-semibold">Check net COGS in these CSV rows</p>
@@ -257,7 +264,7 @@ export function WeeklyBrief({
         <p>Provisional · Refunds may relate to earlier sales.</p>
         <ProfitMethod />
       </div>
-      {(stock || lead || brief.business || returnCheck) && (
+      {(stock || lead || brief.business || returnCheck || brief.zeroCounts.length > 0) && (
         <section className="space-y-2 sm:space-y-3 sm:pt-1 text-sm">
           <h2 className="text-lg font-semibold tracking-tight">Check first</h2>
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
@@ -265,9 +272,20 @@ export function WeeklyBrief({
               <StockPriority
                 historical={historical}
                 item={stock}
-                open={() => openEvidence(stock.sku)}
+                open={(event) => openEvidence(stock.sku, event.currentTarget)}
               />
             )}
+            {brief.zeroCounts.map((item) => (
+              <button
+                key={item.sku}
+                type="button"
+                className="rounded-xl bg-amber-50 p-3 text-left font-semibold text-amber-950"
+                onClick={(event) => openEvidence(item.sku, event.currentTarget)}
+              >
+                {countCheck(item.sku, item.week)}{' '}
+                <span className="underline">Check stock records</span>
+              </button>
+            ))}
             {lead && breakdown && (
               <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
                 <h3
@@ -335,7 +353,7 @@ export function WeeklyBrief({
                           type="button"
                           key={item.sku}
                           aria-label={'Stock evidence for ' + item.sku}
-                          onClick={() => openEvidence(item.sku)}
+                          onClick={(event) => openEvidence(item.sku, event.currentTarget)}
                           className="mt-1 flex w-full flex-wrap items-center justify-between gap-1 py-2 text-left font-semibold text-rose-800"
                         >
                           <span className="underline">{item.sku}</span>
@@ -350,7 +368,7 @@ export function WeeklyBrief({
                 {returnCheck && (
                   <button
                     type="button"
-                    onClick={() => openEvidence(returnCheck.sku)}
+                    onClick={(event) => openEvidence(returnCheck.sku, event.currentTarget)}
                     className="flex w-full items-center gap-x-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 sm:p-4 text-left text-sm font-semibold text-amber-950"
                   >
                     <span>Check recorded returns · {returnCheck.sku}</span>
@@ -371,6 +389,39 @@ export function WeeklyBrief({
           )}
         </section>
       )}
+      {brief.marginChecks.map((warning) => (
+        <button
+          key={warning.sku}
+          type="button"
+          className="block w-full rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-sm font-semibold text-amber-950 underline"
+          onClick={(event) => openEvidence(warning.sku, event.currentTarget)}
+        >
+          {marginLabel(warning)}
+        </button>
+      ))}
+      {brief.offsetLosses.map((loss) => (
+        <details
+          key={loss.pair.sku}
+          className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm"
+        >
+          <summary className="cursor-pointer font-semibold">
+            {offsetLabel(loss)}
+            <span className="mt-1 flex flex-wrap justify-between gap-x-2 font-medium">
+              <span>{checkTitle(loss.change)}</span>
+              <strong className="tabular-nums text-amber-950">
+                {usd(loss.change.lowest)}
+                {loss.change.checks.length > 1 ? ' each' : ''}
+              </strong>
+            </span>
+          </summary>
+          <p className="mt-2">{contributions(loss.change)}</p>
+          <p>{nextCheck(loss.change)}</p>
+          <p>
+            {loss.pair.previous.week} · row {loss.pair.previous.row} → {loss.pair.current.week} ·
+            row {loss.pair.current.row}
+          </p>
+        </details>
+      ))}
       {matched && (
         <details className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <summary className="cursor-pointer font-semibold text-blue-700">
@@ -410,6 +461,10 @@ export function WeeklyBrief({
                         Gross profit contributions · {contributions(breakdown)}
                       </p>
                     )}
+                    <p className="mb-1 font-medium text-slate-900">
+                      Net sales {usd(p.prior.net)} → {usd(p.now.net)} · Gross profit{' '}
+                      {usd(p.prior.profit)} → {usd(p.now.profit)}
+                    </p>
                     Rows {p.previous.row} → {p.current.row} · Discounted sales {usd(p.prior.sales)}{' '}
                     → {usd(p.now.sales)} · Refunds {usd(p.prior.refunds)} → {usd(p.now.refunds)} ·
                     Net cost of goods {usd(p.prior.cost)} → {usd(p.now.cost)}

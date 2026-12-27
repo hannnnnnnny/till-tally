@@ -447,3 +447,69 @@ test('unpaired missing COGS changes only reported profit and keeps its source', 
   assert.equal(compare([extra], []).reportedGaps.length, 0);
   assert.equal(compare([{ ...extra, cogs: 0 }, latest()[0]], only).reportedGaps.length, 0);
 });
+
+test('only a dated zero without calculable cover gets the separate count check', () => {
+  for (const row of [{ lead: null }, { shipped: 0 }]) {
+    const rows = latest({ stock: 0, ...row });
+    assert.equal(compare(rows).zeroCounts[0].sku, 'STOCK');
+    assert.match(handoff(rows), /0 on hand on 2026-06-14.*Cover unavailable/);
+    assert.doesNotMatch(handoff(rows), /days short/);
+  }
+  for (const row of [{ stock: null }, { stock: 0, snapshot: null }, { stock: 0 }]) {
+    assert.deepEqual(compare(latest(row)).zeroCounts, []);
+  }
+});
+
+test('store growth discloses tied dollar losses at constant margin without manufacturing a warning', () => {
+  const rows = latest({ sales: 40, cogs: 20 });
+  Object.assign(rows[1], { sales: 40, cogs: 20 });
+  rows[2].sales = 70;
+  assert.equal(compare(rows).followUp, undefined);
+  assert.deepEqual(
+    compare(rows).offsetLosses.map((l) => l.pair.sku),
+    ['RETURNS', 'STOCK'],
+  );
+  assert.ok(
+    handoff(rows).includes(
+      'STOCK gross profit −$5.00 despite higher store gross profit. Check discounted sales (−$10.00)',
+    ),
+  );
+  assert.deepEqual(compare(rows.slice(0, 3)).offsetLosses, []);
+  rows[3].cogs = null;
+  assert.deepEqual(compare(rows).offsetLosses, []);
+});
+
+test('disjoint handoff requests only the missing rows from each file without a fake change', () => {
+  const items = assess([...prior.slice(0, 2), ...latest().slice(2)]);
+  const copy = summaryText(
+    weeklyBrief(items),
+    currentTotals(items),
+    items[0].priorWeek,
+    items[0].week,
+  );
+  assert.match(
+    copy,
+    /Add rows for 2026-06-07 · UNKNOWN, CONTROL. Add rows for 2026-06-14 · STOCK, RETURNS/,
+  );
+  assert.doesNotMatch(copy, /profit change/);
+});
+
+test('earlier unpaired cost gaps retain their source without tainting the comparison', () => {
+  const earlier = period('2026-06-07', { cogs: null, row: 8 });
+  const items = assess([...earlier, ...latest().slice(1)]);
+  const brief = weeklyBrief(items);
+  assert.deepEqual(brief.priorGaps, [earlier[0]]);
+  assert.equal(brief.profit, 0n);
+  assert.match(
+    summaryText(brief, currentTotals(items), items[0].priorWeek, items[0].week),
+    /Unmatched · Check net COGS for STOCK · 2026-06-07 · CSV row 8/,
+  );
+});
+
+test('a margin drop survives rising dollars and red stock priority', () => {
+  const rows = latest({ sales: 100, cogs: 60, stock: 0 });
+  assert.equal(compare(rows).profit, 1500n);
+  assert.match(handoff(rows), /Check gross margin · STOCK · −10.00 pp/);
+  rows[0].cogs = null;
+  assert.doesNotMatch(handoff(rows), /Check gross margin/);
+});

@@ -3,7 +3,7 @@ import type { ProductAssessment } from './rules';
 
 const cents = (value: number) => BigInt(Math.round(value * 100));
 
-function amounts(row: WeeklyRow) {
+export function amounts(row: WeeklyRow) {
   const refunds = cents(row.refunds);
   const sales = cents(row.sales);
   const net = sales - refunds;
@@ -208,11 +208,35 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
         )
       : null;
   return {
+    // A store gain can mask dollar losses even at a steady margin. Keep the
+    // playbook selection intact and surface the largest remaining loss(es).
+    offsetLosses:
+      !excluded.length &&
+      profit !== null &&
+      profit > 0n &&
+      pairs[0]?.profit !== null &&
+      pairs[0].profit < 0n &&
+      pairs[0].profit !== followUp?.profit
+        ? pairs
+            .filter((p) => p.profit === pairs[0].profit)
+            .map((pair) => ({ pair, change: profitBreakdown(pair.prior, pair.now)! }))
+        : [],
+    zeroCounts: assessments.filter(
+      ({ current, severity }) =>
+        current?.stock === 0 && current.snapshot === current.week && severity !== 'red',
+    ),
+    marginChecks: assessments.flatMap(({ sku, findings }) => {
+      const warning = findings.find((f) => f.rates?.kind === 'margin' && f.severity === 'yellow');
+      return warning?.rates && sku !== followUp?.sku ? [{ sku, rates: warning.rates }] : [];
+    }),
     stockRisks: assessments.filter((item) => item.severity === 'red'),
     returnCheck: returnPriority(assessments, followUp?.sku),
     equalLosses,
     bridge,
     reported,
+    priorGaps: assessments.flatMap(({ previous, current }) =>
+      !current && previous?.cogs === null ? [previous] : [],
+    ),
     reportedGaps: unpaired.filter((row) => row.cogs === null),
     missingCosts,
     missingRows,

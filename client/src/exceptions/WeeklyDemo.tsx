@@ -1,5 +1,5 @@
 import { NextSample } from './NextSample';
-import { CorrectionImpact } from './CorrectionImpact';
+import { CorrectionImpact, CorrectionProducts } from './CorrectionImpact';
 import { WeekSources } from './WeekSources';
 import { ChartNoAxesColumn, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -108,7 +108,14 @@ export function WeeklyDemo() {
     setNotice('');
     try {
       attempts.current = checkUpload(file, attempts.current);
-      const next = weeklyPreview(await file.text());
+      const bytes = await file.arrayBuffer();
+      let text: string;
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        throw Error('Invalid text encoding. Export the weekly CSV as UTF-8.');
+      }
+      const next = weeklyPreview(text);
       if (!hasSnapshotHeaders(next.headers)) validateCurrency(next);
       setPreview(next);
     } catch (e) {
@@ -406,6 +413,7 @@ export function WeeklyDemo() {
                   Confirm replacement for {replacement.week}
                 </button>
               </div>
+              <CorrectionProducts rows={rows} plan={replacement} />
               <details>
                 <summary className="cursor-pointer py-2 font-semibold text-blue-700">
                   Review changed fields ({replacement.changes.length})

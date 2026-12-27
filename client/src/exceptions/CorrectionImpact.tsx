@@ -1,5 +1,5 @@
 import type { Replacement, WeeklyRow } from './weekly';
-import { weekTotals } from './brief';
+import { amounts, weekTotals } from './brief';
 import { usd } from './briefText';
 
 export function CorrectionImpact({ rows, plan }: { rows: WeeklyRow[]; plan: Replacement }) {
@@ -34,5 +34,34 @@ export function CorrectionImpact({ rows, plan }: { rows: WeeklyRow[]; plan: Repl
         <p>Missing net costs prevent a profit comparison.</p>
       )}
     </div>
+  );
+}
+
+export function CorrectionProducts({ rows, plan }: { rows: WeeklyRow[]; plan: Replacement }) {
+  return (
+    <details className="mt-2">
+      <summary className="cursor-pointer py-1 font-semibold text-blue-700">
+        Check changed product totals
+      </summary>
+      <ul className="divide-y">
+        {plan.incoming.map((row) => {
+          if (!plan.changes.some((change) => change.sku === row.sku)) return null;
+          const saved = rows.find((r) => r.week === row.week && r.sku === row.sku)!;
+          const prior = amounts(saved),
+            now = amounts(row);
+          return (
+            <li key={row.sku} className="py-2">
+              <strong>{row.sku}</strong> · row {saved.row} → {row.row}
+              <p>
+                Net sales {usd(prior.net)} → {usd(now.net)}
+              </p>
+              <p>
+                Gross profit {usd(prior.profit)} → {usd(now.profit)}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }

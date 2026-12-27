@@ -344,6 +344,8 @@ test('disjoint weeks recover to a dated partial comparison as missing rows arriv
   await applyWeek(page, '06-28', usual.slice(2));
   const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
   await expect(brief).toContainText('Both weeks have rows but no SKUs in common');
+  await expect(brief).toContainText('Add rows for 2026-06-21 · UNKNOWN, CONTROL.');
+  await expect(brief).toContainText('Add rows for 2026-06-28 · STOCK, RETURNS.');
   await applyWeek(page, '06-28', [usual[1]]);
   await applyWeek(page, '06-21', [usual[2]]);
   await expect(brief).toContainText('Matched only · 2/4 SKUs');
@@ -1057,6 +1059,10 @@ test('a pending correction has week-only impact and no source change until confi
   await expect(review).toContainText('2026-06-21 · Totals for all 4 rows');
   await expect(review).toContainText('$1,120.00 → $1,120.01 (+$0.01)');
   await expect(review).toContainText('$485.00 → $650.01 (+$165.01)');
+  await review.getByText('Check changed product totals').press('Enter');
+  await expect(review.getByRole('listitem')).toHaveCount(1);
+  await expect(review.getByRole('listitem')).toContainText('RETURNS · row 3 → 3');
+  await expect(review.getByRole('listitem')).toContainText('Gross profit $115.00 → $280.01');
   await review.getByRole('button', { name: 'Cancel correction' }).press('Enter');
   expect(await sources.innerText()).toBe(original);
   await submitWeekly(page, csv.split('\n').slice(0, 4).join('\n'));
@@ -1723,8 +1729,8 @@ test('pending file read locks reset and reselection and clears the previous Appl
   page,
 }) => {
   await page.addInitScript(() => {
-    const original = File.prototype.text;
-    File.prototype.text = async function () {
+    const original = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = async function () {
       if (this.name === 'delayed.csv')
         await new Promise<void>((resolve) =>
           document.addEventListener('release-read', () => resolve(), { once: true }),
@@ -1777,4 +1783,103 @@ test('weekly inspection follows mapping and only commits on explicit approval', 
   await expect(preview).toContainText('Already loaded · No changes');
   await expect(page.getByText('12 matched weekly rows')).toBeVisible();
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
+
+test('invalid bytes in an extra column cannot hide behind a valid mapping', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8'))
+    .trim()
+    .split('\n')
+    .map((row, i) => row + (i ? ',ok' : ',notes'))
+    .join('\n');
+  const input = page.getByLabel('Choose a synthetic or sanitized weekly CSV');
+  await expect(input).toBeEnabled();
+  await input.setInputFiles({
+    name: 'weekly.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.concat([Buffer.from(csv), Buffer.from([255])]),
+  });
+  await expect(page.getByRole('status')).toContainText('UTF-8');
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  await upload(page, csv);
+  await expect(page.locator('#weekly-inspection')).toContainText('Ready to add');
+});
+
+test('a missing weekly cost leaves actual product net sales and the earlier profit visible', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', [['STOCK', 300, null, 40, 10], ...usual.slice(1)]);
+  await page.getByText('Compare SKUs and check the calculation').press('Enter');
+  await expect(page.getByRole('rowgroup', { name: 'STOCK weekly comparison' })).toContainText(
+    'Net sales $280.00 → $290.00 · Gross profit $140.00 → Unavailable',
+  );
+});
+
+test('margin shortcut returns keyboard focus after inspecting a rising-profit SKU', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', [['STOCK', 500, 300], ...usual.slice(1)]);
+  const link = page.getByRole('button', { name: /Check gross margin · STOCK · −10.00 pp/ });
+  await link.press('Enter');
+  const row = page.getByRole('button', { name: /^STOCK · Gross margin/ });
+  await expect(row).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(link).toBeFocused();
+  await link.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(link).toBeFocused();
+  await expect(row).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('growth can hide a steady-margin loss until a confirmed correction', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  const csv = await readFile('sample-data/weekly-review/growth.csv', 'utf8');
+  await submitWeekly(page, csv);
+  const loss = page
+    .locator('summary')
+    .filter({ hasText: 'STOCK gross profit −$10.00 despite higher store gross profit' });
+  await expect(loss.locator('strong')).toHaveText('−$20.00');
+  await loss.press('Enter');
+  await expect(
+    page.getByText('Verify discounted sales against the sales records for both weeks.', {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Copy weekly summary' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Weekly summary' })).toHaveValue(
+    /STOCK gross profit −\$10.00 despite higher store gross profit.*discounted sales/,
+  );
+  await submitWeekly(page, csv.replace('260,0,130', '300,0,150'));
+  await expect(loss).toBeVisible();
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(loss).toHaveCount(0);
+  await expect(
+    page
+      .locator('summary')
+      .filter({ hasText: 'RETURNS gross profit −$5.00 despite higher store gross profit' }),
+  ).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Weekly summary' })).toHaveCount(0);
+});
+
+test('a dated zero with unknown lead time has a record check but no invented gap', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8')).replace('166,40,2026-06-21,7', '166,0,2026-06-21,');
+  await submitWeekly(page, csv);
+  const count = page.getByRole('button', { name: /STOCK · 0 on hand on 2026-06-21/ });
+  await count.press('Enter');
+  const evidence = page.getByRole('region', { name: 'STOCK evidence' });
+  await expect(evidence).toContainText('missing supplier lead time');
+  await expect(evidence).not.toContainText('Estimated gap');
+  await submitWeekly(page, csv.replace('166,0,2026-06-21', '166,0,2026-06-20'));
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(count).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Back to weekly brief' })).toHaveCount(0);
 });

@@ -61,6 +61,9 @@ export function gapLabel(gap: NonNullable<Finding['shortfall']>) {
   const units = (tenths / 10n).toLocaleString('en-US') + (tenths % 10n ? '.' + (tenths % 10n) : '');
   return duration + ' short · ' + units + (tenths === 10n ? ' unit' : ' units');
 }
+export function coverEstimate(value: number) {
+  return value > 0 && value < 0.01 ? '<0.01' : String(Number(value.toFixed(2)));
+}
 function stock(r: WeeklyRow): Finding {
   const rule = 'Stock cover';
   if (r.stock === null || r.snapshot !== r.week || r.lead === null || !r.shipped) {
@@ -103,7 +106,7 @@ function stock(r: WeeklyRow): Finding {
       ' units ÷ (' +
       r.shipped +
       ' shipped / 7 days) = ' +
-      Number(cover.toFixed(2)) +
+      coverEstimate(cover) +
       ' estimated days of cover. Supplier lead time is ' +
       r.lead +
       ' days. Alert when cover is below lead time.',

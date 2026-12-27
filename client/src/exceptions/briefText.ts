@@ -1,6 +1,6 @@
 import { rateText } from './rates';
 import { catalog, sourceLabel } from './weekly';
-import { gapLabel } from './rules';
+import { coverEstimate, gapLabel } from './rules';
 import type { weeklyBrief, currentTotals } from './brief';
 
 export function usd(value: bigint | null, change = false) {
@@ -62,7 +62,10 @@ export function decision(brief: Brief) {
 
 export function noComparison(brief: Brief, priorWeek: string) {
   return brief.hasPrior
-    ? 'Both weeks have rows but no SKUs in common. Supply matching products to compare them.'
+    ? 'Both weeks have rows but no SKUs in common. ' +
+        brief.missingRows
+          .map(({ week, skus }) => 'Add rows for ' + week + ' · ' + skus.join(', ') + '.')
+          .join(' ')
     : 'No rows for the prior week. Import the week ending ' + priorWeek + ' to compare.';
 }
 
@@ -170,8 +173,19 @@ export function reportedLine(brief: Brief, week: string) {
 }
 export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' days');
 export const coverDays = (value: number) =>
-  value > 0 && value < 0.01 ? '<0.01 days' : leadDays(Number(value.toFixed(2)));
+  coverEstimate(value) + (coverEstimate(value) === '1' ? ' day' : ' days');
 
+export function marginLabel({ sku, rates }: Brief['marginChecks'][number]) {
+  return 'Check gross margin · ' + sku + ' · ' + rateText(rates.change, true);
+}
+export function offsetLabel({ pair }: Brief['offsetLosses'][number]) {
+  return (
+    pair.sku + ' gross profit ' + usd(pair.profit, true) + ' despite higher store gross profit'
+  );
+}
+export function countCheck(sku: string, week: string) {
+  return sku + ' · 0 on hand on ' + week + '. Verify the count and receipts. Cover unavailable.';
+}
 export function summaryText(
   brief: Brief,
   latest: ReturnType<typeof currentTotals>,
@@ -203,6 +217,7 @@ export function summaryText(
         (historical ? ' Review delivery records.' : ' Check the next delivery date.'),
     );
   }
+  for (const item of brief.zeroCounts) lines.push(countCheck(item.sku, item.week));
   if (!brief.pairs.length) {
     lines.push(
       'Net sales ' + usd(latest.net) + ' · Gross profit ' + usd(latest.profit),
@@ -245,6 +260,8 @@ export function summaryText(
     }
     if (brief.business) lines.push('Business follow-up · ' + check(brief.business));
   }
+  for (const loss of brief.offsetLosses)
+    lines.push(offsetLabel(loss) + '. ' + check(loss.change) + ' ' + nextCheck(loss.change));
   if (brief.returnCheck) {
     const { sku, rates } = brief.returnCheck;
     lines.push(
@@ -255,6 +272,9 @@ export function summaryText(
         ' vs prior week. Returns may relate to earlier shipments.',
     );
   }
+  for (const warning of brief.marginChecks)
+    lines.push(marginLabel(warning) + '. Compare costs, discounts and refunds.');
+  lines.push(...brief.priorGaps.map(reportedGap));
   if (brief.missingCosts.length)
     lines.push(
       'Check missing net COGS · ' +
