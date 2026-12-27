@@ -1842,6 +1842,7 @@ test('growth can hide a steady-margin loss until a confirmed correction', async 
   const csv = await readFile('sample-data/weekly-review/growth.csv', 'utf8');
   await submitWeekly(page, csv);
   const loss = page.getByText(/STOCK gross profit −\$10.00 despite higher store gross profit/);
+  await expect(loss.locator('strong')).toHaveText('−$20.00');
   await loss.press('Enter');
   await expect(
     page.getByText('Verify discounted sales against the sales records for both weeks.', {

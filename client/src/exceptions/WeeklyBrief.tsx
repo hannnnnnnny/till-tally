@@ -405,7 +405,14 @@ export function WeeklyBrief({
           className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm"
         >
           <summary className="cursor-pointer font-semibold">
-            {offsetLabel(loss)} · {check(loss.change)}
+            {offsetLabel(loss)}
+            <span className="mt-1 flex flex-wrap justify-between gap-x-2 font-medium">
+              <span>{checkTitle(loss.change)}</span>
+              <strong className="tabular-nums text-amber-950">
+                {usd(loss.change.lowest)}
+                {loss.change.checks.length > 1 ? ' each' : ''}
+              </strong>
+            </span>
           </summary>
           <p className="mt-2">{contributions(loss.change)}</p>
           <p>{nextCheck(loss.change)}</p>
