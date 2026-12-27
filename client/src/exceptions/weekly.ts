@@ -56,6 +56,22 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
           '. Enter a nonnegative ' +
           (integer ? 'whole number.' : 'amount.'),
       );
+    if (!integer) {
+      const [whole, fraction = ''] = value.split('.');
+      const cents = Math.round(Number(value) * 100);
+      if (
+        BigInt(whole + fraction.padEnd(2, '0')) !== BigInt(cents) ||
+        Number(value).toFixed(2) !== String(BigInt(whole)) + '.' + fraction.padEnd(2, '0')
+      )
+        throw new WeeklyFieldError(
+          field,
+          'Cannot preserve exact cents for ' +
+            field +
+            ' on row ' +
+            row +
+            '. Check the amount and USD units.',
+        );
+    }
     return Number(value);
   }
   if (!catalog.includes(values.sku))

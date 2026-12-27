@@ -144,3 +144,13 @@ test('inspection is read-only and follows the current column mapping and protect
   );
   assert.deepEqual(saved, before);
 });
+
+test('rejects amounts changed by decimal conversion or multiplication before planning an append', () => {
+  for (const amount of ['70368744177664.01', '35184372088832.02', '90071992547409.91']) {
+    assert.throws(
+      () => planWeek([], preview(stock, '', returns.replace(',166,', ',' + amount + ',')), mapping),
+      /exact cents for cogs on row 4/,
+    );
+  }
+  assert.equal(readWeek(preview(stock.replace(',166,', ',0001.15,')), mapping)[0].cogs, 1.15);
+});
