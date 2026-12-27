@@ -1723,8 +1723,8 @@ test('pending file read locks reset and reselection and clears the previous Appl
   page,
 }) => {
   await page.addInitScript(() => {
-    const original = File.prototype.text;
-    File.prototype.text = async function () {
+    const original = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = async function () {
       if (this.name === 'delayed.csv')
         await new Promise<void>((resolve) =>
           document.addEventListener('release-read', () => resolve(), { once: true }),
@@ -1777,4 +1777,24 @@ test('weekly inspection follows mapping and only commits on explicit approval', 
   await expect(preview).toContainText('Already loaded · No changes');
   await expect(page.getByText('12 matched weekly rows')).toBeVisible();
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
+
+test('invalid bytes in an extra column cannot hide behind a valid mapping', async ({ page }) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8'))
+    .trim()
+    .split('\n')
+    .map((row, i) => row + (i ? ',ok' : ',notes'))
+    .join('\n');
+  const input = page.getByLabel('Choose a synthetic or sanitized weekly CSV');
+  await expect(input).toBeEnabled();
+  await input.setInputFiles({
+    name: 'weekly.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.concat([Buffer.from(csv), Buffer.from([255])]),
+  });
+  await expect(page.getByRole('status')).toContainText('UTF-8');
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  await upload(page, csv);
+  await expect(page.locator('#weekly-inspection')).toContainText('Ready to add');
 });

@@ -108,7 +108,14 @@ export function WeeklyDemo() {
     setNotice('');
     try {
       attempts.current = checkUpload(file, attempts.current);
-      const next = weeklyPreview(await file.text());
+      const bytes = await file.arrayBuffer();
+      let text: string;
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        throw Error('Invalid text encoding. Export the weekly CSV as UTF-8.');
+      }
+      const next = weeklyPreview(text);
       if (!hasSnapshotHeaders(next.headers)) validateCurrency(next);
       setPreview(next);
     } catch (e) {
