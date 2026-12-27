@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../i18n/LanguagePicker';
+import { useLanguage } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { PageHeader } from '../ui/PageLayout';
@@ -9,6 +11,7 @@ import { EmailSection, PasswordSection, ProfileSection, SessionsSection } from '
 type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready' };
 
 export function SettingsPage() {
+  useLanguage();
   const { accessToken } = useAuth();
   const [profile, setProfile] = useState<AccountProfile | null>(null);
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
@@ -42,6 +45,7 @@ export function SettingsPage() {
         title="Account settings"
         description="Your profile, sign-in email, password and devices."
       />
+      <LanguagePicker />
       {load.status === 'loading' && (
         <StatePanel tone="loading" minHeight="sm" message="Loading your account..." />
       )}

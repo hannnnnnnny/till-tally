@@ -1,10 +1,11 @@
+import { t, currentLanguage } from '../i18n';
 import { rateText } from './rates';
 import { catalog, sourceLabel } from './weekly';
 import { coverEstimate, gapLabel } from './rules';
 import type { weeklyBrief, currentTotals } from './brief';
 
 export function usd(value: bigint | null, change = false) {
-  if (value === null) return 'Unavailable';
+  if (value === null) return t('Unavailable');
   const sign = value < 0n ? '−' : change && value > 0n ? '+' : '';
   const amount = value < 0n ? -value : value;
   return (
@@ -19,54 +20,56 @@ export function usd(value: bigint | null, change = false) {
 type Brief = ReturnType<typeof weeklyBrief>;
 
 export function checkTitle(change: NonNullable<Brief['breakdown']>) {
-  return 'Check ' + new Intl.ListFormat('en').format(change.checks);
+  return t('Check ') + new Intl.ListFormat(currentLanguage()).format(change.checks.map(t));
 }
 export function check(change: NonNullable<Brief['breakdown']>) {
   return (
     checkTitle(change) +
     ' (' +
     usd(change.lowest) +
-    (change.checks.length > 1 ? ' each' : '') +
+    (change.checks.length > 1 ? t(' each') : '') +
     ').'
   );
 }
 
 export function contributions(change: NonNullable<Brief['breakdown']>) {
-  return change.components.map(({ name, amount }) => name + ' ' + usd(amount, true)).join(' · ');
+  return change.components.map(({ name, amount }) => t(name) + ' ' + usd(amount, true)).join(' · ');
 }
 
 export function decision(brief: Brief) {
   if (brief.excluded.length)
     return (
-      'Partial comparison. ' +
+      t('Partial comparison. ') +
       brief.missingRows
-        .map(({ week, skus }) => 'Add rows for ' + week + ' · ' + skus.join(', ') + '.')
+        .map(({ week, skus }) => t('Add rows for ') + week + ' · ' + skus.join(', ') + '.')
         .join(' ') +
-      (brief.profit === null ? ' Supply missing net costs for the matched rows.' : '')
+      (brief.profit === null ? t(' Supply missing net costs for the matched rows.') : '')
     );
   if (brief.profit === null)
     return (
-      'Gross profit is incomplete. Check net costs for ' +
+      t('Gross profit is incomplete. Check net costs for ') +
       brief.pairs
         .filter((p) => p.profit === null)
         .map((p) => p.sku)
         .join(', ') +
       '.'
     );
-  if (brief.review) return 'Net sales rose but gross profit fell overall.';
+  if (brief.review) return t('Net sales rose but gross profit fell overall.');
   if (brief.net > 0n && brief.profit < 0n)
-    return 'Net sales rose. The overall gross profit decline was below the review threshold.';
-  if (brief.profit < 0n) return 'Overall gross profit fell. Net sales did not increase.';
-  return brief.profit > 0n ? 'Overall gross profit rose.' : 'Overall gross profit was unchanged.';
+    return t('Net sales rose. The overall gross profit decline was below the review threshold.');
+  if (brief.profit < 0n) return t('Overall gross profit fell. Net sales did not increase.');
+  return brief.profit > 0n
+    ? t('Overall gross profit rose.')
+    : t('Overall gross profit was unchanged.');
 }
 
 export function noComparison(brief: Brief, priorWeek: string) {
   return brief.hasPrior
-    ? 'Both weeks have rows but no SKUs in common. ' +
+    ? t('Both weeks have rows but no SKUs in common. ') +
         brief.missingRows
-          .map(({ week, skus }) => 'Add rows for ' + week + ' · ' + skus.join(', ') + '.')
+          .map(({ week, skus }) => t('Add rows for ') + week + ' · ' + skus.join(', ') + '.')
           .join(' ')
-    : 'No rows for the prior week. Import the week ending ' + priorWeek + ' to compare.';
+    : t('No rows for the prior week. Import the week ending ') + priorWeek + t(' to compare.');
 }
 
 type History = Brief['pairs'][number]['history'];
@@ -75,27 +78,28 @@ export function historyLabel(history: History) {
   if (!history) return '';
   switch (history.kind) {
     case 'repeat':
-      return 'Repeat decline · Gross profit fell two weeks in a row.';
+      return t('Repeat decline · Gross profit fell two weeks in a row.');
     case 'new':
-      return 'New decline · Gross profit was flat or up the week before.';
+      return t('New decline · Gross profit was flat or up the week before.');
     case 'stabilized':
-      return 'Stabilized · Gross profit held flat after a decline.';
+      return t('Stabilized · Gross profit held flat after a decline.');
     case 'recovering':
-      return 'Recovering · Gross profit rose after a decline.';
+      return t('Recovering · Gross profit rose after a decline.');
     case 'limited':
-      return 'Limited history · ' + history.reason;
+      return t('Limited history · ') + history.reason;
   }
 }
 
 export function nextCheck(change: NonNullable<Brief['breakdown']>) {
-  if (change.checks.length !== 1) return 'Compare the tied entries with both weekly source rows.';
+  if (change.checks.length !== 1)
+    return t('Compare the tied entries with both weekly source rows.');
   switch (change.checks[0]) {
     case 'refunds':
-      return 'Verify refunds recorded in each week against the refund ledger.';
+      return t('Verify refunds recorded in each week against the refund ledger.');
     case 'net COGS':
-      return 'Verify net COGS against cost records and return reversals for both weeks.';
+      return t('Verify net COGS against cost records and return reversals for both weeks.');
     default:
-      return 'Verify discounted sales against the sales records for both weeks.';
+      return t('Verify discounted sales against the sales records for both weeks.');
   }
 }
 
@@ -103,12 +107,12 @@ export function productAction(brief: Brief) {
   const { followUp, breakdown } = brief;
   if (!followUp || !breakdown) return '';
   const label = brief.equalLosses.length
-    ? ' tied with ' +
-      new Intl.ListFormat('en').format(brief.equalLosses) +
-      ' for the same gross profit decline'
+    ? t(' tied with ') +
+      new Intl.ListFormat(currentLanguage()).format(brief.equalLosses) +
+      t(' for the same gross profit decline')
     : followUp === brief.pairs[0]
-      ? ' had the largest gross profit decline'
-      : ' had a gross profit decline with a warning';
+      ? t(' had the largest gross profit decline')
+      : t(' had a gross profit decline with a warning');
   return (
     followUp.sku +
     label +
@@ -116,9 +120,9 @@ export function productAction(brief: Brief) {
     usd(followUp.profit) +
     '). ' +
     checkTitle(breakdown) +
-    ' · contribution to profit ' +
+    t(' · contribution to profit ') +
     usd(breakdown.lowest) +
-    (breakdown.checks.length > 1 ? ' each' : '') +
+    (breakdown.checks.length > 1 ? t(' each') : '') +
     '.'
   );
 }
@@ -127,30 +131,30 @@ export function comparisonBasis(brief: Brief, reported: number, historical = fal
   const expected = catalog.length;
   if (!brief.pairs.length)
     return (
-      (historical ? 'Viewed' : 'Latest') +
-      ' week only · ' +
+      (historical ? t('Viewed') : t('Latest')) +
+      t(' week only · ') +
       reported +
       '/' +
       expected +
-      ' SKUs reported'
+      t(' SKUs reported')
     );
   return (
-    (brief.excluded.length ? 'Matched only · ' : '') +
+    (brief.excluded.length ? t('Matched only · ') : '') +
     brief.pairs.length +
     '/' +
     expected +
     ' SKUs' +
-    (brief.excluded.length ? '' : ' matched')
+    (brief.excluded.length ? '' : t(' matched'))
   );
 }
 
 export function reportedGap(row: Brief['reportedGaps'][number]) {
   return (
-    'Unmatched · Check net COGS for ' +
+    t('Unmatched · Check net COGS for ') +
     row.sku +
     ' · ' +
     row.week +
-    ' · CSV row ' +
+    t(' · CSV row ') +
     row.row +
     ' · ' +
     sourceLabel(row)
@@ -159,32 +163,37 @@ export function reportedGap(row: Brief['reportedGaps'][number]) {
 export function reportedLine(brief: Brief, week: string) {
   const { reported } = brief;
   return reported
-    ? 'Reported ' +
+    ? t('Reported ') +
         week +
         ' · ' +
         reported.count +
         '/' +
         catalog.length +
-        ' SKUs · Net sales ' +
+        t(' SKUs · Net sales ') +
         usd(reported.net) +
-        ' · Gross profit ' +
+        t(' · Gross profit ') +
         usd(reported.profit)
     : '';
 }
-export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' days');
+export const leadDays = (value: number) => value + (value === 1 ? t(' day') : t(' days'));
 export const coverDays = (value: number) =>
-  coverEstimate(value) + (coverEstimate(value) === '1' ? ' day' : ' days');
+  coverEstimate(value) + (coverEstimate(value) === '1' ? t(' day') : t(' days'));
 
 export function marginLabel({ sku, rates }: Brief['marginChecks'][number]) {
-  return 'Check gross margin · ' + sku + ' · ' + rateText(rates.change, true);
+  return t('Check gross margin · ') + sku + ' · ' + rateText(rates.change, true);
 }
 export function offsetLabel({ pair }: Brief['offsetLosses'][number]) {
   return (
-    pair.sku + ' gross profit ' + usd(pair.profit, true) + ' despite higher store gross profit'
+    pair.sku +
+    t(' gross profit ') +
+    usd(pair.profit, true) +
+    t(' despite higher store gross profit')
   );
 }
 export function countCheck(sku: string, week: string) {
-  return sku + ' · 0 on hand on ' + week + '. Verify the count and receipts. Cover unavailable.';
+  return (
+    sku + t(' · 0 on hand on ') + week + t('. Verify the count and receipts. Cover unavailable.')
+  );
 }
 export function summaryText(
   brief: Brief,
@@ -196,38 +205,38 @@ export function summaryText(
   const historical = latestWeek !== week;
   const basis = comparisonBasis(brief, latest.count, historical);
   const period = brief.pairs.length
-    ? 'Comparison · ' + priorWeek + ' → ' + week + ' · ' + basis
+    ? t('Comparison · ') + priorWeek + ' → ' + week + ' · ' + basis
     : basis + ' · ' + week;
   const lines = [
-    (historical ? 'Historical review · ' : '') + period + ' · UTC · USD · Synthetic demo',
+    (historical ? t('Historical review · ') : '') + period + t(' · UTC · USD · Synthetic demo'),
   ];
   for (const stock of brief.stockRisks) {
     const { cover, shortfall } = stock.findings.find((f) => f.severity === 'red') ?? {};
     if (cover === undefined || !shortfall || !stock.current?.lead) continue;
     lines.push(
-      'Stock risk · ' +
+      t('Stock risk · ') +
         stock.sku +
         ' · ' +
         coverDays(cover) +
-        ' est. cover vs ' +
+        t(' est. cover vs ') +
         leadDays(stock.current.lead) +
-        ' lead time. Est. ' +
+        t(' lead time. Est. ') +
         gapLabel(shortfall) +
-        ' at this rate.' +
-        (historical ? ' Review delivery records.' : ' Check the next delivery date.'),
+        t(' at this rate.') +
+        (historical ? t(' Review delivery records.') : t(' Check the next delivery date.')),
     );
   }
   for (const item of brief.zeroCounts) lines.push(countCheck(item.sku, item.week));
   if (!brief.pairs.length) {
     lines.push(
-      'Net sales ' + usd(latest.net) + ' · Gross profit ' + usd(latest.profit),
+      t('Net sales ') + usd(latest.net) + t(' · Gross profit ') + usd(latest.profit),
       noComparison(brief, priorWeek),
     );
   } else {
     lines.push(
-      'Net sales change ' +
+      t('Net sales change ') +
         usd(brief.net, true) +
-        ' · Gross profit change ' +
+        t(' · Gross profit change ') +
         usd(brief.profit, true),
     );
     if (brief.reported)
@@ -235,22 +244,24 @@ export function summaryText(
     if (brief.excluded.length)
       lines.push(
         ...brief.missingRows.map(
-          ({ week, skus }) => 'Add rows for ' + week + ' · ' + skus.join(', ') + '.',
+          ({ week, skus }) => t('Add rows for ') + week + ' · ' + skus.join(', ') + '.',
         ),
       );
     else if (brief.profit !== null) lines.push(decision(brief));
     if (brief.followUp && brief.breakdown) {
-      lines.push('Product follow-up · ' + productAction(brief) + ' ' + nextCheck(brief.breakdown));
+      lines.push(
+        t('Product follow-up · ') + productAction(brief) + ' ' + nextCheck(brief.breakdown),
+      );
       const { history } = brief.followUp;
       if (history?.kind === 'repeat' || history?.kind === 'new') {
         const [, prior, now] = history.points;
         lines.push(
           historyLabel(history) +
-            ' Weekly changes ending ' +
+            t(' Weekly changes ending ') +
             prior.source.week +
             ' ' +
             usd(prior.delta, true) +
-            ' and ' +
+            t(' and ') +
             now.source.week +
             ' ' +
             usd(now.delta, true) +
@@ -258,30 +269,30 @@ export function summaryText(
         );
       }
     }
-    if (brief.business) lines.push('Business follow-up · ' + check(brief.business));
+    if (brief.business) lines.push(t('Business follow-up · ') + check(brief.business));
   }
   for (const loss of brief.offsetLosses)
     lines.push(offsetLabel(loss) + '. ' + check(loss.change) + ' ' + nextCheck(loss.change));
   if (brief.returnCheck) {
     const { sku, rates } = brief.returnCheck;
     lines.push(
-      'Check recorded returns · ' +
+      t('Check recorded returns · ') +
         sku +
         ' · ' +
         rateText(rates.change, true) +
-        ' vs prior week. Returns may relate to earlier shipments.',
+        t(' vs prior week. Returns may relate to earlier shipments.'),
     );
   }
   for (const warning of brief.marginChecks)
-    lines.push(marginLabel(warning) + '. Compare costs, discounts and refunds.');
+    lines.push(marginLabel(warning) + t('. Compare costs, discounts and refunds.'));
   lines.push(...brief.priorGaps.map(reportedGap));
   if (brief.missingCosts.length)
     lines.push(
-      'Check missing net COGS · ' +
+      t('Check missing net COGS · ') +
         brief.missingCosts
-          .map((row) => row.sku + ' ' + row.week + ' (CSV row ' + row.row + ')')
+          .map((row) => row.sku + ' ' + row.week + t(' (CSV row ') + row.row + ')')
           .join(', '),
     );
-  lines.push('Provisional · Refunds count when recorded.');
+  lines.push(t('Provisional · Refunds count when recorded.'));
   return lines.join('\n');
 }

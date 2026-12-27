@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Replacement, WeeklyRow } from './weekly';
 import { amounts, weekTotals } from './brief';
 import { usd } from './briefText';
@@ -9,11 +10,11 @@ export function CorrectionImpact({ rows, plan }: { rows: WeeklyRow[]; plan: Repl
   return (
     <div className="rounded-lg bg-slate-50 p-3">
       <p className="font-semibold">
-        <time dateTime={plan.week}>{plan.week}</time> · Totals for all {after.count}{' '}
-        {after.count === 1 ? 'row' : 'rows'}
+        <time dateTime={plan.week}>{plan.week}</time> {t('· Totals for all')} {after.count}{' '}
+        {after.count === 1 ? t('row') : t('rows')}
       </p>
       <p className="mb-2 text-xs">
-        {count} of {after.count} rows changed · Saved → proposed (USD)
+        {count} of {after.count} {t('rows changed · Saved → proposed (USD)')}
       </p>
       <dl>
         {(['net', 'profit'] as const).map((key) => {
@@ -21,7 +22,7 @@ export function CorrectionImpact({ rows, plan }: { rows: WeeklyRow[]; plan: Repl
             to = after[key];
           return (
             <div key={key} className="flex flex-wrap justify-between gap-1">
-              <dt>{key === 'net' ? 'Net sales' : 'Gross profit'}</dt>
+              <dt>{key === 'net' ? t('Net sales') : t('Gross profit')}</dt>
               <dd>
                 {usd(from)} → {usd(to)}
                 {from !== null && to !== null && <strong> ({usd(to - from, true)})</strong>}
@@ -31,7 +32,7 @@ export function CorrectionImpact({ rows, plan }: { rows: WeeklyRow[]; plan: Repl
         })}
       </dl>
       {(before.profit === null || after.profit === null) && (
-        <p>Missing net costs prevent a profit comparison.</p>
+        <p>{t('Missing net costs prevent a profit comparison.')}</p>
       )}
     </div>
   );
@@ -41,7 +42,7 @@ export function CorrectionProducts({ rows, plan }: { rows: WeeklyRow[]; plan: Re
   return (
     <details className="mt-2">
       <summary className="cursor-pointer py-1 font-semibold text-blue-700">
-        Check changed product totals
+        {t('Check changed product totals')}
       </summary>
       <ul className="divide-y">
         {plan.incoming.map((row) => {
@@ -51,12 +52,12 @@ export function CorrectionProducts({ rows, plan }: { rows: WeeklyRow[]; plan: Re
             now = amounts(row);
           return (
             <li key={row.sku} className="py-2">
-              <strong>{row.sku}</strong> · row {saved.row} → {row.row}
+              <strong>{row.sku}</strong> {t('· row')} {saved.row} → {row.row}
               <p>
-                Net sales {usd(prior.net)} → {usd(now.net)}
+                {t('Net sales')} {usd(prior.net)} → {usd(now.net)}
               </p>
               <p>
-                Gross profit {usd(prior.profit)} → {usd(now.profit)}
+                {t('Gross profit')} {usd(prior.profit)} → {usd(now.profit)}
               </p>
             </li>
           );

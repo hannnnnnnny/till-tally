@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { sourceLabel, catalog, type WeeklyRow } from './weekly';
 import type { ProductAssessment } from './rules';
 
@@ -74,8 +75,8 @@ function profitHistory(
   if (!earlier) {
     if (flat) return null;
     const reason = hasEarlierWeek
-      ? 'No ' + item.sku + ' row for ' + earlierWeek + '.'
-      : 'No weekly rows for ' + earlierWeek + '.';
+      ? t('No ') + item.sku + t(' row for ') + earlierWeek + '.'
+      : t('No weekly rows for ') + earlierWeek + '.';
     return { kind: 'limited', reason } as const;
   }
   const first = amounts(earlier).profit;
@@ -85,11 +86,11 @@ function profitHistory(
       : ({
           kind: 'limited',
           reason:
-            'Missing net COGS for ' +
+            t('Missing net COGS for ') +
             item.sku +
-            ' on ' +
+            t(' on ') +
             earlierWeek +
-            ' (row ' +
+            t(' (row ') +
             earlier.row +
             ') · ' +
             sourceLabel(earlier) +

@@ -1,3 +1,4 @@
+import { useLanguage } from './i18n';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthPage } from './auth/AuthPage';
@@ -33,6 +34,7 @@ const AnalyticsPage = lazy(() =>
 );
 
 export default function App() {
+  useLanguage();
   const Router = runtimeConfig.routerMode === 'hash' ? HashRouter : BrowserRouter;
 
   return (

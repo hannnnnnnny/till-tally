@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import Papa from 'papaparse';
 import { checkPreview } from './importLimits';
 
@@ -37,36 +38,37 @@ export function weeklyPreview(input: string) {
       const error = errors.find((e) => e.type !== 'Delimiter');
       if (error || hasBareQuote(record, meta.delimiter)) {
         const reason =
-          error?.code === 'MissingQuotes' ? 'Unclosed quoted field' : 'Invalid CSV quoting';
+          error?.code === 'MissingQuotes' ? t('Unclosed quoted field') : t('Invalid CSV quoting');
         throw Error(
           reason +
-            ' in the record starting on line ' +
+            t(' in the record starting on line ') +
             start +
-            '. Close quoted fields and double any quotes inside them.',
+            t('. Close quoted fields and double any quotes inside them.'),
         );
       }
       const cells = data.map((value) => value.trim());
       if (!record.trim()) return;
       if (!headers.length) {
-        if (!cells.some(Boolean)) throw Error('Missing weekly CSV headers on line ' + start + '.');
+        if (!cells.some(Boolean))
+          throw Error(t('Missing weekly CSV headers on line ') + start + '.');
         cells.forEach((cell, i) => headers.push(cell || 'Column ' + (i + 1)));
         return;
       }
       if (cells.length !== headers.length)
         throw Error(
-          'Line ' +
+          t('Line ') +
             start +
-            ' has ' +
+            t(' has ') +
             cells.length +
-            ' columns. Expected ' +
+            t(' columns. Expected ') +
             headers.length +
-            ' from the header.',
+            t(' from the header.'),
         );
       sourceLines.push(start);
       dataRows.push(cells);
     },
   });
-  if (!headers.length) throw Error('CSV file is empty');
+  if (!headers.length) throw Error(t('CSV file is empty'));
   const preview = { headers, dataRows, sourceLines, rowsTotal: dataRows.length };
   checkPreview(preview);
   return preview;

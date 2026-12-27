@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../i18n/LanguagePicker';
+import { useLanguage, t } from '../i18n';
 import { NextSample } from './NextSample';
 import { CorrectionImpact, CorrectionProducts } from './CorrectionImpact';
 import { WeekSources } from './WeekSources';
@@ -31,13 +33,14 @@ async function seed(signal: AbortSignal) {
   const rows: WeeklyRow[] = [];
   for (const day of samples.slice(0, 2)) {
     const result = await fetch(sampleUrl(day), { signal, cache: 'no-store' });
-    if (!result.ok) throw Error('Sample data unavailable.');
+    if (!result.ok) throw Error(t('Sample data unavailable.'));
     const week = readWeek(weeklyPreview(await result.text()), defaultMapping);
     rows.push(...week.map((row) => ({ ...row, source: 'Starting sample' as const })));
   }
   return rows;
 }
 export function WeeklyDemo() {
+  useLanguage();
   const [seedAttempt, retrySeed] = useState(0);
   const [seedFailed, setSeedFailed] = useState(false);
   const main = useRef<HTMLElement>(null);
@@ -56,9 +59,11 @@ export function WeeklyDemo() {
     setFeedback(text ? { text, retry, field } : null);
   }
   function failed(error: unknown) {
-    const detail = error instanceof Error ? error.message : 'Unable to read this CSV.';
+    const detail = error instanceof Error ? error.message : t('Unable to read this CSV.');
     setNotice(
-      'Not imported. ' + detail + ' Weekly history is unchanged. Choose the corrected file again.',
+      t('Not imported. ') +
+        detail +
+        t(' Weekly history is unchanged. Choose the corrected file again.'),
       true,
       error instanceof WeeklyFieldError ? error.field : undefined,
     );
@@ -113,7 +118,7 @@ export function WeeklyDemo() {
       try {
         text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
       } catch {
-        throw Error('Invalid text encoding. Export the weekly CSV as UTF-8.');
+        throw Error(t('Invalid text encoding. Export the weekly CSV as UTF-8.'));
       }
       const next = weeklyPreview(text);
       if (!hasSnapshotHeaders(next.headers)) validateCurrency(next);
@@ -137,11 +142,11 @@ export function WeeklyDemo() {
       }
       if (result.kind === 'unchanged') {
         setNotice(
-          'Duplicate week ' +
+          t('Duplicate week ') +
             result.week +
-            '. All ' +
+            t('. All ') +
             result.incoming.length +
-            ' rows match the saved values. Nothing changed.',
+            t(' rows match the saved values. Nothing changed.'),
         );
         setPreview(null);
         return;
@@ -166,36 +171,42 @@ export function WeeklyDemo() {
             />
             <span className="text-lg sm:text-xl font-bold tracking-tight">TillTally</span>
             <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
-              Demo
+              {t('Demo')}
             </span>
           </div>
           {samplesData && (
             <select
-              aria-label="Review week ending"
+              aria-label={t('Review week ending')}
               className="ml-auto max-w-full rounded-lg border border-slate-300 bg-white px-1 py-2 text-xs font-semibold text-blue-800 sm:px-3 sm:text-sm"
               value={reviewWeek || dates[0]}
               onChange={(event) => setReviewWeek(event.target.value)}
             >
               {dates.map((date, i) => (
                 <option key={date} value={date}>
-                  {i === 0 ? 'Latest' : 'View'} · {date}
+                  {i === 0 ? t('Latest') : t('View')} · {date}
                 </option>
               ))}
             </select>
           )}
           <button
             type="button"
-            aria-label="Import CSV"
+            aria-label={t('Import CSV')}
             disabled={!samplesData || busy}
             className="inline-flex items-center gap-1 sm:gap-2 rounded-lg bg-blue-700 px-2 sm:px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
             onClick={() => weeklyInput.current?.focus()}
           >
             <Upload size={16} aria-hidden="true" />
             <span>
-              <span className="hidden sm:inline">Import </span>CSV
+              <span className="hidden sm:inline">{t('Import')} </span>CSV
             </span>
           </button>
         </div>
+        <details className="mx-auto max-w-5xl px-4 pb-2 sm:px-8">
+          <summary className="cursor-pointer py-2 text-sm font-semibold text-blue-700">
+            {t('Settings')}
+          </summary>
+          <LanguagePicker />
+        </details>
       </header>
       <main
         tabIndex={-1}
@@ -210,7 +221,9 @@ export function WeeklyDemo() {
         ) : (
           <div className="space-y-2 rounded-xl border bg-white p-4">
             <p role="status">
-              {seedFailed ? 'Sample weeks unavailable. Nothing loaded.' : 'Loading sample weeks…'}
+              {seedFailed
+                ? t('Sample weeks unavailable. Nothing loaded.')
+                : t('Loading sample weeks…')}
             </p>
             {(seedFailed || seedAttempt > 0) && (
               <button
@@ -222,30 +235,38 @@ export function WeeklyDemo() {
                   retrySeed((n) => n + 1);
                 }}
               >
-                Retry sample weeks
+                {t('Retry sample weeks')}
               </button>
             )}
           </div>
         )}
         <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-1">
-            <h2 className="text-xl font-semibold">Import a weekly CSV</h2>
-            {samplesData && <p className="text-slate-600">{rows.length} matched weekly rows</p>}
+            <h2 className="text-xl font-semibold">{t('Import a weekly CSV')}</h2>
+            {samplesData && (
+              <p className="text-slate-600">
+                {rows.length} {t('matched weekly rows')}
+              </p>
+            )}
           </div>
           <p className="text-slate-600">
-            Synthetic demo · USD amounts and UTC weeks only. Use the samples. Reload clears imports.
+            {t(
+              'Synthetic demo · USD amounts and UTC weeks only. Use the samples. Reload clears imports.',
+            )}
           </p>
           {samplesData && <WeekSources rows={rows} />}
           <details>
             <summary className="cursor-pointer font-semibold text-blue-700">
-              How to import or correct a week
+              {t('How to import or correct a week')}
             </summary>
             <p className="mt-2">
-              Only a column named currency is checked for USD. Other metadata is not verified. No
-              exchange rates or time zone conversion. To try a bundled week, download its CSV when
-              offered. Choose that file, keep its suggested columns and select{' '}
-              <strong>Apply weekly import</strong>. To correct an imported week, choose a corrected
-              file with exactly the same SKUs. Review changes before replacing that week.
+              {t(
+                'Only a column named currency is checked for USD. Other metadata is not verified. No exchange rates or time zone conversion. To try a bundled week, download its CSV when offered. Choose that file, keep its suggested columns and select',
+              )}{' '}
+              <strong>{t('Apply weekly import')}</strong>
+              {t(
+                '. To correct an imported week, choose a corrected file with exactly the same SKUs. Review changes before replacing that week.',
+              )}
             </p>
           </details>
           {samplesData && (
@@ -256,7 +277,7 @@ export function WeeklyDemo() {
             />
           )}
           <label className="block">
-            Choose a synthetic or sanitized weekly CSV
+            {t('Choose a synthetic or sanitized weekly CSV')}
             <input
               ref={weeklyInput}
               className="mt-1 block w-full min-w-0 rounded-lg border border-slate-300 p-2"
@@ -273,16 +294,16 @@ export function WeeklyDemo() {
           {isStockFile && (
             <div className="space-y-2 rounded-md border p-3">
               <p role="status">
-                This Shopify All states file contains stock counts for a point in time. To compare
-                counts, open the inventory preview and choose this file there. For weekly metrics,
-                use{' '}
+                {t(
+                  'This Shopify All states file contains stock counts for a point in time. To compare counts, open the inventory preview and choose this file there. For weekly metrics, use',
+                )}{' '}
                 <a className="underline" href={sampleUrl(samples[2])} download>
-                  the synthetic weekly template
+                  {t('the synthetic weekly template')}
                 </a>
                 .
               </p>
               <button className="underline" onClick={() => inventoryInput.current?.focus()}>
-                Open Shopify inventory preview
+                {t('Open Shopify inventory preview')}
               </button>
             </div>
           )}
@@ -311,7 +332,7 @@ export function WeeklyDemo() {
                       className="py-1 font-semibold underline"
                       onClick={() => problem.field && selects.current[problem.field]?.focus()}
                     >
-                      Review {problem.field} mapping
+                      {t('Review')} {problem.field} {t('mapping')}
                     </button>
                   ) : (
                     <button
@@ -319,7 +340,7 @@ export function WeeklyDemo() {
                       className="py-1 underline"
                       onClick={() => weeklyInput.current?.focus()}
                     >
-                      Choose a different file
+                      {t('Choose a different file')}
                     </button>
                   )}
                 </div>
@@ -347,7 +368,7 @@ export function WeeklyDemo() {
                         setMapping({ ...mapping, [field]: e.target.value });
                       }}
                     >
-                      <option value="">Choose column</option>
+                      <option value="">{t('Choose column')}</option>
                       {preview.headers.map((h, i) => (
                         <option key={i}>{h}</option>
                       ))}
@@ -366,17 +387,17 @@ export function WeeklyDemo() {
                 className="rounded bg-slate-900 p-2 text-white disabled:opacity-50"
                 onClick={apply}
               >
-                Apply weekly import
+                {t('Apply weekly import')}
               </button>
             </>
           )}
           {replacement && (
             <section
-              aria-label="Review weekly correction"
+              aria-label={t('Review weekly correction')}
               className="space-y-2 rounded border p-3 text-sm"
             >
               <h3 ref={correctionTitle} tabIndex={-1} className="font-semibold focus:outline-2">
-                Replace {replacement.incoming.length} rows for {replacement.week}?
+                {t('Replace')} {replacement.incoming.length} {t('rows for')} {replacement.week}?
               </h3>
 
               <CorrectionImpact rows={rows} plan={replacement} />
@@ -387,10 +408,10 @@ export function WeeklyDemo() {
                   className="rounded border p-2"
                   onClick={() => {
                     setReplacement(null);
-                    setNotice('Correction cancelled. Weekly history is unchanged.');
+                    setNotice(t('Correction cancelled. Weekly history is unchanged.'));
                   }}
                 >
-                  Cancel correction
+                  {t('Cancel correction')}
                 </button>
                 <button
                   type="button"
@@ -410,20 +431,21 @@ export function WeeklyDemo() {
                     setReplacement(null);
                   }}
                 >
-                  Confirm replacement for {replacement.week}
+                  {t('Confirm replacement for')} {replacement.week}
                 </button>
               </div>
               <CorrectionProducts rows={rows} plan={replacement} />
               <details>
                 <summary className="cursor-pointer py-2 font-semibold text-blue-700">
-                  Review changed fields ({replacement.changes.length})
+                  {t('Review changed fields (')}
+                  {replacement.changes.length})
                 </summary>
                 <ul className="space-y-1">
                   {replacement.changes.map((change) => (
                     <li key={change.sku + change.key}>
-                      {change.sku} · {change.key} · saved line {change.savedLine} (
-                      {change.before ?? 'Unavailable'}) → incoming line {change.line} (
-                      {change.after ?? 'Unavailable'})
+                      {change.sku} · {change.key} {t('· saved line')} {change.savedLine} (
+                      {change.before ?? 'Unavailable'}
+                      {t(') → incoming line')} {change.line} ({change.after ?? 'Unavailable'})
                     </li>
                   ))}
                 </ul>
@@ -447,7 +469,7 @@ export function WeeklyDemo() {
               className="mr-4 font-semibold text-blue-700 underline"
               onClick={() => notice.field && selects.current[notice.field]?.focus()}
             >
-              Review {notice.field} mapping
+              {t('Review')} {notice.field} {t('mapping')}
             </button>
           )}
           {notice?.retry && (
@@ -456,15 +478,16 @@ export function WeeklyDemo() {
               className="underline"
               onClick={() => weeklyInput.current?.focus()}
             >
-              Return to weekly file chooser
+              {t('Return to weekly file chooser')}
             </button>
           )}
         </section>
         <InventorySnapshotPreview key={resetCount} inputRef={inventoryInput} />
         <footer className="flex flex-wrap-reverse items-center justify-between gap-2 text-sm text-slate-600">
           <p>
-            Reset demo restores the two sample weeks and clears your imports. Reloading does the
-            same.
+            {t(
+              'Reset demo restores the two sample weeks and clears your imports. Reloading does the same.',
+            )}
           </p>
           <button
             className="underline"
@@ -476,10 +499,10 @@ export function WeeklyDemo() {
               setReplacement(null);
               setMapping(defaultMapping);
               setPreview(null);
-              setNotice('Restored both sample weeks.');
+              setNotice(t('Restored both sample weeks.'));
             }}
           >
-            Reset demo
+            {t('Reset demo')}
           </button>
         </footer>
       </main>

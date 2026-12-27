@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { sampleSubset } from './sampleRecovery';
 import june21Text from '../../public/samples/week-2026-06-21.csv?raw';
 import june28Text from '../../../sample-data/weekly-history/week-2026-06-28.csv?raw';
@@ -20,7 +21,8 @@ function RecoveryLink({ week, missing }: { week: string; missing: string[] }) {
       href={'data:text/csv;charset=utf-8,' + encodeURIComponent(csv)}
       download={'missing-' + week + '.csv'}
     >
-      Download {missing.length} missing sample {missing.length === 1 ? 'row' : 'rows'} · {week}
+      {t('Download')} {missing.length} {t('missing sample')}{' '}
+      {missing.length === 1 ? t('row') : t('rows')} · {week}
     </a>
   );
 }
@@ -51,15 +53,15 @@ export function NextSample({
   const progress = (
     <div className="text-xs text-slate-600">
       <span className="text-xs text-slate-600">
-        Consecutive sample dates · {count === -1 ? dates.length : count}/{dates.length}
+        {t('Consecutive sample dates ·')} {count === -1 ? dates.length : count}/{dates.length}
       </span>
       <span className="block">
-        All {catalog.length} SKUs · {coverage.length - partial.length}/{coverage.length} loaded
-        sample dates
+        {t('All')} {catalog.length} {t('SKUs ·')} {coverage.length - partial.length}/
+        {coverage.length} {t('loaded sample dates')}
       </span>
       {partial.map(({ week, missing }) => (
         <p className="font-medium text-amber-900" key={week}>
-          Partial · {week} · Missing {missing.join(', ')}
+          {t('Partial ·')} {week} {t('· Missing')} {missing.join(', ')}
           <RecoveryLink week={week} missing={missing} />
         </p>
       ))}
@@ -71,8 +73,10 @@ export function NextSample({
       <div>
         {progress}
         <p>
-          All bundled dates loaded through July 5.{' '}
-          {partial.length ? 'Add only missing rows to complete coverage.' : 'Reset to start again.'}
+          {t('All bundled dates loaded through July 5.')}{' '}
+          {partial.length
+            ? t('Add only missing rows to complete coverage.')
+            : t('Reset to start again.')}
         </p>
       </div>
     );
@@ -86,7 +90,7 @@ export function NextSample({
         href={url}
         download={'week-' + week + '.csv'}
       >
-        Download {gap ? 'missing' : 'next'} synthetic week · {week}
+        {t('Download')} {gap ? t('missing') : t('next')} {t('synthetic week ·')} {week}
       </a>
     </div>
   );
