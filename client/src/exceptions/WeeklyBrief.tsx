@@ -19,6 +19,7 @@ import { gapLabel, type ProductAssessment } from './rules';
 import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
+  countCheck,
   reportedGap,
   reportedLine,
   summaryText,
@@ -257,7 +258,7 @@ export function WeeklyBrief({
         <p>Provisional · Refunds may relate to earlier sales.</p>
         <ProfitMethod />
       </div>
-      {(stock || lead || brief.business || returnCheck) && (
+      {(stock || lead || brief.business || returnCheck || brief.zeroCounts.length > 0) && (
         <section className="space-y-2 sm:space-y-3 sm:pt-1 text-sm">
           <h2 className="text-lg font-semibold tracking-tight">Check first</h2>
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
@@ -268,6 +269,17 @@ export function WeeklyBrief({
                 open={() => openEvidence(stock.sku)}
               />
             )}
+            {brief.zeroCounts.map((item) => (
+              <button
+                key={item.sku}
+                type="button"
+                className="rounded-xl bg-amber-50 p-3 text-left font-semibold text-amber-950"
+                onClick={() => openEvidence(item.sku)}
+              >
+                {countCheck(item.sku, item.week)}{' '}
+                <span className="underline">Check stock records</span>
+              </button>
+            ))}
             {lead && breakdown && (
               <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
                 <h3

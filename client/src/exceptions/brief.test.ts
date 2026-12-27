@@ -447,3 +447,15 @@ test('unpaired missing COGS changes only reported profit and keeps its source', 
   assert.equal(compare([extra], []).reportedGaps.length, 0);
   assert.equal(compare([{ ...extra, cogs: 0 }, latest()[0]], only).reportedGaps.length, 0);
 });
+
+test('only a dated zero without calculable cover gets the separate count check', () => {
+  for (const row of [{ lead: null }, { shipped: 0 }]) {
+    const rows = latest({ stock: 0, ...row });
+    assert.equal(compare(rows).zeroCounts[0].sku, 'STOCK');
+    assert.match(handoff(rows), /0 on hand on 2026-06-14.*Cover unavailable/);
+    assert.doesNotMatch(handoff(rows), /days short/);
+  }
+  for (const row of [{ stock: null }, { stock: 0, snapshot: null }, { stock: 0 }]) {
+    assert.deepEqual(compare(latest(row)).zeroCounts, []);
+  }
+});

@@ -172,6 +172,9 @@ export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' day
 export const coverDays = (value: number) =>
   coverEstimate(value) + (coverEstimate(value) === '1' ? ' day' : ' days');
 
+export function countCheck(sku: string, week: string) {
+  return sku + ' · 0 on hand on ' + week + '. Verify the count and receipts. Cover unavailable.';
+}
 export function summaryText(
   brief: Brief,
   latest: ReturnType<typeof currentTotals>,
@@ -203,6 +206,7 @@ export function summaryText(
         (historical ? ' Review delivery records.' : ' Check the next delivery date.'),
     );
   }
+  for (const item of brief.zeroCounts) lines.push(countCheck(item.sku, item.week));
   if (!brief.pairs.length) {
     lines.push(
       'Net sales ' + usd(latest.net) + ' · Gross profit ' + usd(latest.profit),

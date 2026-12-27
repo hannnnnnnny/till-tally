@@ -208,6 +208,10 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
         )
       : null;
   return {
+    zeroCounts: assessments.filter(
+      ({ current, severity }) =>
+        current?.stock === 0 && current.snapshot === current.week && severity !== 'red',
+    ),
     stockRisks: assessments.filter((item) => item.severity === 'red'),
     returnCheck: returnPriority(assessments, followUp?.sku),
     equalLosses,
