@@ -140,3 +140,8 @@ test('margin evidence keeps negative profits and skips unmeasurable ratios', () 
   }
   assert.equal(rateText(result({ cogs: 0 }).findings[2].rates!.current), '100.00%');
 });
+
+test('positive cover below display precision stays distinct from a zero count', () => {
+  assert.match(result({ stock: 1, shipped: 2000 }).findings[0].explanation, /<0.01 estimated days/);
+  assert.match(result({ stock: 0, shipped: 2000 }).findings[0].explanation, / = 0 estimated days/);
+});

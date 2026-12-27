@@ -1,6 +1,6 @@
 import { rateText } from './rates';
 import { catalog, sourceLabel } from './weekly';
-import { gapLabel } from './rules';
+import { coverEstimate, gapLabel } from './rules';
 import type { weeklyBrief, currentTotals } from './brief';
 
 export function usd(value: bigint | null, change = false) {
@@ -170,7 +170,7 @@ export function reportedLine(brief: Brief, week: string) {
 }
 export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' days');
 export const coverDays = (value: number) =>
-  value > 0 && value < 0.01 ? '<0.01 days' : leadDays(Number(value.toFixed(2)));
+  coverEstimate(value) + (coverEstimate(value) === '1' ? ' day' : ' days');
 
 export function summaryText(
   brief: Brief,
