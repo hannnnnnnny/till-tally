@@ -478,3 +478,18 @@ test('store growth discloses tied dollar losses at constant margin without manuf
   rows[3].cogs = null;
   assert.deepEqual(compare(rows).offsetLosses, []);
 });
+
+test('disjoint handoff requests only the missing rows from each file without a fake change', () => {
+  const items = assess([...prior.slice(0, 2), ...latest().slice(2)]);
+  const copy = summaryText(
+    weeklyBrief(items),
+    currentTotals(items),
+    items[0].priorWeek,
+    items[0].week,
+  );
+  assert.match(
+    copy,
+    /Add rows for 2026-06-07 · UNKNOWN, CONTROL. Add rows for 2026-06-14 · STOCK, RETURNS/,
+  );
+  assert.doesNotMatch(copy, /profit change/);
+});

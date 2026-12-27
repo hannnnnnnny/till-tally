@@ -62,7 +62,10 @@ export function decision(brief: Brief) {
 
 export function noComparison(brief: Brief, priorWeek: string) {
   return brief.hasPrior
-    ? 'Both weeks have rows but no SKUs in common. Supply matching products to compare them.'
+    ? 'Both weeks have rows but no SKUs in common. ' +
+        brief.missingRows
+          .map(({ week, skus }) => 'Add rows for ' + week + ' · ' + skus.join(', ') + '.')
+          .join(' ')
     : 'No rows for the prior week. Import the week ending ' + priorWeek + ' to compare.';
 }
 

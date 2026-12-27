@@ -344,6 +344,8 @@ test('disjoint weeks recover to a dated partial comparison as missing rows arriv
   await applyWeek(page, '06-28', usual.slice(2));
   const brief = page.getByRole('region', { name: 'Weekly Business Brief' });
   await expect(brief).toContainText('Both weeks have rows but no SKUs in common');
+  await expect(brief).toContainText('Add rows for 2026-06-21 · UNKNOWN, CONTROL.');
+  await expect(brief).toContainText('Add rows for 2026-06-28 · STOCK, RETURNS.');
   await applyWeek(page, '06-28', [usual[1]]);
   await applyWeek(page, '06-21', [usual[2]]);
   await expect(brief).toContainText('Matched only · 2/4 SKUs');
