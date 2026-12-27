@@ -19,6 +19,7 @@ import { gapLabel, type ProductAssessment } from './rules';
 import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
+  marginLabel,
   offsetLabel,
   nextCheck,
   countCheck,
@@ -388,6 +389,16 @@ export function WeeklyBrief({
           )}
         </section>
       )}
+      {brief.marginChecks.map((warning) => (
+        <button
+          key={warning.sku}
+          type="button"
+          className="block w-full rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-sm font-semibold text-amber-950 underline"
+          onClick={() => openEvidence(warning.sku)}
+        >
+          {marginLabel(warning)}
+        </button>
+      ))}
       {brief.offsetLosses.map((loss) => (
         <details
           key={loss.pair.sku}

@@ -505,3 +505,11 @@ test('earlier unpaired cost gaps retain their source without tainting the compar
     /Unmatched · Check net COGS for STOCK · 2026-06-07 · CSV row 8/,
   );
 });
+
+test('a margin drop survives rising dollars and red stock priority', () => {
+  const rows = latest({ sales: 100, cogs: 60, stock: 0 });
+  assert.equal(compare(rows).profit, 1500n);
+  assert.match(handoff(rows), /Check gross margin · STOCK · −10.00 pp/);
+  rows[0].cogs = null;
+  assert.doesNotMatch(handoff(rows), /Check gross margin/);
+});

@@ -175,6 +175,9 @@ export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' day
 export const coverDays = (value: number) =>
   coverEstimate(value) + (coverEstimate(value) === '1' ? ' day' : ' days');
 
+export function marginLabel({ sku, rates }: Brief['marginChecks'][number]) {
+  return 'Check gross margin · ' + sku + ' · ' + rateText(rates.change, true);
+}
 export function offsetLabel({ pair }: Brief['offsetLosses'][number]) {
   return (
     pair.sku + ' gross profit ' + usd(pair.profit, true) + ' despite higher store gross profit'
@@ -269,6 +272,8 @@ export function summaryText(
         ' vs prior week. Returns may relate to earlier shipments.',
     );
   }
+  for (const warning of brief.marginChecks)
+    lines.push(marginLabel(warning) + '. Compare costs, discounts and refunds.');
   lines.push(...brief.priorGaps.map(reportedGap));
   if (brief.missingCosts.length)
     lines.push(

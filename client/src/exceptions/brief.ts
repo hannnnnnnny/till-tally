@@ -225,6 +225,10 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
       ({ current, severity }) =>
         current?.stock === 0 && current.snapshot === current.week && severity !== 'red',
     ),
+    marginChecks: assessments.flatMap(({ sku, findings }) => {
+      const warning = findings.find((f) => f.rates?.kind === 'margin' && f.severity === 'yellow');
+      return warning?.rates && sku !== followUp?.sku ? [{ sku, rates: warning.rates }] : [];
+    }),
     stockRisks: assessments.filter((item) => item.severity === 'red'),
     returnCheck: returnPriority(assessments, followUp?.sku),
     equalLosses,
