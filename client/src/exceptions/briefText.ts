@@ -172,6 +172,11 @@ export const leadDays = (value: number) => value + (value === 1 ? ' day' : ' day
 export const coverDays = (value: number) =>
   coverEstimate(value) + (coverEstimate(value) === '1' ? ' day' : ' days');
 
+export function offsetLabel({ pair }: Brief['offsetLosses'][number]) {
+  return (
+    pair.sku + ' gross profit ' + usd(pair.profit, true) + ' despite higher store gross profit'
+  );
+}
 export function countCheck(sku: string, week: string) {
   return sku + ' · 0 on hand on ' + week + '. Verify the count and receipts. Cover unavailable.';
 }
@@ -249,6 +254,8 @@ export function summaryText(
     }
     if (brief.business) lines.push('Business follow-up · ' + check(brief.business));
   }
+  for (const loss of brief.offsetLosses)
+    lines.push(offsetLabel(loss) + '. ' + check(loss.change) + ' ' + nextCheck(loss.change));
   if (brief.returnCheck) {
     const { sku, rates } = brief.returnCheck;
     lines.push(

@@ -459,3 +459,22 @@ test('only a dated zero without calculable cover gets the separate count check',
     assert.deepEqual(compare(latest(row)).zeroCounts, []);
   }
 });
+
+test('store growth discloses tied dollar losses at constant margin without manufacturing a warning', () => {
+  const rows = latest({ sales: 40, cogs: 20 });
+  Object.assign(rows[1], { sales: 40, cogs: 20 });
+  rows[2].sales = 70;
+  assert.equal(compare(rows).followUp, undefined);
+  assert.deepEqual(
+    compare(rows).offsetLosses.map((l) => l.pair.sku),
+    ['RETURNS', 'STOCK'],
+  );
+  assert.ok(
+    handoff(rows).includes(
+      'STOCK gross profit −$5.00 despite higher store gross profit. Check discounted sales (−$10.00)',
+    ),
+  );
+  assert.deepEqual(compare(rows.slice(0, 3)).offsetLosses, []);
+  rows[3].cogs = null;
+  assert.deepEqual(compare(rows).offsetLosses, []);
+});

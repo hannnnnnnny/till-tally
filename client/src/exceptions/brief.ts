@@ -208,6 +208,19 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
         )
       : null;
   return {
+    // A store gain can mask dollar losses even at a steady margin. Keep the
+    // playbook selection intact and surface the largest remaining loss(es).
+    offsetLosses:
+      !excluded.length &&
+      profit !== null &&
+      profit > 0n &&
+      pairs[0]?.profit !== null &&
+      pairs[0].profit < 0n &&
+      pairs[0].profit !== followUp?.profit
+        ? pairs
+            .filter((p) => p.profit === pairs[0].profit)
+            .map((pair) => ({ pair, change: profitBreakdown(pair.prior, pair.now)! }))
+        : [],
     zeroCounts: assessments.filter(
       ({ current, severity }) =>
         current?.stock === 0 && current.snapshot === current.week && severity !== 'red',

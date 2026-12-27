@@ -19,6 +19,8 @@ import { gapLabel, type ProductAssessment } from './rules';
 import { ProfitBars, ProfitHistory } from './ProfitHistory';
 import { CopyBrief } from './CopyBrief';
 import {
+  offsetLabel,
+  nextCheck,
   countCheck,
   reportedGap,
   reportedLine,
@@ -383,6 +385,22 @@ export function WeeklyBrief({
           )}
         </section>
       )}
+      {brief.offsetLosses.map((loss) => (
+        <details
+          key={loss.pair.sku}
+          className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm"
+        >
+          <summary className="cursor-pointer font-semibold">
+            {offsetLabel(loss)} · {check(loss.change)}
+          </summary>
+          <p className="mt-2">{contributions(loss.change)}</p>
+          <p>{nextCheck(loss.change)}</p>
+          <p>
+            {loss.pair.previous.week} · row {loss.pair.previous.row} → {loss.pair.current.week} ·
+            row {loss.pair.current.row}
+          </p>
+        </details>
+      ))}
       {matched && (
         <details className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <summary className="cursor-pointer font-semibold text-blue-700">
