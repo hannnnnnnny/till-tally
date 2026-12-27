@@ -1,5 +1,5 @@
 import { LanguagePicker } from '../i18n/LanguagePicker';
-import { useLanguage, t } from '../i18n';
+import { useLanguage, t, errorText, LocalizedError } from '../i18n';
 import { NextSample } from './NextSample';
 import { CorrectionImpact, CorrectionProducts } from './CorrectionImpact';
 import { WeekSources } from './WeekSources';
@@ -33,7 +33,7 @@ async function seed(signal: AbortSignal) {
   const rows: WeeklyRow[] = [];
   for (const day of samples.slice(0, 2)) {
     const result = await fetch(sampleUrl(day), { signal, cache: 'no-store' });
-    if (!result.ok) throw Error(t('Sample data unavailable.'));
+    if (!result.ok) throw new LocalizedError(() => t('Sample data unavailable.'));
     const week = readWeek(weeklyPreview(await result.text()), defaultMapping);
     rows.push(...week.map((row) => ({ ...row, source: 'Starting sample' as const })));
   }
@@ -51,18 +51,18 @@ export function WeeklyDemo() {
   const [mapping, setMapping] = useState<ColumnMapping>(defaultMapping);
   const [replacement, setReplacement] = useState<Replacement | null>(null);
   const [notice, setFeedback] = useState<{
-    text: string;
+    text: () => string;
     retry: boolean;
     field?: WeeklyField;
   } | null>(null);
-  function setNotice(text: string, retry = false, field?: WeeklyField) {
+  function setNotice(text: (() => string) | null, retry = false, field?: WeeklyField) {
     setFeedback(text ? { text, retry, field } : null);
   }
   function failed(error: unknown) {
-    const detail = error instanceof Error ? error.message : t('Unable to read this CSV.');
     setNotice(
-      t('Not imported. ') +
-        detail +
+      () =>
+        t('Not imported. ') +
+        errorText(error, 'Unable to read this CSV.') +
         t(' Weekly history is unchanged. Choose the corrected file again.'),
       true,
       error instanceof WeeklyFieldError ? error.field : undefined,
@@ -110,7 +110,7 @@ export function WeeklyDemo() {
     setReplacement(null);
     setPreview(null);
     setBusy(true);
-    setNotice('');
+    setNotice(null);
     try {
       attempts.current = checkUpload(file, attempts.current);
       const bytes = await file.arrayBuffer();
@@ -118,7 +118,7 @@ export function WeeklyDemo() {
       try {
         text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
       } catch {
-        throw Error(t('Invalid text encoding. Export the weekly CSV as UTF-8.'));
+        throw new LocalizedError(() => t('Invalid text encoding. Export the weekly CSV as UTF-8.'));
       }
       const next = weeklyPreview(text);
       if (!hasSnapshotHeaders(next.headers)) validateCurrency(next);
@@ -137,12 +137,13 @@ export function WeeklyDemo() {
       if (result.kind === 'replace') {
         setPreview(null);
         setReplacement(result);
-        setNotice('');
+        setNotice(null);
         return;
       }
       if (result.kind === 'unchanged') {
         setNotice(
-          t('Duplicate week ') +
+          () =>
+            t('Duplicate week ') +
             result.week +
             t('. All ') +
             result.incoming.length +
@@ -153,7 +154,7 @@ export function WeeklyDemo() {
       }
       setReviewWeek('');
       setRows([...rows, ...result.incoming]);
-      setNotice(importReceipt('Imported', result.incoming));
+      setNotice(() => importReceipt('Imported', result.incoming));
       setPreview(null);
     } catch (e) {
       failed(e);
@@ -364,7 +365,7 @@ export function WeeklyDemo() {
                       className="w-full min-w-0 rounded border p-2"
                       value={preview.headers.includes(mapping[field]) ? mapping[field] : ''}
                       onChange={(e) => {
-                        setNotice('');
+                        setNotice(null);
                         setMapping({ ...mapping, [field]: e.target.value });
                       }}
                     >
@@ -408,7 +409,7 @@ export function WeeklyDemo() {
                   className="rounded border p-2"
                   onClick={() => {
                     setReplacement(null);
-                    setNotice(t('Correction cancelled. Weekly history is unchanged.'));
+                    setNotice(() => t('Correction cancelled. Weekly history is unchanged.'));
                   }}
                 >
                   {t('Cancel correction')}
@@ -427,7 +428,7 @@ export function WeeklyDemo() {
                         })),
                       }),
                     );
-                    setNotice(importReceipt('Replaced', replacement.incoming));
+                    setNotice(() => importReceipt('Replaced', replacement.incoming));
                     setReplacement(null);
                   }}
                 >
@@ -444,8 +445,8 @@ export function WeeklyDemo() {
                   {replacement.changes.map((change) => (
                     <li key={change.sku + change.key}>
                       {change.sku} · {change.key} {t('· saved line')} {change.savedLine} (
-                      {change.before ?? 'Unavailable'}
-                      {t(') → incoming line')} {change.line} ({change.after ?? 'Unavailable'})
+                      {change.before ?? t('Unavailable')}
+                      {t(') → incoming line')} {change.line} ({change.after ?? t('Unavailable')})
                     </li>
                   ))}
                 </ul>
@@ -460,7 +461,7 @@ export function WeeklyDemo() {
               tabIndex={-1}
               className="rounded border p-3 text-sm focus:outline-2"
             >
-              {notice.text}
+              {notice.text()}
             </p>
           )}
           {notice?.field && (
@@ -499,7 +500,7 @@ export function WeeklyDemo() {
               setReplacement(null);
               setMapping(defaultMapping);
               setPreview(null);
-              setNotice(t('Restored both sample weeks.'));
+              setNotice(() => t('Restored both sample weeks.'));
             }}
           >
             {t('Reset demo')}

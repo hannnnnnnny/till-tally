@@ -1883,3 +1883,97 @@ test('a dated zero with unknown lead time has a record check but no invented gap
   await expect(count).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Back to weekly brief' })).toHaveCount(0);
 });
+
+for (const [code, language, settings, brief, action, invalid, apply, cost] of [
+  [
+    'en',
+    'Language',
+    'Settings',
+    'Weekly brief',
+    'Check whether stock is on the way',
+    'Incompatible currency on line',
+    'Apply weekly import',
+    'Check net COGS in these CSV rows',
+  ],
+  [
+    'zh-CN',
+    '语言',
+    '设置',
+    '经营周报',
+    '核查在途库存',
+    '币种不兼容',
+    '应用每周导入',
+    '核对以下 CSV 行的净销货成本',
+  ],
+  [
+    'ko',
+    '언어',
+    '설정',
+    '주간 보고서',
+    '입고 예정 재고를 확인',
+    '지원하지 않는 통화',
+    '주간 데이터 반영',
+    '다음 CSV 행의 순매출원가 확인',
+  ],
+  [
+    'ja',
+    '言語',
+    '設定',
+    '週報',
+    '入荷予定を確認',
+    '未対応の通貨',
+    '週次データを反映',
+    '次のCSV行の純売上原価を確認',
+  ],
+]) {
+  test(
+    'guest language ' + code + ' persists and preserves evidence and weekly imports',
+    async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto('/#/exceptions');
+      await page.locator('header summary').press('Enter');
+      const picker = page.locator('header details select');
+      await expect(picker.locator('option')).toHaveText([
+        'English',
+        '简体中文',
+        '한국어',
+        '日本語',
+      ]);
+      await page.getByRole('button', { name: /^STOCK · Stock cover/ }).click();
+      await picker.selectOption(code === 'en' ? 'ja' : 'en');
+      await picker.selectOption(code);
+      await expect(picker).toHaveAccessibleName(language);
+      await expect(page.locator('header summary')).toHaveText(settings);
+      await expect(page.locator('html')).toHaveAttribute('lang', code);
+      await expect(page.locator('main')).toContainText(brief);
+      await expect(page.locator('main')).toContainText(action);
+      for (const value of ['$1,080.00', '−$40.00', '$540.00', '−$20.00'])
+        await expect(page.locator('main')).toContainText(value);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(320);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', code);
+      await expect(picker).toHaveValue(code);
+      const input = page.locator('input[type=file]').first();
+      await expect(input).toBeEnabled();
+      const selectFile = (text: string) =>
+        input.setInputFiles({
+          name: 'sample.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(text),
+        });
+      await selectFile('sku,currency\nSTOCK,EUR');
+      await expect(page.locator('#weekly-feedback')).toContainText(invalid);
+      await selectFile((await readFile(sample, 'utf8')).replace(',165,', ',,'));
+      await expect(page.getByRole('combobox', { name: 'sku', exact: true })).toHaveValue('sku');
+      await page.getByRole('button', { name: apply, exact: true }).click();
+      await expect(page.locator('main')).toContainText(cost);
+      await expect(page.locator('main')).toContainText('+$40.00');
+      await page.locator('header summary').press('Enter');
+      await picker.selectOption('en');
+      await expect(page.locator('main')).toContainText('Check net COGS in these CSV rows');
+      await expect(page.locator('main')).toContainText('RETURNS · Latest 2026-06-21 · row 3');
+    },
+  );
+}

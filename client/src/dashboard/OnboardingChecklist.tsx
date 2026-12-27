@@ -122,7 +122,7 @@ export function OnboardingChecklist({ onDataAdded }: { onDataAdded: () => void }
               <Link to="/imports" className={linkClass}>
                 {t('Import a CSV export')}
               </Link>
-              <span aria-hidden="true">or</span>
+              <span aria-hidden="true">{t('or')}</span>
               <button
                 type="button"
                 disabled={loading}

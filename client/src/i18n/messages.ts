@@ -4527,4 +4527,300 @@ export const messages = new Map<string, Translation>([
       ja: '公開プレビューはバックエンドや顧客データに接続していません。',
     },
   ],
+  ['summary', { 'zh-CN': '摘要', ko: '요약', ja: '概要' }],
+  ['or', { 'zh-CN': '或', ko: '또는', ja: 'または' }],
+  ['2 December 2026', { 'zh-CN': '2026年12月2日', ko: '2026년 12월 2일', ja: '2026年12月2日' }],
+  [
+    'TillTally is operated by',
+    { 'zh-CN': 'TillTally 运营方为', ko: 'TillTally 운영자', ja: 'TillTallyの運営者' },
+  ],
+  [
+    '. This policy explains what we collect, why, and the choices you have. It is written with the New Zealand Privacy Act 2020 in mind.',
+    {
+      'zh-CN': '。本政策参考新西兰《2020 年隐私法》，说明收集的信息、用途及你的选择。',
+      ko: '. 뉴질랜드 개인정보 보호법(2020)을 고려해 수집 정보와 목적, 선택권을 설명합니다.',
+      ja: '。ニュージーランドの2020年プライバシー法を考慮し、収集内容、目的、選択肢を説明します。',
+    },
+  ],
+  ['What we collect', { 'zh-CN': '收集的信息', ko: '수집 정보', ja: '収集する情報' }],
+  [
+    'Account details: your name, email address and a one-way hash of your password.',
+    {
+      'zh-CN': '账户资料包括姓名、邮箱和密码的单向哈希值。',
+      ko: '계정 정보는 이름, 이메일, 비밀번호의 단방향 해시입니다.',
+      ja: 'アカウント情報は名前、メール、パスワードの一方向ハッシュです。',
+    },
+  ],
+  [
+    'Business data you import or sync: products, orders, order lines, stock levels, import history and the reports and saved analysis you create. Import templates avoid customer names, emails, addresses and payment details; please do not upload them.',
+    {
+      'zh-CN':
+        '导入或同步的经营数据包括商品、订单和明细、库存、导入历史、报表和保存的分析。模板不含顾客姓名、邮箱、地址及付款详情，请勿上传这些信息。',
+      ko: '가져오거나 동기화한 상품, 주문 및 품목, 재고, 가져오기 이력, 보고서와 저장 분석을 수집합니다. 템플릿에서 제외한 고객 이름, 이메일, 주소와 결제 정보는 올리지 마세요.',
+      ja: '取込・同期した商品、注文と明細、在庫、取込履歴、作成したレポートと保存分析を収集します。テンプレートにない顧客の名前、メール、住所、支払情報はアップロードしないでください。',
+    },
+  ],
+  [
+    'Security records: sign-ins, password changes and similar events with the IP address and browser name, kept to protect your account.',
+    {
+      'zh-CN': '为保护账户，记录登录、密码更改等事件及 IP 地址和浏览器名称。',
+      ko: '계정 보호를 위해 로그인, 비밀번호 변경 등의 기록과 IP 주소, 브라우저 이름을 보관합니다.',
+      ja: 'アカウント保護のため、ログイン、パスワード変更などの記録とIPアドレス、ブラウザ名を保存します。',
+    },
+  ],
+  ['How we use it', { 'zh-CN': '使用方式', ko: '이용 목적', ja: '利用目的' }],
+  [
+    'Only to run the service for you: show dashboards and reports, send account emails (verification, password reset, invitations, security notices), keep your account secure, and fix problems. We do not sell your data or use it for advertising.',
+    {
+      'zh-CN':
+        '仅用于提供服务，包括显示看板与报表、发送账户邮件（验证、重置密码、邀请、安全通知）、保护账户及排查问题。不会出售数据或用于广告。',
+      ko: '대시보드와 보고서 표시, 인증·비밀번호 재설정·초대·보안 메일 발송, 계정 보호와 문제 해결에만 사용합니다. 데이터를 판매하거나 광고에 쓰지 않습니다.',
+      ja: 'ダッシュボードやレポートの表示、確認・再設定・招待・セキュリティ通知のメール、アカウント保護と問題解決にのみ利用します。販売や広告利用はしません。',
+    },
+  ],
+  [
+    'Cookies and browser storage',
+    { 'zh-CN': 'Cookie 与浏览器存储', ko: '쿠키 및 브라우저 저장소', ja: 'Cookieとブラウザ保存' },
+  ],
+  [
+    'One essential cookie keeps you signed in (httpOnly, sent only to this service). Your browser also remembers small preferences such as the active workspace and dismissed tips. We do not use tracking or advertising cookies.',
+    {
+      'zh-CN':
+        '一个必要 Cookie（httpOnly，仅发给本服务）维持登录。浏览器也记住当前工作区和已关闭提示等偏好。无跟踪或广告 Cookie。',
+      ko: '로그인은 필수 쿠키 하나로 유지합니다(httpOnly, 이 서비스에만 전송). 브라우저는 활성 작업 공간, 닫은 도움말 등의 설정을 기억합니다. 추적·광고 쿠키는 쓰지 않습니다.',
+      ja: 'ログイン維持に必須のCookieを1つ使用します（httpOnly、本サービスのみに送信）。ブラウザは選択中のワークスペースや閉じたヒントなども記憶します。追跡・広告Cookieは使いません。',
+    },
+  ],
+  [
+    'Who else processes data',
+    { 'zh-CN': '其他数据处理方', ko: '기타 처리자', ja: 'その他の処理者' },
+  ],
+  [
+    'Our hosting provider stores the data, our email provider delivers account emails, and, if enabled, an error-tracking service receives technical error details (never passwords, cookies or request contents). Payment details, if you subscribe, are handled by the payment provider and never stored by TillTally.',
+    {
+      'zh-CN':
+        '托管商存储数据，邮件服务商发送账户邮件。若启用错误跟踪，仅发送技术错误详情，不含密码、Cookie 或请求内容。订阅付款信息由支付商处理，TillTally 不存储。',
+      ko: '호스팅 업체가 데이터를 보관하고 메일 업체가 계정 메일을 전송합니다. 오류 추적을 켜면 기술 오류만 전달하며 비밀번호, 쿠키, 요청 내용은 제외합니다. 구독 결제 정보는 결제 업체가 처리하고 TillTally는 저장하지 않습니다.',
+      ja: 'ホスティング業者がデータを保管し、メール業者がアカウントメールを配信します。エラー追跡を有効にすると技術情報のみ送信し、パスワード、Cookie、リクエスト内容は除きます。購読の決済情報は決済業者が処理し、TillTallyは保存しません。',
+    },
+  ],
+  [
+    'Connections are encrypted, passwords are hashed with bcrypt, one-time links store only a hash, stored integration credentials are encrypted, and every workspace is isolated so its members alone can see its data.',
+    {
+      'zh-CN':
+        '连接加密，密码用 bcrypt 哈希，一次性链接仅存哈希，集成凭据加密存储。工作区隔离，数据仅成员可见。',
+      ko: '연결과 연동 자격 증명은 암호화하고 비밀번호는 bcrypt 해시로, 일회용 링크는 해시만 저장합니다. 작업 공간은 격리되어 구성원만 볼 수 있습니다.',
+      ja: '通信と連携認証情報を暗号化し、パスワードはbcryptでハッシュ化、使い捨てリンクはハッシュのみ保存します。各ワークスペースを分離しメンバーだけが閲覧できます。',
+    },
+  ],
+  ['Your choices', { 'zh-CN': '你的选择', ko: '선택권', ja: '選択肢' }],
+  [
+    'Download your personal data from Account settings.',
+    {
+      'zh-CN': '在账户设置下载个人数据。',
+      ko: '계정 설정에서 개인 데이터를 받으세요.',
+      ja: 'アカウント設定で個人データを取得できます。',
+    },
+  ],
+  [
+    'Owners and admins can export all workspace data from Workspace settings.',
+    {
+      'zh-CN': '所有者和管理员可在工作区设置导出全部工作区数据。',
+      ko: '소유자와 관리자는 설정에서 작업 공간 전체를 내보낼 수 있습니다.',
+      ja: '所有者と管理者は設定から全データを出力できます。',
+    },
+  ],
+  [
+    'Delete your account or a workspace at any time; deletion is immediate.',
+    {
+      'zh-CN': '随时删除账户或工作区，立即生效。',
+      ko: '계정과 작업 공간은 언제든 즉시 삭제할 수 있습니다.',
+      ja: 'アカウントやワークスペースはいつでも即時削除できます。',
+    },
+  ],
+  [
+    'Ask us to correct or explain anything we hold:',
+    { 'zh-CN': '如需更正或说明，请联系', ko: '정정 또는 설명 요청', ja: '訂正や説明の依頼先' },
+  ],
+  [
+    'You can also complain to the New Zealand Office of the Privacy Commissioner (privacy.org.nz).',
+    {
+      'zh-CN': '也可向新西兰隐私专员办公室投诉（privacy.org.nz）。',
+      ko: '뉴질랜드 개인정보 보호위원회(privacy.org.nz)에 민원을 제기할 수도 있습니다.',
+      ja: 'ニュージーランドのプライバシーコミッショナー事務局（privacy.org.nz）にも申し立てできます。',
+    },
+  ],
+  ['Retention', { 'zh-CN': '保留期限', ko: '보존 기간', ja: '保管期間' }],
+  [
+    'Data is kept while your account or workspace exists and removed when you delete it. Backups containing deleted data are overwritten on the operator’s backup schedule.',
+    {
+      'zh-CN': '账户或工作区存在期间保留数据，删除时移除。含已删除数据的备份按运营方计划覆盖。',
+      ko: '계정이나 작업 공간이 있는 동안 보관하며 삭제 시 제거합니다. 백업은 운영자 일정에 따라 덮어씁니다.',
+      ja: 'アカウントやワークスペースが存在する間保存し、削除時に消去します。バックアップは運営者の予定に従い上書きします。',
+    },
+  ],
+  [
+    'These terms apply when you use TillTally, provided by',
+    {
+      'zh-CN': '本条款适用于 TillTally，服务提供方为',
+      ko: 'TillTally 이용 약관입니다. 제공자',
+      ja: 'TillTallyの利用に適用される規約です。提供者',
+    },
+  ],
+  [
+    '. By creating an account you agree to them.',
+    {
+      'zh-CN': '。创建账户即表示同意。',
+      ko: '. 계정을 만들면 동의한 것으로 봅니다.',
+      ja: '。アカウント作成により同意したものとします。',
+    },
+  ],
+  ['Your account', { 'zh-CN': '你的账户', ko: '내 계정', ja: 'アカウント' }],
+  [
+    'Keep your password private and tell us at',
+    {
+      'zh-CN': '请保密密码。如怀疑他人访问，请联系',
+      ko: '비밀번호를 비밀로 유지하고 타인 접근이 의심되면 연락하세요',
+      ja: 'パスワードを厳重に管理し、不正アクセスが疑われる場合はご連絡ください',
+    },
+  ],
+  [
+    'if you think someone else has access. You are responsible for the people you invite and the roles you give them.',
+    {
+      'zh-CN': '。你须对受邀人员及所授角色负责。',
+      ko: '. 초대한 사람과 부여한 역할은 본인 책임입니다.',
+      ja: '。招待した人と付与した役割には利用者が責任を負います。',
+    },
+  ],
+  [
+    'You own the data you import. You give us permission to store and process it only to provide the service. You confirm you are allowed to upload it and that it does not contain other people’s personal information beyond what the service needs.',
+    {
+      'zh-CN':
+        '导入的数据归你所有。你仅授权我们为提供服务存储及处理数据，并确认有权上传，不含超出服务所需的他人个人信息。',
+      ko: '가져온 데이터는 본인 소유입니다. 서비스 제공에 한해 저장과 처리를 허용하며 업로드 권한이 있고 불필요한 타인 개인정보가 없음을 확인합니다.',
+      ja: '取込データは利用者のものです。サービス提供に限り保管・処理を許可し、アップロード権限があり不要な他人の個人情報を含まないことを確認します。',
+    },
+  ],
+  [
+    'Insights are guidance',
+    { 'zh-CN': '分析仅供参考', ko: '분석은 참고용입니다', ja: '分析は参考情報です' },
+  ],
+  [
+    'TillTally calculates figures from the files and connections you provide. Results depend on that data being complete and correct, and suggestions such as reorder or discount advice should be checked before you act on them. TillTally is not accounting or tax software.',
+    {
+      'zh-CN':
+        '结果取决于你提供的文件和连接数据是否完整准确。补货或折扣建议须先核实。TillTally 不提供会计或税务软件功能。',
+      ko: '파일과 연동 데이터의 완전성과 정확성에 따라 결과가 달라집니다. 재주문·할인 권장 사항은 실행 전 확인하세요. TillTally는 회계·세무 소프트웨어가 아닙니다.',
+      ja: '結果はファイルや連携データの完全性と正確性に依存します。再発注や値引きの提案は実行前に確認してください。TillTallyは会計・税務ソフトではありません。',
+    },
+  ],
+  ['Acceptable use', { 'zh-CN': '合理使用', ko: '허용되는 이용', ja: '適正利用' }],
+  [
+    'Do not try to access other workspaces, probe or overload the service, upload malicious files, or use it for anything unlawful.',
+    {
+      'zh-CN': '禁止尝试访问其他工作区、探测或使服务过载、上传恶意文件或违法使用。',
+      ko: '다른 작업 공간 접근 시도, 서비스 탐색·과부하, 악성 파일 업로드와 불법 이용을 금지합니다.',
+      ja: '他のワークスペースへのアクセス試行、サービスの探査や過負荷、悪意あるファイルの送信、違法利用を禁止します。',
+    },
+  ],
+  ['Plans and payment', { 'zh-CN': '方案与付款', ko: '요금제 및 결제', ja: 'プランと支払い' }],
+  [
+    'Paid plans, when offered, renew automatically until cancelled. You can cancel at any time from Billing; you keep access until the end of the paid period. Nothing in these terms limits your rights under the Consumer Guarantees Act 1993 where it applies.',
+    {
+      'zh-CN':
+        '若提供付费方案，取消前会自动续费。可随时在账单页取消，使用至已付费期末。本条款不限制适用的《1993 年消费者保障法》权利。',
+      ko: '유료 요금제는 취소 전까지 자동 갱신됩니다. 결제에서 언제든 취소하고 결제 기간 말까지 이용할 수 있습니다. 적용되는 1993년 소비자 보장법상 권리를 제한하지 않습니다.',
+      ja: '有料プランは解約まで自動更新します。請求画面で随時解約でき、支払期間終了まで利用できます。適用される1993年消費者保証法上の権利を制限しません。',
+    },
+  ],
+  [
+    'Changes and ending the service',
+    { 'zh-CN': '变更与终止', ko: '변경 및 종료', ja: '変更と終了' },
+  ],
+  [
+    'We may update these terms and will tell you about material changes in advance. You can stop using TillTally and delete your data at any time. If we ever close the service we will give reasonable notice so you can export your data.',
+    {
+      'zh-CN':
+        '重大条款变更会提前通知。可随时停止使用并删除数据。如关闭服务，将提前合理通知以便导出。',
+      ko: '중요한 약관 변경은 미리 알립니다. 언제든 이용을 중단하고 데이터를 삭제할 수 있습니다. 서비스 종료 시 내보낼 수 있도록 합리적인 기한을 두고 알립니다.',
+      ja: '重要な規約変更は事前通知します。いつでも利用をやめデータを削除できます。終了時は出力できるよう合理的な予告期間を設けます。',
+    },
+  ],
+  ['Contact', { 'zh-CN': '联系', ko: '연락처', ja: '連絡先' }],
+  [
+    'Questions about these terms:',
+    { 'zh-CN': '条款咨询', ko: '약관 문의', ja: '規約のお問い合わせ' },
+  ],
+  [
+    'the operator of this TillTally service',
+    {
+      'zh-CN': '此 TillTally 服务运营方',
+      ko: '이 TillTally 서비스 운영자',
+      ja: 'このTillTallyサービスの運営者',
+    },
+  ],
+  [
+    'Line charts need a dimension column, series metadata, and numeric values.',
+    {
+      'zh-CN': '折线图需要维度列、系列信息及数值。',
+      ko: '선 그래프에 차원 열, 계열 정보와 수치가 필요합니다.',
+      ja: '折れ線には次元列、系列情報、数値が必要です。',
+    },
+  ],
+  [
+    'Line charts need one day, week, or month grouping.',
+    {
+      'zh-CN': '折线图需要按日、周或月分组。',
+      ko: '일, 주 또는 월 그룹 1개가 필요합니다.',
+      ja: '日・週・月のいずれかでグループ化してください。',
+    },
+  ],
+  [
+    'Bar charts need exactly one grouping.',
+    {
+      'zh-CN': '条形图需要一项分组。',
+      ko: '막대그래프는 그룹 1개가 필요합니다.',
+      ja: '棒グラフにはグループ1つが必要です。',
+    },
+  ],
+  [
+    'Bar charts need a dimension column, series metadata, and numeric values.',
+    {
+      'zh-CN': '条形图需要维度列、系列信息及数值。',
+      ko: '막대그래프에 차원 열, 계열 정보와 수치가 필요합니다.',
+      ja: '棒グラフには次元列、系列情報、数値が必要です。',
+    },
+  ],
+  [
+    'Bar charts are limited to 20 rows or fewer. Use the data table for dense results.',
+    {
+      'zh-CN': '条形图最多 20 行，更多数据请用表格。',
+      ko: '막대그래프는 최대 20행입니다. 표를 사용하세요.',
+      ja: '棒グラフは20行までです。表を使用してください。',
+    },
+  ],
+  [
+    'Donut charts need one category grouping.',
+    {
+      'zh-CN': '环形图需要一项类别分组。',
+      ko: '도넛 차트는 카테고리 그룹 1개가 필요합니다.',
+      ja: 'ドーナツグラフにはカテゴリーグループ1つが必要です。',
+    },
+  ],
+  [
+    'Donut charts are limited to 12 rows or fewer. Use a bar chart or table for this result.',
+    {
+      'zh-CN': '环形图最多 12 行，请改用条形图或表格。',
+      ko: '도넛 차트는 최대 12행입니다. 막대그래프나 표를 사용하세요.',
+      ja: 'ドーナツグラフは12行までです。棒グラフか表を使用してください。',
+    },
+  ],
+  [
+    'Donut charts need a summable metric with complete, non-negative values and a positive total.',
+    {
+      'zh-CN': '环形图需要可求和、无缺失、非负且总和为正的指标。',
+      ko: '누락 없는 음이 아닌 수치와 양수 합계가 필요합니다.',
+      ja: '欠損のない非負の合算可能な指標で、合計が正の場合に使用できます。',
+    },
+  ],
 ]);

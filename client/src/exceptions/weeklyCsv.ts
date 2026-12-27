@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { t, LocalizedError } from '../i18n';
 import Papa from 'papaparse';
 import { checkPreview } from './importLimits';
 
@@ -37,10 +37,11 @@ export function weeklyPreview(input: string) {
       cursor = meta.cursor;
       const error = errors.find((e) => e.type !== 'Delimiter');
       if (error || hasBareQuote(record, meta.delimiter)) {
-        const reason =
+        const reason = () =>
           error?.code === 'MissingQuotes' ? t('Unclosed quoted field') : t('Invalid CSV quoting');
-        throw Error(
-          reason +
+        throw new LocalizedError(
+          () =>
+            reason() +
             t(' in the record starting on line ') +
             start +
             t('. Close quoted fields and double any quotes inside them.'),
@@ -50,13 +51,14 @@ export function weeklyPreview(input: string) {
       if (!record.trim()) return;
       if (!headers.length) {
         if (!cells.some(Boolean))
-          throw Error(t('Missing weekly CSV headers on line ') + start + '.');
+          throw new LocalizedError(() => t('Missing weekly CSV headers on line ') + start + '.');
         cells.forEach((cell, i) => headers.push(cell || 'Column ' + (i + 1)));
         return;
       }
       if (cells.length !== headers.length)
-        throw Error(
-          t('Line ') +
+        throw new LocalizedError(
+          () =>
+            t('Line ') +
             start +
             t(' has ') +
             cells.length +
@@ -68,7 +70,7 @@ export function weeklyPreview(input: string) {
       dataRows.push(cells);
     },
   });
-  if (!headers.length) throw Error(t('CSV file is empty'));
+  if (!headers.length) throw new LocalizedError(() => t('CSV file is empty'));
   const preview = { headers, dataRows, sourceLines, rowsTotal: dataRows.length };
   checkPreview(preview);
   return preview;

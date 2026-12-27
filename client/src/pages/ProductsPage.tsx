@@ -262,7 +262,7 @@ export function ProductsPage() {
                         scope="col"
                         className="px-4 py-3 font-semibold text-slate-600"
                       >
-                        {column}
+                        {t(column)}
                       </th>
                     ))}
                   </tr>

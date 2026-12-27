@@ -70,3 +70,14 @@ export function dateFormatterForLanguage(
     },
   };
 }
+
+// Preserve structured feedback across language changes without reparsing an upload.
+export class LocalizedError extends Error {
+  constructor(readonly render: () => string) {
+    super(render());
+  }
+}
+export function errorText(error: unknown, fallback: string) {
+  if (error instanceof LocalizedError) return error.render();
+  return error instanceof Error ? error.message : t(fallback);
+}

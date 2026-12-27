@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { t, LocalizedError } from '../i18n';
 import type { ColumnMapping } from '../imports/preview';
 
 import type { WeeklyPreview } from './weeklyCsv';
@@ -19,10 +19,10 @@ export type WeeklyRow = ReturnType<typeof readRow> & {
   source?: 'Starting sample' | 'Session correction';
 };
 export const sourceLabel = (row: WeeklyRow) => t(row.source ?? 'Session import');
-export class WeeklyFieldError extends Error {
+export class WeeklyFieldError extends LocalizedError {
   constructor(
     readonly field: WeeklyField,
-    message: string,
+    message: () => string,
   ) {
     super(message);
   }
@@ -36,7 +36,7 @@ function date(value: string, field: WeeklyField, row: number) {
   )
     throw new WeeklyFieldError(
       field,
-      t('Use a real date in YYYY-MM-DD format. Check ') + field + t(' on row ') + row + '.',
+      () => t('Use a real date in YYYY-MM-DD format. Check ') + field + t(' on row ') + row + '.',
     );
   return value;
 }
@@ -50,7 +50,8 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
     )
       throw new WeeklyFieldError(
         field,
-        t('Check ') +
+        () =>
+          t('Check ') +
           field +
           t(' on row ') +
           row +
@@ -71,7 +72,8 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
       )
         throw new WeeklyFieldError(
           field,
-          t('Cannot preserve exact cents for ') +
+          () =>
+            t('Cannot preserve exact cents for ') +
             field +
             t(' on row ') +
             row +
@@ -83,16 +85,19 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
   if (!catalog.includes(values.sku))
     throw new WeeklyFieldError(
       'sku',
-      t('Unknown synthetic SKU on row ') + row + t('. Use a SKU from the sample.'),
+      () => t('Unknown synthetic SKU on row ') + row + t('. Use a SKU from the sample.'),
     );
   const week = date(values.week_end, 'week_end', row);
   if (new Date(week + 'T00:00:00Z').getUTCDay() !== 0)
-    throw new WeeklyFieldError('week_end', t('Weeks must end on Sunday. Check row ') + row + '.');
+    throw new WeeklyFieldError(
+      'week_end',
+      () => t('Weeks must end on Sunday. Check row ') + row + '.',
+    );
   const lead = values.lead_days ? number('lead_days', true) : null;
   if (lead === 0)
     throw new WeeklyFieldError(
       'lead_days',
-      t('Lead time must be positive or blank. Check row ') + row + '.',
+      () => t('Lead time must be positive or blank. Check row ') + row + '.',
     );
   return {
     sku: values.sku,
@@ -142,8 +147,9 @@ export function validateCurrency(preview: WeeklyPreview) {
     for (const index of currencies) {
       const code = cells[index]?.toUpperCase();
       if (code && code !== 'USD')
-        throw Error(
-          t('Incompatible currency on line ') +
+        throw new LocalizedError(
+          () =>
+            t('Incompatible currency on line ') +
             preview.sourceLines[i] +
             t('. The synthetic demo accepts USD only. No conversion is available.'),
         );
@@ -152,10 +158,12 @@ export function validateCurrency(preview: WeeklyPreview) {
 }
 export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
   if (!preview.rowsTotal || preview.rowsTotal > 1000)
-    throw Error(t('Choose a CSV with 1–1,000 data rows.'));
+    throw new LocalizedError(() => t('Choose a CSV with 1–1,000 data rows.'));
   const problem = mappingProblem(preview.headers, mapping);
   if (problem)
-    throw Error(t('Map each field to a distinct, uniquely named column. ') + problem.message);
+    throw new LocalizedError(
+      () => t('Map each field to a distinct, uniquely named column. ') + problem.message,
+    );
   const indices = fields.map((field) => preview.headers.indexOf(mapping[field]));
   validateCurrency(preview);
   const seen = new Map<string, number>();
@@ -167,8 +175,9 @@ export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
     const key = row.week + '/' + row.sku;
     const first = seen.get(key);
     if (first !== undefined)
-      throw Error(
-        t('Duplicate ') +
+      throw new LocalizedError(
+        () =>
+          t('Duplicate ') +
           row.sku +
           t(' for ') +
           row.week +
@@ -182,7 +191,7 @@ export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
     return row;
   });
   if (new Set(incoming.map((r) => r.week)).size !== 1)
-    throw new WeeklyFieldError('week_end', t('Import one week per file.'));
+    throw new WeeklyFieldError('week_end', () => t('Import one week per file.'));
   return incoming;
 }
 
@@ -230,15 +239,17 @@ export function planWeek(
       return { kind: 'replace', week, incoming, changes } as const;
   }
   const { previous, row } = matches[0];
-  const next = protectedWeeks.includes(week)
-    ? t('The two starting sample weeks are read-only. Choose a later week.')
-    : t(
-        'For additions, include only new SKUs. To correct this week, include exactly the saved SKUs: ',
-      ) +
-      saved.map((r) => r.sku).join(', ') +
-      '.';
-  throw Error(
-    t('Duplicate ') +
+  const next = () =>
+    protectedWeeks.includes(week)
+      ? t('The two starting sample weeks are read-only. Choose a later week.')
+      : t(
+          'For additions, include only new SKUs. To correct this week, include exactly the saved SKUs: ',
+        ) +
+        saved.map((r) => r.sku).join(', ') +
+        '.';
+  throw new LocalizedError(
+    () =>
+      t('Duplicate ') +
       row.sku +
       t(' for ') +
       week +
@@ -247,7 +258,7 @@ export function planWeek(
       t(' matches a saved key from line ') +
       previous.row +
       '. ' +
-      next,
+      next(),
   );
 }
 

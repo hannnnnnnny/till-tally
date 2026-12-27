@@ -22,7 +22,7 @@ export function CopyBrief({ text }: { text: string }) {
       >
         <Copy aria-hidden="true" size={16} />
         {t('Copy')}
-        <span className="hidden sm:inline">summary</span>
+        <span className="hidden sm:inline">{t('summary')}</span>
       </button>
       <p className="basis-full empty:hidden" aria-live="polite">
         {result === 'copied'

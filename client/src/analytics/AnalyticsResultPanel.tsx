@@ -306,11 +306,11 @@ function VisualizationSwitch({
           <button
             key={option.type}
             type="button"
-            aria-label={option.label}
+            aria-label={t(option.label)}
             aria-pressed={isActive}
             aria-disabled={!option.compatible}
             aria-describedby={!option.compatible ? 'analytics-view-restrictions' : undefined}
-            title={option.reason ?? option.label}
+            title={option.reason ?? t(option.label)}
             onClick={() => option.compatible && onChange(option.type)}
             className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded px-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
               !option.compatible
@@ -444,7 +444,7 @@ function CartesianAnalyticsChart({
                 key={item.key}
                 type="monotone"
                 dataKey={item.key}
-                name={item.label}
+                name={t(item.label)}
                 yAxisId={item.unit}
                 stroke={seriesColors[item.key] ?? '#64748b'}
                 strokeWidth={2.5}
@@ -465,7 +465,7 @@ function CartesianAnalyticsChart({
               <Bar
                 key={item.key}
                 dataKey={item.key}
-                name={item.label}
+                name={t(item.label)}
                 yAxisId={item.unit}
                 fill={seriesColors[item.key] ?? '#64748b'}
                 radius={[3, 3, 0, 0]}
@@ -666,7 +666,7 @@ function AnalyticsDataTable({
           <tr>
             {result.table.columns.map((column) => (
               <th key={column.key} scope="col" className="whitespace-nowrap px-3 py-3 sm:px-4">
-                {column.label}
+                {t(column.label)}
                 {column.unit ? <span className="font-normal"> ({column.unit})</span> : null}
               </th>
             ))}

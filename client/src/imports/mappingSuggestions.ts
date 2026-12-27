@@ -138,8 +138,8 @@ function scoreCandidate(
   const score = Math.min(100, headerScore + valueScore);
   const reason =
     headerScore >= valueScore
-      ? `${t('Header resembles ')}${field.label}`
-      : `${t('Sample values look like ')}${field.label}`;
+      ? `${t('Header resembles ')}${t(field.label)}`
+      : `${t('Sample values look like ')}${t(field.label)}`;
 
   return {
     sourceHeader,
