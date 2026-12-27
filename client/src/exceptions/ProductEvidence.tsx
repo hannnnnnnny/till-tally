@@ -113,7 +113,7 @@ export function ProductEvidence({
           <ProfitMethod />
           <ProfitHistory pair={pair} selected />
           <button type="button" className="py-2 font-semibold text-blue-700" onClick={close}>
-            {t('Back to')} {sku} follow-up
+            {t('Back to')} {sku} {t('follow-up')}
           </button>
         </section>
       )}

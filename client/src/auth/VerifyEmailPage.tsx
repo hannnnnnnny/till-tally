@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useCallback } from 'react';
 import { confirmEmailChange } from '../account/api';
 import { verifyEmail } from './api';
@@ -10,14 +11,14 @@ export function VerifyEmailPage() {
     async (token: string) => {
       await verifyEmail(token);
       markEmailVerified();
-      return 'Thanks! Your email address is verified.';
+      return t('Thanks! Your email address is verified.');
     },
     [markEmailVerified],
   );
 
   return (
     <LinkActionPage
-      title="Verify your email"
+      title={t('Verify your email')}
       submit={submit}
       failureHint="You can send a new link from the banner after signing in."
     />
@@ -30,14 +31,14 @@ export function ConfirmEmailChangePage() {
     async (token: string) => {
       const { email } = await confirmEmailChange(token);
       updateUser({ email, emailVerified: true });
-      return `Done! You now sign in with ${email}.`;
+      return `${t('Done! You now sign in with ')}${email}.`;
     },
     [updateUser],
   );
 
   return (
     <LinkActionPage
-      title="Confirm your new email"
+      title={t('Confirm your new email')}
       submit={submit}
       failureHint="You can request the change again from your account settings."
     />

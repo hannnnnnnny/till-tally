@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   createDefaultColumnMapping,
   getImportFieldDefinitions,
@@ -68,7 +69,7 @@ export function createMappingSuggestions(
         field,
         sourceHeader: deterministicHeader,
         confidence: 'high',
-        reason: exportMapping ? 'Shopify export header' : 'Header alias match',
+        reason: exportMapping ? t('Shopify export header') : t('Header alias match'),
       });
       continue;
     }
@@ -137,8 +138,8 @@ function scoreCandidate(
   const score = Math.min(100, headerScore + valueScore);
   const reason =
     headerScore >= valueScore
-      ? `Header resembles ${field.label}`
-      : `Sample values look like ${field.label}`;
+      ? `${t('Header resembles ')}${field.label}`
+      : `${t('Sample values look like ')}${field.label}`;
 
   return {
     sourceHeader,

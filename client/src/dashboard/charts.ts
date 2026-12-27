@@ -1,3 +1,4 @@
+import { dateFormatterForLanguage } from '../i18n';
 import {
   type ChannelBreakdownResult,
   type ChannelChartDatum,
@@ -40,13 +41,13 @@ const currencyFormatter = createCurrencyFormatter({
   minimumFractionDigits: 2,
 });
 
-const shortDateFormatter = new Intl.DateTimeFormat('en-US', {
+const shortDateFormatter = dateFormatterForLanguage('en-US', {
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
 });
 
-const fullDateFormatter = new Intl.DateTimeFormat('en-NZ', {
+const fullDateFormatter = dateFormatterForLanguage('en-NZ', {
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',

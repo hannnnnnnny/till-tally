@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   ArrowRight,
   CircleDollarSign,
@@ -165,7 +166,7 @@ export function DashboardPage() {
         }
 
         setDashboardData(null);
-        setError(loadError instanceof Error ? loadError.message : 'Unable to load dashboard');
+        setError(loadError instanceof Error ? loadError.message : t('Unable to load dashboard'));
         setStatus('error');
       }
     }
@@ -198,19 +199,19 @@ export function DashboardPage() {
   );
   const rangeLabel = dashboardData
     ? formatDashboardRange(dashboardData.summary)
-    : `Last ${rangeDays} days`;
+    : `${t('Last ')}${rangeDays}${t(' days')}`;
   const isLoading = businessStatus === 'loading' || status === 'loading';
 
   return (
     <div className="space-y-6">
       <OnboardingChecklist onDataAdded={() => setReloadKey((currentKey) => currentKey + 1)} />
       <PageHeader
-        eyebrow="Dashboard"
-        title="Performance overview"
+        eyebrow={t('Dashboard')}
+        title={t('Performance overview')}
         description={
           activeBusiness
             ? `${activeBusiness.name} · ${rangeLabel}`
-            : 'Select a business to review performance'
+            : t('Select a business to review performance')
         }
         actions={
           activeBusinessHeaders && (
@@ -226,18 +227,18 @@ export function DashboardPage() {
       />
 
       {businessStatus !== 'loading' && !activeBusinessHeaders && (
-        <StatePanel message="Create or select a business to view dashboard performance." />
+        <StatePanel message={t('Create or select a business to view dashboard performance.')} />
       )}
 
       {activeBusinessHeaders && status === 'error' && (
         <InlineNotice
           tone="error"
           action={{
-            label: 'Retry',
+            label: t('Retry'),
             onClick: () => setReloadKey((currentKey) => currentKey + 1),
           }}
         >
-          {error ?? 'Unable to load dashboard performance'}
+          {error ?? t('Unable to load dashboard performance')}
         </InlineNotice>
       )}
 
@@ -251,7 +252,7 @@ export function DashboardPage() {
           ) : (
             <section
               className="grid grid-cols-2 gap-3 xl:grid-cols-[minmax(0,1.35fr)_repeat(2,minmax(0,1fr))]"
-              aria-label="Headline performance"
+              aria-label={t('Headline performance')}
             >
               {headlineMetrics.map((metric) => (
                 <HeadlineMetric key={metric.label} metric={metric} />
@@ -262,12 +263,12 @@ export function DashboardPage() {
           <section className="grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.75fr)]">
             <Surface className="min-h-[420px]">
               <SectionHeader
-                eyebrow="Sales movement"
-                title="Revenue and gross profit"
-                description={`Compared with the previous ${rangeDays} days`}
+                eyebrow={t('Sales movement')}
+                title={t('Revenue and gross profit')}
+                description={`${t('Compared with the previous ')}${rangeDays}${t(' days')}`}
                 actions={
                   <Link to="/channels" className={getActionClassName('quiet')}>
-                    Channel detail
+                    {t('Channel detail')}
                     <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </Link>
                 }
@@ -286,9 +287,9 @@ export function DashboardPage() {
 
             <Surface tone="raised" className="min-h-[420px]">
               <SectionHeader
-                eyebrow="Decision queue"
-                title="Focus next"
-                description="Highest-value signals from current business data"
+                eyebrow={t('Decision queue')}
+                title={t('Focus next')}
+                description={t('Highest-value signals from current business data')}
               />
               {isLoading ? (
                 <DecisionSignalSkeleton />
@@ -306,12 +307,12 @@ export function DashboardPage() {
 
           <Surface>
             <SectionHeader
-              eyebrow="Revenue mix"
-              title="Channel contribution"
-              description="See where revenue concentration and order volume differ"
+              eyebrow={t('Revenue mix')}
+              title={t('Channel contribution')}
+              description={t('See where revenue concentration and order volume differ')}
               actions={
                 <Link to="/channels" className={getActionClassName('secondary')}>
-                  Open channel analysis
+                  {t('Open channel analysis')}
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Link>
               }
@@ -350,7 +351,7 @@ function DashboardControls({
     <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
       <div className="flex items-center gap-2">
         <label className="min-w-0 flex-1 sm:w-40 sm:flex-none">
-          <span className="sr-only">Dashboard period</span>
+          <span className="sr-only">{t('Dashboard period')}</span>
           <select
             value={rangeDays}
             onChange={(event) => onRangeChange(Number(event.target.value) as DashboardRangeDays)}
@@ -359,7 +360,7 @@ function DashboardControls({
           >
             {RANGE_OPTIONS.map((option) => (
               <option key={option.days} value={option.days}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
@@ -371,13 +372,13 @@ function DashboardControls({
           className={getActionClassName('secondary', 'shrink-0')}
         >
           <RefreshCw aria-hidden="true" className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-          <span>{isLoading ? 'Refreshing' : 'Refresh'}</span>
+          <span>{isLoading ? t('Refreshing') : t('Refresh')}</span>
         </button>
       </div>
       <p className="text-xs text-slate-500" aria-live="polite">
         {updatedAt
-          ? `Updated ${updatedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-          : 'Compared with previous period'}
+          ? `${t('Updated ')}${updatedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+          : t('Compared with previous period')}
       </p>
     </div>
   );
@@ -398,7 +399,7 @@ function HeadlineMetric({ metric }: { metric: DashboardHeadlineMetric }) {
     >
       <div className="flex items-start justify-between gap-4">
         <p className={`text-sm font-semibold ${isHero ? 'text-slate-300' : 'text-slate-500'}`}>
-          {metric.label}
+          {t(metric.label)}
         </p>
         <ArrowRight
           aria-hidden="true"
@@ -428,8 +429,8 @@ function ChangeIndicator({
   const isPositive = change !== null && change > 0;
   const isNegative = change !== null && change < 0;
   const Icon = isPositive ? TrendingUp : isNegative ? TrendingDown : Minus;
-  const unit = metric.label === 'Gross margin' ? 'pts' : '%';
-  const label = change === null ? 'New' : `${Math.abs(change).toFixed(1)}${unit}`;
+  const unit = metric.label === 'Gross margin' ? t('pts') : '%';
+  const label = change === null ? t('New') : `${Math.abs(change).toFixed(1)}${unit}`;
 
   return (
     <span
@@ -440,7 +441,7 @@ function ChangeIndicator({
             ? 'bg-rose-50 text-rose-700'
             : 'bg-emerald-50 text-emerald-700'
       }`}
-      aria-label={`${metric.label} change ${label}`}
+      aria-label={`${t(metric.label)}${t(' change ')}${label}`}
     >
       <Icon aria-hidden="true" className="h-3.5 w-3.5" />
       {label}
@@ -482,22 +483,22 @@ function SupportingMetrics({ summary }: { summary: DashboardSummary }) {
   const metrics = [
     {
       icon: CircleDollarSign,
-      label: 'Gross profit',
+      label: t('Gross profit'),
       value: currencyFormatter.format(summary.kpis.grossProfit),
     },
     {
       icon: ReceiptText,
-      label: 'Average order value',
+      label: t('Average order value'),
       value: currencyFormatter.format(summary.kpis.averageOrderValue),
     },
     {
       icon: ShoppingBag,
-      label: 'Units sold',
+      label: t('Units sold'),
       value: numberFormatter.format(summary.kpis.unitsSold),
     },
     {
       icon: PackageSearch,
-      label: 'Slow movers',
+      label: t('Slow movers'),
       value: numberFormatter.format(summary.kpis.slowMovers),
     },
   ];
@@ -505,7 +506,7 @@ function SupportingMetrics({ summary }: { summary: DashboardSummary }) {
   return (
     <section
       className="grid border-y border-slate-200 bg-white sm:grid-cols-2 xl:grid-cols-4"
-      aria-label="Supporting performance metrics"
+      aria-label={t('Supporting performance metrics')}
     >
       {metrics.map((metric) => {
         const Icon = metric.icon;
@@ -518,7 +519,7 @@ function SupportingMetrics({ summary }: { summary: DashboardSummary }) {
               <Icon aria-hidden="true" className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-slate-500">{metric.label}</p>
+              <p className="text-xs font-semibold text-slate-500">{t(metric.label)}</p>
               <p className="mt-1 text-lg font-bold tabular-nums text-slate-950">{metric.value}</p>
             </div>
           </div>
@@ -551,7 +552,7 @@ function DashboardChartState({
         tone="error"
         className="mt-5"
         minHeight="lg"
-        message={error ?? 'Unable to load dashboard charts'}
+        message={error ?? t('Unable to load dashboard charts')}
       />
     );
   }
@@ -568,14 +569,14 @@ function DashboardChartSkeleton() {
     <div
       className="mt-5 h-72 animate-pulse rounded-md border border-slate-200 bg-slate-50"
       role="status"
-      aria-label="Loading dashboard chart"
+      aria-label={t('Loading dashboard chart')}
     />
   );
 }
 
 function DecisionSignalSkeleton() {
   return (
-    <div className="mt-4 space-y-3" role="status" aria-label="Loading decision signals">
+    <div className="mt-4 space-y-3" role="status" aria-label={t('Loading decision signals')}>
       {[0, 1, 2].map((item) => (
         <div key={item} className="h-24 animate-pulse rounded-md bg-slate-100" />
       ))}

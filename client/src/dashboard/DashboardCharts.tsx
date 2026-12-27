@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { BarChart3, Table2 } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -67,12 +68,12 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
   const [visibleSeries, setVisibleSeries] = useState<SalesSeriesKey[]>(['sales', 'grossProfit']);
 
   if (chartData.length === 0) {
-    return <ChartEmptyState message="No sales found for this date range." />;
+    return <ChartEmptyState message={t('No sales found for this date range.')} />;
   }
 
   const firstPoint = chartData[0];
   const lastPoint = chartData[chartData.length - 1];
-  const rangeDescription = `${formatChartDate(firstPoint.date)} to ${formatChartDate(lastPoint.date)}`;
+  const rangeDescription = `${formatChartDate(firstPoint.date)}${t(' to ')}${formatChartDate(lastPoint.date)}`;
 
   return (
     <div className="mt-5">
@@ -81,7 +82,11 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
           <p className="text-xs font-semibold uppercase text-slate-500">
             {getDisplayCurrency()} by {data.interval}
           </p>
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Visible trend series">
+          <div
+            className="mt-2 flex flex-wrap gap-2"
+            role="group"
+            aria-label={t('Visible trend series')}
+          >
             {(Object.keys(SERIES_CONFIG) as SalesSeriesKey[]).map((series) => {
               const config = SERIES_CONFIG[series];
               const isVisible = visibleSeries.includes(series);
@@ -110,11 +115,11 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
           </div>
         </div>
 
-        <ChartViewSwitch view={view} onChange={setView} label="Sales trend view" />
+        <ChartViewSwitch view={view} onChange={setView} label={t('Sales trend view')} />
       </div>
 
       <p className="mt-3 text-xs text-slate-500">
-        {chartData.length} {data.interval === 'day' ? 'daily' : 'weekly'} points -{' '}
+        {chartData.length} {data.interval === 'day' ? 'daily' : 'weekly'} {t('points -')}{' '}
         {rangeDescription}
       </p>
 
@@ -122,7 +127,7 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
         <div
           className="mt-3 h-72 min-h-72"
           role="img"
-          aria-label={`Revenue and gross profit trend in New Zealand dollars from ${rangeDescription}`}
+          aria-label={`${t('Revenue and gross profit trend in New Zealand dollars from ')}${rangeDescription}`}
         >
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
@@ -150,7 +155,7 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
                 <Line
                   type="monotone"
                   dataKey="sales"
-                  name="Revenue"
+                  name={t('Revenue')}
                   stroke={SERIES_CONFIG.sales.color}
                   strokeWidth={3}
                   dot={false}
@@ -162,7 +167,7 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
                 <Line
                   type="monotone"
                   dataKey="grossProfit"
-                  name="Gross profit"
+                  name={t('Gross profit')}
                   stroke={SERIES_CONFIG.grossProfit.color}
                   strokeWidth={3}
                   dot={false}
@@ -186,7 +191,9 @@ export function ChannelPieChart({ data }: ChannelPieChartProps) {
   const [selectedChannel, setSelectedChannel] = useState<DashboardSalesChannel | null>(null);
 
   if (chartData.length === 0) {
-    return <ChartEmptyState message="No positive channel revenue found for this date range." />;
+    return (
+      <ChartEmptyState message={t('No positive channel revenue found for this date range.')} />
+    );
   }
 
   const activeChannel = chartData.some((channel) => channel.channel === selectedChannel)
@@ -198,13 +205,13 @@ export function ChannelPieChart({ data }: ChannelPieChartProps) {
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase text-slate-500">
-            Revenue share - {getDisplayCurrency()}
+            {t('Revenue share -')} {getDisplayCurrency()}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Select a channel to isolate its contribution.
+            {t('Select a channel to isolate its contribution.')}
           </p>
         </div>
-        <ChartViewSwitch view={view} onChange={setView} label="Channel revenue view" />
+        <ChartViewSwitch view={view} onChange={setView} label={t('Channel revenue view')} />
       </div>
 
       {view === 'chart' ? (
@@ -212,7 +219,7 @@ export function ChannelPieChart({ data }: ChannelPieChartProps) {
           <div
             className="h-72 min-h-72"
             role="img"
-            aria-label="Channel revenue share in New Zealand dollars"
+            aria-label={t('Channel revenue share in New Zealand dollars')}
           >
             <ResponsiveContainer width="100%" height="100%">
               <PieChart accessibilityLayer>
@@ -280,13 +287,13 @@ function ChartViewSwitch({
       <ChartViewButton
         active={view === 'chart'}
         icon={BarChart3}
-        label="Chart"
+        label={t('Chart')}
         onClick={() => onChange('chart')}
       />
       <ChartViewButton
         active={view === 'table'}
         icon={Table2}
-        label="Table"
+        label={t('Table')}
         onClick={() => onChange('table')}
       />
     </div>
@@ -329,24 +336,24 @@ function SalesTrendTable({
   return (
     <div className="mt-3 h-72 min-h-72 overflow-auto rounded-md border border-slate-200">
       <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-        <caption className="sr-only">Sales trend values in New Zealand dollars</caption>
+        <caption className="sr-only">{t('Sales trend values in New Zealand dollars')}</caption>
         <thead className="sticky top-0 z-10 bg-slate-50">
           <tr>
             <th scope="col" className="px-3 py-2.5 font-semibold text-slate-600">
-              Date
+              {t('Date')}
             </th>
             {visibleSeries.includes('sales') && (
               <th scope="col" className="px-3 py-2.5 text-right font-semibold text-slate-600">
-                Revenue
+                {t('Revenue')}
               </th>
             )}
             {visibleSeries.includes('grossProfit') && (
               <th scope="col" className="px-3 py-2.5 text-right font-semibold text-slate-600">
-                Gross profit
+                {t('Gross profit')}
               </th>
             )}
             <th scope="col" className="px-3 py-2.5 text-right font-semibold text-slate-600">
-              Orders
+              {t('Orders')}
             </th>
           </tr>
         </thead>
@@ -387,7 +394,7 @@ function ChannelLegend({
   selectedChannel: DashboardSalesChannel | null;
 }) {
   return (
-    <div className="space-y-1" role="group" aria-label="Select a channel">
+    <div className="space-y-1" role="group" aria-label={t('Select a channel')}>
       {data.map((channel) => {
         const isSelected = selectedChannel === channel.channel;
         const isMuted = selectedChannel !== null && !isSelected;
@@ -412,7 +419,7 @@ function ChannelLegend({
               />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-slate-900">
-                  {channel.label}
+                  {t(channel.label)}
                 </span>
                 <span className="block text-xs text-slate-500">
                   {countFormatter.format(channel.orders)} orders
@@ -442,10 +449,10 @@ function ChannelDataTable({
   return (
     <div className="mt-3 h-72 min-h-72 overflow-auto rounded-md border border-slate-200">
       <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-        <caption className="sr-only">Channel revenue values in New Zealand dollars</caption>
+        <caption className="sr-only">{t('Channel revenue values in New Zealand dollars')}</caption>
         <thead className="sticky top-0 z-10 bg-slate-50">
           <tr>
-            {['Channel', 'Revenue', 'Share', 'Orders', 'AOV'].map((heading) => (
+            {[t('Channel'), t('Revenue'), t('Share'), t('Orders'), 'AOV'].map((heading) => (
               <th
                 key={heading}
                 scope="col"
@@ -466,7 +473,7 @@ function ChannelDataTable({
                 scope="row"
                 className="whitespace-nowrap px-3 py-2.5 font-semibold text-slate-900"
               >
-                {channel.label}
+                {t(channel.label)}
               </th>
               <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-700">
                 {formatChartCurrency(channel.value)}
@@ -518,7 +525,7 @@ function SalesTooltip({ active, payload }: TooltipContentProps<SalesTrendChartPo
           </div>
         ))}
         <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-1.5 text-sm">
-          <dt className="text-slate-600">Orders</dt>
+          <dt className="text-slate-600">{t('Orders')}</dt>
           <dd className="font-semibold tabular-nums text-slate-950">
             {countFormatter.format(point.orders)}
           </dd>
@@ -537,20 +544,20 @@ function ChannelTooltip({ active, payload }: TooltipContentProps<ChannelChartDat
 
   return (
     <div className="min-w-40 rounded-md border border-slate-200 bg-white p-3 shadow-lg">
-      <p className="text-sm font-semibold text-slate-950">{channel.label}</p>
+      <p className="text-sm font-semibold text-slate-950">{t(channel.label)}</p>
       <dl className="mt-2 space-y-1 text-xs text-slate-600">
         <div className="flex justify-between gap-4">
-          <dt>Revenue</dt>
+          <dt>{t('Revenue')}</dt>
           <dd className="font-semibold tabular-nums text-slate-950">
             {formatChartCurrency(channel.value)}
           </dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt>Share</dt>
+          <dt>{t('Share')}</dt>
           <dd className="font-semibold tabular-nums text-slate-950">{channel.share}%</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt>Orders</dt>
+          <dt>{t('Orders')}</dt>
           <dd className="font-semibold tabular-nums text-slate-950">
             {countFormatter.format(channel.orders)}
           </dd>

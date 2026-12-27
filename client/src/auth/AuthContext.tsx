@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   createContext,
   type ReactNode,
@@ -115,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const expireSession = useCallback(
-    () => endLocalSession('Your session has ended. Please sign in again.'),
+    () => endLocalSession(t('Your session has ended. Please sign in again.')),
     [endLocalSession],
   );
   useSessionKeepAlive(accessToken, setAccessToken, expireSession);

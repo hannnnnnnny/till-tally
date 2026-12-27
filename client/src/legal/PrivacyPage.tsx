@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { legalConfig } from '../config/legal';
 import { PublicPageLayout, Section } from './PublicPageLayout';
 
@@ -5,7 +6,7 @@ export function PrivacyPage() {
   const { companyName, supportEmail } = legalConfig;
 
   return (
-    <PublicPageLayout title="Privacy policy" updated="2 December 2026" legal>
+    <PublicPageLayout title={t('Privacy policy')} updated="2 December 2026" legal>
       <p>
         TillTally is operated by {companyName}. This policy explains what we collect, why, and the
         choices you have. It is written with the New Zealand Privacy Act 2020 in mind.
@@ -46,7 +47,7 @@ export function PrivacyPage() {
           payment provider and never stored by TillTally.
         </p>
       </Section>
-      <Section title="Security">
+      <Section title={t('Security')}>
         <p>
           Connections are encrypted, passwords are hashed with bcrypt, one-time links store only a
           hash, stored integration credentials are encrypted, and every workspace is isolated so its

@@ -73,7 +73,9 @@ function Metric({
               : 'text-2xl font-bold tracking-tight sm:text-4xl'
           }
         >
-          <span className="sr-only">{historical ? t('Viewed') : t('Latest')} week </span>
+          <span className="sr-only">
+            {historical ? t('Viewed') : t('Latest')} {t('week')}{' '}
+          </span>
           {usd(current)}
         </span>
         {delta !== undefined && (
@@ -191,7 +193,7 @@ export function WeeklyBrief({
           </span>
           {matched && (
             <span>
-              vs <time dateTime={first.priorWeek}>{first.priorWeek}</time>
+              {t('vs')} <time dateTime={first.priorWeek}>{first.priorWeek}</time>
             </span>
           )}
           {historical && (

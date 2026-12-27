@@ -1,3 +1,5 @@
+import { dateFormatterForLanguage } from '../i18n';
+import { t, currentLanguage } from '../i18n';
 import { type WeeklyReport } from './types';
 
 export type WeeklyReportTone = 'neutral' | 'success' | 'warning';
@@ -15,13 +17,13 @@ export type WeeklyReportInsight = {
   tone: WeeklyReportTone;
 };
 
-const compactDateFormatter = new Intl.DateTimeFormat('en-US', {
+const compactDateFormatter = dateFormatterForLanguage('en-US', {
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
 });
 
-const compactDateWithYearFormatter = new Intl.DateTimeFormat('en-US', {
+const compactDateWithYearFormatter = dateFormatterForLanguage('en-US', {
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
@@ -42,27 +44,27 @@ export function buildWeeklyReportMetricCards(report: WeeklyReport): WeeklyReport
     {
       helper:
         report.salesChangePercent === null
-          ? 'No previous week comparison'
-          : 'Compared with previous week',
-      label: 'Sales Change',
+          ? t('No previous week comparison')
+          : t('Compared with previous week'),
+      label: t('Sales Change'),
       tone: getSalesChangeTone(report.salesChangePercent),
       value: formatSalesChange(report.salesChangePercent),
     },
     {
-      helper: report.topCategory ? 'Highest revenue category' : 'No category sales this week',
-      label: 'Top Category',
+      helper: report.topCategory ? t('Highest revenue category') : t('No category sales this week'),
+      label: t('Top Category'),
       tone: report.topCategory ? 'success' : 'neutral',
-      value: report.topCategory ?? 'No sales yet',
+      value: report.topCategory ?? t('No sales yet'),
     },
     {
-      helper: report.lowStockCount > 0 ? 'Needs replenishment' : 'Stock levels stable',
-      label: 'Low Stock',
+      helper: report.lowStockCount > 0 ? t('Needs replenishment') : t('Stock levels stable'),
+      label: t('Low Stock'),
       tone: report.lowStockCount > 0 ? 'warning' : 'success',
       value: countFormatter.format(report.lowStockCount),
     },
     {
-      helper: report.slowMoverCount > 0 ? 'Consider markdowns' : 'No stale stock flagged',
-      label: 'Slow Movers',
+      helper: report.slowMoverCount > 0 ? t('Consider markdowns') : t('No stale stock flagged'),
+      label: t('Slow Movers'),
       tone: report.slowMoverCount > 0 ? 'warning' : 'success',
       value: countFormatter.format(report.slowMoverCount),
     },
@@ -74,31 +76,34 @@ export function buildWeeklyReportWarnings(report: WeeklyReport): WeeklyReportIns
 
   if (report.salesChangePercent !== null && report.salesChangePercent < 0) {
     warnings.push({
-      description: 'Review channel mix, stock availability, and recent campaigns before next week.',
-      title: `Sales decreased by ${formatPercent(Math.abs(report.salesChangePercent))}`,
+      description: t(
+        'Review channel mix, stock availability, and recent campaigns before next week.',
+      ),
+      title: `${t('Sales decreased by ')}${formatPercent(Math.abs(report.salesChangePercent))}`,
       tone: 'warning',
     });
   }
 
   if (report.lowStockCount > 0) {
     warnings.push({
-      description: 'Prioritise products that are still selling and are close to stocking out.',
+      description: t('Prioritise products that are still selling and are close to stocking out.'),
       title: `${countFormatter.format(report.lowStockCount)} ${pluralize(
         'product',
         report.lowStockCount,
-      )} ${report.lowStockCount === 1 ? 'is' : 'are'} low in stock`,
+      )} ${currentLanguage() !== 'en' ? '' : report.lowStockCount === 1 ? 'is' : 'are'}${t(' low in stock')}`,
       tone: 'warning',
     });
   }
 
   if (report.slowMoverCount > 0) {
     warnings.push({
-      description:
+      description: t(
         'Use discounts, bundles, or merchandising changes to release cash from slow stock.',
+      ),
       title: `${countFormatter.format(report.slowMoverCount)} ${pluralize(
         'product',
         report.slowMoverCount,
-      )} ${report.slowMoverCount === 1 ? 'is a slow mover' : 'are slow movers'}`,
+      )} ${report.slowMoverCount === 1 ? t('is a slow mover') : t('are slow movers')}`,
       tone: 'warning',
     });
   }
@@ -111,43 +116,48 @@ export function buildWeeklyReportSuggestedActions(report: WeeklyReport): WeeklyR
 
   if (report.salesChangePercent !== null && report.salesChangePercent < 0) {
     actions.push({
-      description:
+      description: t(
         'Compare the losing channels and products against the previous week before changing spend.',
-      title: 'Investigate the sales drop',
+      ),
+      title: t('Investigate the sales drop'),
       tone: 'warning',
     });
   }
 
   if (report.lowStockCount > 0) {
     actions.push({
-      description:
+      description: t(
         'Check supplier lead times and reorder items that also appear in top-product rankings.',
-      title: 'Restock low inventory',
+      ),
+      title: t('Restock low inventory'),
       tone: 'warning',
     });
   }
 
   if (report.slowMoverCount > 0) {
     actions.push({
-      description: 'Create a markdown or bundle plan for products that have not moved in 60 days.',
-      title: 'Review slow movers',
+      description: t(
+        'Create a markdown or bundle plan for products that have not moved in 60 days.',
+      ),
+      title: t('Review slow movers'),
       tone: 'warning',
     });
   }
 
   if (report.topCategory) {
     actions.push({
-      description:
+      description: t(
         'Feature the winning category in merchandising, ads, and replenishment decisions.',
-      title: `Lean into ${report.topCategory}`,
+      ),
+      title: `${t('Lean into ')}${report.topCategory}`,
       tone: 'success',
     });
   }
 
   if (actions.length === 0) {
     actions.push({
-      description: 'No urgent inventory or sales risks were detected for this week.',
-      title: 'Keep monitoring the weekly trend',
+      description: t('No urgent inventory or sales risks were detected for this week.'),
+      title: t('Keep monitoring the weekly trend'),
       tone: 'success',
     });
   }
@@ -166,10 +176,10 @@ export function formatWeeklyReportGeneratedAt(value: string): string {
   const generatedAt = new Date(value);
 
   if (Number.isNaN(generatedAt.getTime())) {
-    return 'Generated recently';
+    return t('Generated recently');
   }
 
-  return `Generated ${compactDateWithYearFormatter.format(generatedAt)}`;
+  return `${t('Generated ')}${compactDateWithYearFormatter.format(generatedAt)}`;
 }
 
 export function getWeeklyReportToneClass(tone: WeeklyReportTone): string {
@@ -194,7 +204,7 @@ function getSalesChangeTone(value: number | null): WeeklyReportTone {
 
 function formatSalesChange(value: number | null): string {
   if (value === null) {
-    return 'No comparison';
+    return t('No comparison');
   }
 
   if (value > 0) {
@@ -217,5 +227,5 @@ function parseDateOnly(value: string): Date {
 }
 
 function pluralize(word: string, count: number): string {
-  return count === 1 ? word : `${word}s`;
+  return t(count === 1 ? word : `${word}s`);
 }

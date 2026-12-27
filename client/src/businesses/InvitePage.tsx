@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthCard, authButtonClass, authLinkClass } from '../auth/AuthCard';
@@ -29,7 +30,7 @@ export function InvitePage() {
   const navigate = useNavigate();
   const [preview, setPreview] = useState<InvitePreview | null>(null);
   const [error, setError] = useState<string | null>(
-    token ? null : 'This invitation link is incomplete.',
+    token ? null : t('This invitation link is incomplete.'),
   );
   const [accepting, setAccepting] = useState(false);
 
@@ -38,7 +39,7 @@ export function InvitePage() {
     previewInvite(token)
       .then(setPreview)
       .catch((failure: unknown) =>
-        setError(failure instanceof Error ? failure.message : 'Invalid invitation'),
+        setError(failure instanceof Error ? failure.message : t('Invalid invitation')),
       );
   }, [token]);
 
@@ -52,17 +53,17 @@ export function InvitePage() {
       storeActiveBusinessId(joined.businessId);
       navigate('/dashboard', { replace: true });
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not accept the invitation');
+      setError(failure instanceof Error ? failure.message : t('Could not accept the invitation'));
       setAccepting(false);
     }
   }
 
-  const title = preview ? `Join ${preview.businessName}` : 'Workspace invitation';
+  const title = preview ? `${t('Join ')}${preview.businessName}` : t('Workspace invitation');
 
   return (
     <AuthCard title={title}>
       {!preview && !error && (
-        <InlineNotice tone="loading">Checking your invitation...</InlineNotice>
+        <InlineNotice tone="loading">{t('Checking your invitation...')}</InlineNotice>
       )}
       {error && <InlineNotice tone="error">{error}</InlineNotice>}
       {preview && (
@@ -94,7 +95,7 @@ function InviteDetails({ preview, signedInEmail, accepting, ...actions }: Invite
       <div className="space-y-4">
         <InlineNotice tone="warning">{UNAVAILABLE[preview.status]}</InlineNotice>
         <Link to="/dashboard" className={authLinkClass}>
-          Go to TillTally
+          {t('Go to TillTally')}
         </Link>
       </div>
     );
@@ -102,7 +103,7 @@ function InviteDetails({ preview, signedInEmail, accepting, ...actions }: Invite
 
   const intro = (
     <p className="text-sm leading-6 text-slate-700">
-      <strong>{preview.inviterName}</strong> invited <strong>{preview.email}</strong> to join{' '}
+      <strong>{preview.inviterName}</strong> invited <strong>{preview.email}</strong> {t('to join')}{' '}
       <strong>{preview.businessName}</strong> as {preview.roleLabel}.
     </p>
   );
@@ -116,14 +117,14 @@ function InviteDetails({ preview, signedInEmail, accepting, ...actions }: Invite
           className={authButtonClass}
           onClick={() => actions.onAuth('register')}
         >
-          Create an account to join
+          {t('Create an account to join')}
         </button>
         <button
           type="button"
           onClick={() => actions.onAuth('login')}
           className="min-h-11 w-full rounded-md border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50"
         >
-          I already have an account
+          {t('I already have an account')}
         </button>
       </div>
     );
@@ -134,11 +135,12 @@ function InviteDetails({ preview, signedInEmail, accepting, ...actions }: Invite
       <div className="space-y-4">
         {intro}
         <InlineNotice tone="warning">
-          You are signed in as {signedInEmail}. Sign out, then sign in or create an account with{' '}
-          {preview.email} to accept.
+          {t('You are signed in as')} {signedInEmail}
+          {t('. Sign out, then sign in or create an account with')} {preview.email}{' '}
+          {t('to accept.')}
         </InlineNotice>
         <button type="button" className={authButtonClass} onClick={actions.onSignOut}>
-          Sign out
+          {t('Sign out')}
         </button>
       </div>
     );
@@ -153,7 +155,7 @@ function InviteDetails({ preview, signedInEmail, accepting, ...actions }: Invite
         disabled={accepting}
         onClick={actions.onAccept}
       >
-        {accepting ? 'Joining...' : `Join ${preview.businessName}`}
+        {accepting ? t('Joining...') : `${t('Join ')}${preview.businessName}`}
       </button>
     </div>
   );

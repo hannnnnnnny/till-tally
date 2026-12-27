@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { legalConfig } from '../config/legal';
 import { PublicPageLayout, Section } from './PublicPageLayout';
 
@@ -5,7 +6,7 @@ export function TermsPage() {
   const { companyName, supportEmail } = legalConfig;
 
   return (
-    <PublicPageLayout title="Terms of service" updated="2 December 2026" legal>
+    <PublicPageLayout title={t('Terms of service')} updated="2 December 2026" legal>
       <p>
         These terms apply when you use TillTally, provided by {companyName}. By creating an account
         you agree to them.
@@ -16,7 +17,7 @@ export function TermsPage() {
           access. You are responsible for the people you invite and the roles you give them.
         </p>
       </Section>
-      <Section title="Your data">
+      <Section title={t('Your data')}>
         <p>
           You own the data you import. You give us permission to store and process it only to
           provide the service. You confirm you are allowed to upload it and that it does not contain

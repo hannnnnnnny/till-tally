@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
@@ -21,30 +22,33 @@ export function ForgotPasswordPage() {
     try {
       setSentMessage((await requestPasswordReset(email.trim())).message);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Something went wrong');
+      setError(requestError instanceof Error ? requestError.message : t('Something went wrong'));
     }
   }
 
   return (
     <AuthCard
-      title="Reset your password"
-      subtitle="Enter the email you use for TillTally and we will send you a link to choose a new password."
+      title={t('Reset your password')}
+      subtitle={t(
+        'Enter the email you use for TillTally and we will send you a link to choose a new password.',
+      )}
       footer={
         <Link to="/auth" className={authLinkClass}>
-          Back to sign in
+          {t('Back to sign in')}
         </Link>
       }
     >
       {sentMessage ? (
         <InlineNotice tone="success">
-          {sentMessage} The link expires in 1 hour. Check your spam folder if it does not arrive.
+          {sentMessage}{' '}
+          {t('The link expires in 1 hour. Check your spam folder if it does not arrive.')}
         </InlineNotice>
       ) : (
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           {error && <InlineNotice tone="error">{error}</InlineNotice>}
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-              Email
+              {t('Email')}
             </label>
             <input
               id="email"
@@ -54,8 +58,8 @@ export function ForgotPasswordPage() {
               aria-describedby={errors.email ? 'email-error' : undefined}
               className={authInputClass}
               {...register('email', {
-                required: 'Enter your email',
-                pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email' },
+                required: t('Enter your email'),
+                pattern: { value: /^\S+@\S+\.\S+$/, message: t('Enter a valid email') },
               })}
             />
             {errors.email && (
@@ -65,7 +69,7 @@ export function ForgotPasswordPage() {
             )}
           </div>
           <button type="submit" disabled={isSubmitting} className={authButtonClass}>
-            {isSubmitting ? 'Sending...' : 'Send reset link'}
+            {isSubmitting ? t('Sending...') : t('Send reset link')}
           </button>
         </form>
       )}

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { InlineNotice } from '../ui/StatePanel';
@@ -28,7 +29,7 @@ export function LinkActionPage({ title, submit, failureHint }: LinkActionPagePro
     requested.current = true;
     if (!token) {
       setState('failed');
-      setMessage('This link is incomplete. Open the latest email we sent you.');
+      setMessage(t('This link is incomplete. Open the latest email we sent you.'));
       return;
     }
 
@@ -38,7 +39,7 @@ export function LinkActionPage({ title, submit, failureHint }: LinkActionPagePro
         setState('done');
       })
       .catch((error: unknown) => {
-        setMessage(error instanceof Error ? error.message : 'Something went wrong');
+        setMessage(error instanceof Error ? error.message : t('Something went wrong'));
         setState('failed');
       });
   }, [submit, token]);
@@ -50,11 +51,13 @@ export function LinkActionPage({ title, submit, failureHint }: LinkActionPagePro
       title={title}
       footer={
         <Link to={signedIn ? '/dashboard' : '/auth'} className={authLinkClass}>
-          {signedIn ? 'Go to your dashboard' : 'Go to sign in'}
+          {signedIn ? t('Go to your dashboard') : t('Go to sign in')}
         </Link>
       }
     >
-      {state === 'working' && <InlineNotice tone="loading">Checking your link...</InlineNotice>}
+      {state === 'working' && (
+        <InlineNotice tone="loading">{t('Checking your link...')}</InlineNotice>
+      )}
       {state === 'done' && <InlineNotice tone="success">{message}</InlineNotice>}
       {state === 'failed' && (
         <InlineNotice tone="error">

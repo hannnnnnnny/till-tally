@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { downloadWithAuth } from '../lib/download';
@@ -33,11 +34,11 @@ export function WorkspaceDataPanel() {
         accessToken,
         'tilltally-export.zip',
       );
-      setNotice({ tone: 'success', message: 'Your export has been downloaded.' });
+      setNotice({ tone: 'success', message: t('Your export has been downloaded.') });
     } catch (error) {
       setNotice({
         tone: 'error',
-        message: error instanceof Error ? error.message : 'Export failed',
+        message: error instanceof Error ? error.message : t('Export failed'),
       });
     } finally {
       setExporting(false);
@@ -52,9 +53,9 @@ export function WorkspaceDataPanel() {
       await deleteBusiness(accessToken, activeBusiness.id, activeBusiness.name);
       setDeleteOpen(false);
       await reloadBusinesses();
-      setNotice({ tone: 'success', message: `"${activeBusiness.name}" was deleted.` });
+      setNotice({ tone: 'success', message: `"${activeBusiness.name}${t('" was deleted.')}` });
     } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : 'Delete failed');
+      setDeleteError(error instanceof Error ? error.message : t('Delete failed'));
     } finally {
       setDeleting(false);
     }
@@ -63,9 +64,11 @@ export function WorkspaceDataPanel() {
   return (
     <Surface>
       <SectionHeader
-        eyebrow="Your data"
+        eyebrow={t('Your data')}
         title={activeBusiness.name}
-        description="Download everything in this workspace as CSV files you can open in a spreadsheet or import elsewhere."
+        description={t(
+          'Download everything in this workspace as CSV files you can open in a spreadsheet or import elsewhere.',
+        )}
       />
       {notice && (
         <InlineNotice tone={notice.tone} className="mt-4">
@@ -79,7 +82,7 @@ export function WorkspaceDataPanel() {
           disabled={exporting}
           className="min-h-11 rounded-md bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
         >
-          {exporting ? 'Preparing export...' : 'Export workspace data'}
+          {exporting ? t('Preparing export...') : t('Export workspace data')}
         </button>
         {isOwner && (
           <button
@@ -90,22 +93,23 @@ export function WorkspaceDataPanel() {
             }}
             className="min-h-11 rounded-md border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
           >
-            Delete workspace
+            {t('Delete workspace')}
           </button>
         )}
       </div>
       {deleteOpen && (
         <ConfirmDialog
-          title="Delete this workspace?"
+          title={t('Delete this workspace?')}
           description={
             <>
-              This permanently deletes <strong>{activeBusiness.name}</strong> with all its products,
-              orders, imports, reports and saved analysis, for every member. Export your data first
-              if you might need it.
+              {t('This permanently deletes')} <strong>{activeBusiness.name}</strong>{' '}
+              {t(
+                'with all its products, orders, imports, reports and saved analysis, for every member. Export your data first if you might need it.',
+              )}
             </>
           }
           requireText={activeBusiness.name}
-          confirmLabel="Delete workspace"
+          confirmLabel={t('Delete workspace')}
           busyLabel="Deleting..."
           busy={deleting}
           error={deleteError}

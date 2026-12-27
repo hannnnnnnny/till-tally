@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { useBusinesses } from '../businesses/BusinessContext';
@@ -35,7 +36,8 @@ function useShopifyConnection(businessId: string | undefined, accessToken: strin
         if (quiet) return;
         setState({
           status: 'error',
-          message: error instanceof Error ? error.message : 'Could not load the Shopify connection',
+          message:
+            error instanceof Error ? error.message : t('Could not load the Shopify connection'),
         });
       }
     },
@@ -71,11 +73,11 @@ function useSyncWatcher(state: LoadState, poll: () => void, report: (notice: Not
     announceImportsChanged();
     const connection = state.value.connection;
     if (connection?.lastSyncStatus === 'FAILED') {
-      report({ tone: 'error', message: connection.lastSyncError ?? 'The Shopify sync failed.' });
+      report({ tone: 'error', message: connection.lastSyncError ?? t('The Shopify sync failed.') });
     } else if (connection) {
       report({
         tone: 'success',
-        message: 'Shopify sync finished. See import history for details.',
+        message: t('Shopify sync finished. See import history for details.'),
       });
     }
   }, [syncing, state, report]);
@@ -97,7 +99,7 @@ export function ShopifyConnectionPanel() {
     } catch (error) {
       setNotice({
         tone: 'error',
-        message: error instanceof Error ? error.message : 'Could not start the sync',
+        message: error instanceof Error ? error.message : t('Could not start the sync'),
       });
     }
     await load(true);
@@ -108,9 +110,11 @@ export function ShopifyConnectionPanel() {
   return (
     <Surface>
       <SectionHeader
-        eyebrow="Integrations"
+        eyebrow={t('Integrations')}
         title="Shopify"
-        description="Connect your Shopify store so products, stock and orders come in without CSV files."
+        description={t(
+          'Connect your Shopify store so products, stock and orders come in without CSV files.',
+        )}
       />
       {notice && (
         <InlineNotice tone={notice.tone} className="mt-4">
@@ -119,14 +123,14 @@ export function ShopifyConnectionPanel() {
       )}
       <div className="mt-5">
         {state.status === 'loading' && (
-          <StatePanel tone="loading" minHeight="sm" message="Checking Shopify connection..." />
+          <StatePanel tone="loading" minHeight="sm" message={t('Checking Shopify connection...')} />
         )}
         {state.status === 'error' && (
           <StatePanel
             tone="error"
             minHeight="sm"
             message={state.message}
-            action={{ label: 'Try again', onClick: () => void load() }}
+            action={{ label: t('Try again'), onClick: () => void load() }}
           />
         )}
         {state.status === 'ready' && (
@@ -174,7 +178,7 @@ function ShopifyConnectionBody({
         workspaceCurrency={workspaceCurrency}
         onSync={onSync}
         onDisconnected={() =>
-          onChange({ connection: null, canManage: value.canManage }, 'Shopify was disconnected.')
+          onChange({ connection: null, canManage: value.canManage }, t('Shopify was disconnected.'))
         }
       />
     );
@@ -183,7 +187,7 @@ function ShopifyConnectionBody({
     return (
       <StatePanel
         minHeight="sm"
-        message="Shopify is not connected. Ask an admin or the owner to connect it."
+        message={t('Shopify is not connected. Ask an admin or the owner to connect it.')}
       />
     );
   }
@@ -193,7 +197,7 @@ function ShopifyConnectionBody({
       onConnected={(next) =>
         onChange(
           next,
-          `Connected to ${next.connection?.shopName ?? 'Shopify'}. The first sync has started.`,
+          `${t('Connected to ')}${next.connection?.shopName ?? 'Shopify'}${t('. The first sync has started.')}`,
         )
       }
     />

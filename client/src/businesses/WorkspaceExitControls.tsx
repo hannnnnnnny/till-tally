@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -40,7 +41,7 @@ export function WorkspaceExitControls({
       setDialog(null);
       await after();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Something went wrong');
+      setError(failure instanceof Error ? failure.message : t('Something went wrong'));
     } finally {
       setBusy(false);
     }
@@ -58,8 +59,8 @@ export function WorkspaceExitControls({
           className="text-sm font-medium text-slate-800 underline-offset-2 hover:underline disabled:text-slate-500 disabled:no-underline"
         >
           {others.length === 0
-            ? 'Invite someone before transferring ownership'
-            : 'Transfer ownership'}
+            ? t('Invite someone before transferring ownership')
+            : t('Transfer ownership')}
         </button>
       ) : (
         <button
@@ -67,15 +68,17 @@ export function WorkspaceExitControls({
           onClick={() => open('leave')}
           className="text-sm font-medium text-red-700 underline-offset-2 hover:underline"
         >
-          Leave this workspace
+          {t('Leave this workspace')}
         </button>
       )}
 
       {dialog === 'leave' && (
         <ConfirmDialog
-          title={`Leave ${activeBusiness.name}?`}
-          description="You will lose access straight away. An admin or the owner can invite you again later."
-          confirmLabel="Leave workspace"
+          title={`${t('Leave ')}${activeBusiness.name}?`}
+          description={t(
+            'You will lose access straight away. An admin or the owner can invite you again later.',
+          )}
+          confirmLabel={t('Leave workspace')}
           busyLabel="Leaving..."
           busy={busy}
           error={error}
@@ -88,9 +91,11 @@ export function WorkspaceExitControls({
 
       {dialog === 'transfer' && (
         <ConfirmDialog
-          title="Transfer ownership?"
-          description="The new owner gets full control, including deleting the workspace. You will become an admin."
-          confirmLabel="Transfer ownership"
+          title={t('Transfer ownership?')}
+          description={t(
+            'The new owner gets full control, including deleting the workspace. You will become an admin.',
+          )}
+          confirmLabel={t('Transfer ownership')}
           busyLabel="Transferring..."
           busy={busy}
           error={error}
@@ -108,7 +113,7 @@ export function WorkspaceExitControls({
         >
           <div>
             <label htmlFor="successor" className="block text-sm font-medium text-slate-700">
-              New owner
+              {t('New owner')}
             </label>
             <select
               id="successor"
@@ -125,7 +130,7 @@ export function WorkspaceExitControls({
           </div>
           <div>
             <label htmlFor="transfer-password" className="block text-sm font-medium text-slate-700">
-              Your password
+              {t('Your password')}
             </label>
             <input
               id="transfer-password"

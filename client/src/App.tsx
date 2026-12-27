@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { useLanguage } from './i18n';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -71,7 +72,7 @@ export default function App() {
                   <StatePanel
                     tone="loading"
                     minHeight="lg"
-                    message="Loading analytics workspace..."
+                    message={t('Loading analytics workspace...')}
                   />
                 }
               >
@@ -107,7 +108,7 @@ function AuthRoute() {
           tone="loading"
           minHeight="sm"
           className="w-full max-w-sm bg-white shadow-sm"
-          message="Loading session..."
+          message={t('Loading session...')}
         />
       </main>
     );

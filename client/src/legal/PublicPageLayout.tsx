@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { legalConfig } from '../config/legal';
@@ -26,7 +27,7 @@ export function PublicPageLayout({
             to="/auth"
             className="text-sm font-medium text-blue-700 underline-offset-2 hover:underline"
           >
-            Sign in
+            {t('Sign in')}
           </Link>
         </div>
       </header>
@@ -36,13 +37,18 @@ export function PublicPageLayout({
             role="note"
             className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
           >
-            <strong>Template only.</strong> This text has not yet been reviewed by a lawyer for this
-            service. It describes how TillTally handles data, but it is not a binding agreement
-            until the operator has reviewed and published it.
+            <strong>{t('Template only.')}</strong>{' '}
+            {t(
+              'This text has not yet been reviewed by a lawyer for this service. It describes how TillTally handles data, but it is not a binding agreement until the operator has reviewed and published it.',
+            )}
           </div>
         )}
         <h1 className="text-3xl font-bold text-slate-950">{title}</h1>
-        {updated && <p className="mt-2 text-sm text-slate-600">Last updated {updated}</p>}
+        {updated && (
+          <p className="mt-2 text-sm text-slate-600">
+            {t('Last updated')} {updated}
+          </p>
+        )}
         <div className="prose-legal mt-6 space-y-6 text-[15px] leading-7 text-slate-800">
           {children}
         </div>
@@ -56,23 +62,23 @@ export function PublicFooter() {
   return (
     <footer className="border-t border-slate-200 bg-white">
       <nav
-        aria-label="Legal and help"
+        aria-label={t('Legal and help')}
         className="mx-auto flex max-w-3xl flex-wrap gap-x-5 gap-y-2 px-4 py-6 text-sm"
       >
         <Link to="/help" className="text-slate-700 hover:text-slate-950">
-          Help
+          {t('Help')}
         </Link>
         <Link to="/privacy" className="text-slate-700 hover:text-slate-950">
-          Privacy
+          {t('Privacy')}
         </Link>
         <Link to="/terms" className="text-slate-700 hover:text-slate-950">
-          Terms
+          {t('Terms')}
         </Link>
         <a
           href={`mailto:${legalConfig.supportEmail}`}
           className="text-slate-700 hover:text-slate-950"
         >
-          Contact support
+          {t('Contact support')}
         </a>
       </nav>
     </footer>

@@ -52,3 +52,21 @@ export function t(key: string) {
   const row = messages.get(id);
   return row ? key.replace(id, () => row[language as Exclude<Language, 'en'>]) : key;
 }
+
+// Resolve the language at format time, including for module-level formatters.
+export function dateFormatterForLanguage(
+  english: string | undefined,
+  options: Intl.DateTimeFormatOptions,
+) {
+  const cache = new Map<Language, Intl.DateTimeFormat>();
+  return {
+    format(value: Date | number) {
+      let formatter = cache.get(language);
+      if (!formatter) {
+        formatter = new Intl.DateTimeFormat(language === 'en' ? english : language, options);
+        cache.set(language, formatter);
+      }
+      return formatter.format(value);
+    },
+  };
+}

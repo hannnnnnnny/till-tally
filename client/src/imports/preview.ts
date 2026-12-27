@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import Papa from 'papaparse';
 import { type ImportMode, type ImportType } from './types';
 
@@ -121,12 +122,13 @@ export async function createCsvPreview(
   const headers = rawHeaders.map((header, index) => header.trim() || `Column ${index + 1}`);
 
   if (headers.length === 0 || headers.every((header) => header.startsWith('Column '))) {
-    throw new Error('CSV must include a header row');
+    throw new Error(t('CSV must include a header row'));
   }
 
   if (options.strictWidth) {
     const invalid = rows.findIndex((row) => row.length !== headers.length);
-    if (invalid >= 0) throw new Error('Column count differs from header on row ' + (invalid + 1));
+    if (invalid >= 0)
+      throw new Error(t('Column count differs from header on row ') + (invalid + 1));
   }
 
   const dataRows = rows.slice(1).map((row) => padRow(row, headers.length));
@@ -269,7 +271,7 @@ function parseCsvRows(csvText: string): string[][] {
   const trimmedCsv = csvText.trim();
 
   if (!trimmedCsv) {
-    throw new Error('CSV file is empty');
+    throw new Error(t('CSV file is empty'));
   }
 
   // Papa Parse runs in the browser (no Node Buffer dependency). It strips the
@@ -277,13 +279,13 @@ function parseCsvRows(csvText: string): string[][] {
   const result = Papa.parse<string[]>(trimmedCsv, { skipEmptyLines: 'greedy' });
 
   if (result.errors.length > 0) {
-    throw new Error(result.errors[0]?.message ?? 'Invalid CSV format');
+    throw new Error(result.errors[0]?.message ?? t('Invalid CSV format'));
   }
 
   const rows = result.data.map((row) => row.map((value) => value.trim()));
 
   if (rows.length === 0) {
-    throw new Error('CSV file is empty');
+    throw new Error(t('CSV file is empty'));
   }
 
   return rows;

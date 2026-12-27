@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useBusinesses } from '../businesses/BusinessContext';
 import { useCan } from '../businesses/permissions';
@@ -95,7 +96,9 @@ export function ReportsPage() {
 
         setReport(null);
         setTopProducts([]);
-        setError(loadError instanceof Error ? loadError.message : 'Unable to load weekly report');
+        setError(
+          loadError instanceof Error ? loadError.message : t('Unable to load weekly report'),
+        );
         setStatus('error');
       }
     }
@@ -134,7 +137,9 @@ export function ReportsPage() {
       setReloadKey((currentKey) => currentKey + 1);
     } catch (generateError) {
       setError(
-        generateError instanceof Error ? generateError.message : 'Unable to generate weekly report',
+        generateError instanceof Error
+          ? generateError.message
+          : t('Unable to generate weekly report'),
       );
       setStatus('error');
     } finally {
@@ -150,18 +155,18 @@ export function ReportsPage() {
     <div className="space-y-6">
       <Surface>
         <PageHeader
-          eyebrow="Reports"
-          title="Weekly business report"
+          eyebrow={t('Reports')}
+          title={t('Weekly business report')}
           description={
             activeBusiness
-              ? `${activeBusiness.name} weekly summary, product focus, risks, and next actions.`
-              : 'Create or select a business to generate weekly reports.'
+              ? `${activeBusiness.name}${t(' weekly summary, product focus, risks, and next actions.')}`
+              : t('Create or select a business to generate weekly reports.')
           }
           actions={
             activeBusinessHeaders && (
               <div className="grid gap-2 sm:grid-cols-[minmax(0,220px)_auto_auto] xl:w-auto">
                 <label className="text-sm font-medium text-slate-700">
-                  <span className="sr-only">Week start</span>
+                  <span className="sr-only">{t('Week start')}</span>
                   <input
                     type="date"
                     value={weekStartInput}
@@ -175,7 +180,7 @@ export function ReportsPage() {
                   disabled={isLoading || isGenerating}
                   className={getActionClassName('secondary')}
                 >
-                  {isLoading ? 'Loading...' : 'Load'}
+                  {isLoading ? t('Loading...') : t('Load')}
                 </button>
                 {canGenerate && (
                   <button
@@ -184,7 +189,7 @@ export function ReportsPage() {
                     disabled={isLoading || isGenerating}
                     className={getActionClassName('primary')}
                   >
-                    {isGenerating ? 'Generating...' : 'Generate'}
+                    {isGenerating ? t('Generating...') : t('Generate')}
                   </button>
                 )}
               </div>
@@ -195,7 +200,7 @@ export function ReportsPage() {
         {businessStatus !== 'loading' && !activeBusinessHeaders && (
           <StatePanel
             className="mt-6"
-            message="Create or select a business to view weekly reports."
+            message={t('Create or select a business to view weekly reports.')}
           />
         )}
 
@@ -204,11 +209,11 @@ export function ReportsPage() {
             tone="error"
             className="mt-6"
             action={{
-              label: 'Retry',
+              label: t('Retry'),
               onClick: handleLoadReport,
             }}
           >
-            {error ?? 'Unable to load weekly report'}
+            {error ?? t('Unable to load weekly report')}
           </InlineNotice>
         )}
 
@@ -218,16 +223,20 @@ export function ReportsPage() {
           <StatePanel
             className="mt-6"
             minHeight="lg"
-            title="No weekly report yet"
+            title={t('No weekly report yet')}
             message={
               canGenerate
-                ? 'Generate a report to summarise sales movement, category focus, inventory risks, and suggested actions.'
-                : 'An analyst, admin or the owner of this workspace can generate the weekly report.'
+                ? t(
+                    'Generate a report to summarise sales movement, category focus, inventory risks, and suggested actions.',
+                  )
+                : t(
+                    'An analyst, admin or the owner of this workspace can generate the weekly report.',
+                  )
             }
             action={
               canGenerate
                 ? {
-                    label: isGenerating ? 'Generating...' : 'Generate report',
+                    label: isGenerating ? t('Generating...') : t('Generate report'),
                     onClick: handleGenerateReport,
                   }
                 : undefined
@@ -268,7 +277,7 @@ function WeeklyReportCard({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-sm font-medium text-slate-500">{formatWeeklyReportRange(report)}</p>
-            <h3 className="mt-1 text-xl font-bold text-slate-950">Executive summary</h3>
+            <h3 className="mt-1 text-xl font-bold text-slate-950">{t('Executive summary')}</h3>
           </div>
           <span className="w-fit rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-600">
             {formatWeeklyReportGeneratedAt(report.createdAt)}
@@ -287,8 +296,8 @@ function WeeklyReportCard({
         <section className="rounded-md border border-slate-200 p-4 sm:p-5">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-sm font-medium text-slate-500">Top products</p>
-              <h3 className="mt-1 text-lg font-bold text-slate-950">Revenue leaders</h3>
+              <p className="text-sm font-medium text-slate-500">{t('Top products')}</p>
+              <h3 className="mt-1 text-lg font-bold text-slate-950">{t('Revenue leaders')}</h3>
             </div>
             <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
               {topProducts.length} shown
@@ -305,7 +314,7 @@ function WeeklyReportCard({
             <StatePanel
               className="mt-4"
               minHeight="sm"
-              message="No product revenue was found for this report week."
+              message={t('No product revenue was found for this report week.')}
             />
           )}
         </section>
@@ -314,12 +323,12 @@ function WeeklyReportCard({
           <WeeklyInsightSection
             emptyMessage="No urgent warnings for this report week."
             items={warnings}
-            title="Warnings"
+            title={t('Warnings')}
           />
           <WeeklyInsightSection
             emptyMessage="No suggested actions yet."
             items={suggestedActions}
-            title="Suggested actions"
+            title={t('Suggested actions')}
           />
         </div>
       </div>
@@ -330,9 +339,9 @@ function WeeklyReportCard({
 function WeeklyMetricCard({ metric }: { metric: WeeklyReportMetricCard }) {
   return (
     <div className={`rounded-md border p-4 ${getWeeklyReportToneClass(metric.tone)}`}>
-      <dt className="text-xs font-semibold uppercase">{metric.label}</dt>
+      <dt className="text-xs font-semibold uppercase">{t(metric.label)}</dt>
       <dd className="mt-2 text-2xl font-bold text-slate-950">{metric.value}</dd>
-      <dd className="mt-2 text-xs font-medium">{metric.helper}</dd>
+      <dd className="mt-2 text-xs font-medium">{t(metric.helper)}</dd>
     </div>
   );
 }
@@ -357,16 +366,19 @@ function TopProductRow({ product }: { product: ProductPerformanceItem }) {
               key={label}
               className={`inline-flex rounded-full border px-2 py-1 text-xs font-semibold ${getProductLabelClass(label)}`}
             >
-              {label}
+              {t(label)}
             </span>
           ))}
         </div>
       </div>
 
       <dl className="grid grid-cols-3 gap-3 text-sm sm:min-w-64">
-        <TopProductMetric label="Revenue" value={formatProductCurrency(product.revenue)} />
-        <TopProductMetric label="Units" value={String(product.unitsSold)} />
-        <TopProductMetric label="Margin" value={formatProductPercent(product.grossMarginPct)} />
+        <TopProductMetric label={t('Revenue')} value={formatProductCurrency(product.revenue)} />
+        <TopProductMetric label={t('Units')} value={String(product.unitsSold)} />
+        <TopProductMetric
+          label={t('Margin')}
+          value={formatProductPercent(product.grossMarginPct)}
+        />
       </dl>
     </article>
   );
@@ -375,7 +387,7 @@ function TopProductRow({ product }: { product: ProductPerformanceItem }) {
 function TopProductMetric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase text-slate-500">{label}</dt>
+      <dt className="text-xs font-medium uppercase text-slate-500">{t(label)}</dt>
       <dd className="mt-1 font-semibold text-slate-950">{value}</dd>
     </div>
   );
@@ -402,7 +414,7 @@ function WeeklyInsightSection({
               className={`rounded-md border px-3 py-3 ${getWeeklyReportToneClass(item.tone)}`}
             >
               <h4 className="text-sm font-bold text-slate-950">{item.title}</h4>
-              <p className="mt-1 text-sm leading-5">{item.description}</p>
+              <p className="mt-1 text-sm leading-5">{t(item.description)}</p>
             </article>
           ))}
         </div>
@@ -415,7 +427,7 @@ function WeeklyInsightSection({
 
 function WeeklyReportSkeleton() {
   return (
-    <div className="mt-6 space-y-6" role="status" aria-label="Loading weekly report">
+    <div className="mt-6 space-y-6" role="status" aria-label={t('Loading weekly report')}>
       <div className="rounded-md border border-slate-200 bg-slate-50 p-5">
         <div className="h-4 w-36 animate-pulse rounded bg-slate-200" />
         <div className="mt-3 h-6 w-56 animate-pulse rounded bg-slate-200" />

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import {
   BarChart3,
   Building2,
@@ -42,6 +43,7 @@ const NAV_ICONS: Record<AppRouteId, LucideIcon> = {
 };
 
 export function AppShell() {
+  useLanguage();
   const location = useLocation();
   const { user, signOut } = useAuth();
   const { activeBusiness, businesses } = useBusinesses();
@@ -107,7 +109,7 @@ export function AppShell() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900 focus:shadow-lg"
       >
-        Skip to main content
+        {t('Skip to main content')}
       </a>
 
       <aside className="hidden border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
@@ -115,13 +117,15 @@ export function AppShell() {
           <img src="/favicon.svg" alt="" className="h-9 w-9 rounded-lg" />
           <div className="min-w-0">
             <p className="text-lg font-bold text-slate-950">TillTally</p>
-            <p className="truncate text-xs font-medium text-slate-500">Retail intelligence</p>
+            <p className="truncate text-xs font-medium text-slate-500">
+              {t('Retail intelligence')}
+            </p>
           </div>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-          <p className="px-3 text-xs font-semibold text-slate-500">Workspace</p>
-          <nav className="mt-2 space-y-1" aria-label="Primary">
+          <p className="px-3 text-xs font-semibold text-slate-500">{t('Workspace')}</p>
+          <nav className="mt-2 space-y-1" aria-label={t('Primary')}>
             {APP_NAV_ITEMS.map((item) => {
               const Icon = NAV_ICONS[item.id];
 
@@ -129,7 +133,7 @@ export function AppShell() {
                 <NavLink
                   key={item.id}
                   to={item.path}
-                  title={item.description}
+                  title={t(item.description)}
                   className={({ isActive }) =>
                     `group flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
                       isActive
@@ -143,7 +147,7 @@ export function AppShell() {
                     className="h-[18px] w-[18px] shrink-0"
                     strokeWidth={1.8}
                   />
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate">{t(item.label)}</span>
                 </NavLink>
               );
             })}
@@ -160,15 +164,15 @@ export function AppShell() {
               <p className="truncate text-xs text-slate-500">{user?.email}</p>
             </div>
           </div>
-          <nav aria-label="Help and legal" className="mt-3 flex gap-3 text-xs text-slate-600">
+          <nav aria-label={t('Help and legal')} className="mt-3 flex gap-3 text-xs text-slate-600">
             <Link to="/help" className="hover:text-slate-900">
-              Help
+              {t('Help')}
             </Link>
             <Link to="/privacy" className="hover:text-slate-900">
-              Privacy
+              {t('Privacy')}
             </Link>
             <Link to="/terms" className="hover:text-slate-900">
-              Terms
+              {t('Terms')}
             </Link>
           </nav>
         </div>
@@ -193,7 +197,7 @@ export function AppShell() {
                     </span>
                   )}
                 </div>
-                <h1 className="truncate text-xl font-bold text-slate-950">{pageTitle}</h1>
+                <h1 className="truncate text-xl font-bold text-slate-950">{t(pageTitle)}</h1>
               </div>
             </div>
 
@@ -201,14 +205,14 @@ export function AppShell() {
               <BusinessSelector />
               <button
                 type="button"
-                aria-label={isSigningOut ? 'Signing out' : 'Sign out'}
+                aria-label={isSigningOut ? t('Signing out') : t('Sign out')}
                 onClick={handleSignOut}
                 disabled={isSigningOut}
                 className={getActionClassName('secondary', 'shrink-0')}
               >
                 <LogOut aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
                 <span className="hidden min-[430px]:inline">
-                  {isSigningOut ? 'Signing out...' : 'Sign out'}
+                  {isSigningOut ? t('Signing out...') : t('Sign out')}
                 </span>
               </button>
             </div>
@@ -221,7 +225,7 @@ export function AppShell() {
         {!activeBusiness && businesses.length === 0 && (
           <div className="border-b border-slate-200 bg-white px-4 py-3 sm:px-6 lg:px-8">
             <InlineNotice tone="warning" className="mx-auto max-w-[1536px]">
-              Create a business to unlock workspace data.
+              {t('Create a business to unlock workspace data.')}
             </InlineNotice>
           </div>
         )}
@@ -239,13 +243,13 @@ export function AppShell() {
           ref={mobileMenuRef}
           id="mobile-more-menu"
           className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 rounded-lg border border-slate-200 bg-white p-2 shadow-2xl shadow-slate-900/20 sm:left-auto sm:right-4 sm:w-80 lg:hidden"
-          aria-label="More destinations"
+          aria-label={t('More destinations')}
         >
           <div className="px-3 pb-2 pt-1">
-            <p className="text-xs font-semibold uppercase text-slate-500">More</p>
-            <p className="mt-0.5 text-sm text-slate-600">Analysis, reports, and workspace</p>
+            <p className="text-xs font-semibold uppercase text-slate-500">{t('More')}</p>
+            <p className="mt-0.5 text-sm text-slate-600">{t('Analysis, reports, and workspace')}</p>
           </div>
-          <nav className="space-y-1" aria-label="More destinations">
+          <nav className="space-y-1" aria-label={t('More destinations')}>
             {MOBILE_MORE_NAV_ITEMS.map((item) => {
               const Icon = NAV_ICONS[item.id];
 
@@ -263,9 +267,9 @@ export function AppShell() {
                 >
                   <Icon aria-hidden="true" className="h-5 w-5 shrink-0" strokeWidth={1.8} />
                   <span className="min-w-0">
-                    <span className="block truncate">{item.label}</span>
+                    <span className="block truncate">{t(item.label)}</span>
                     <span className="block truncate text-xs font-normal opacity-70">
-                      {item.description}
+                      {t(item.description)}
                     </span>
                   </span>
                 </NavLink>
@@ -277,7 +281,7 @@ export function AppShell() {
 
       <nav
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 gap-1 border-t border-slate-200 bg-white px-1.5 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] min-[375px]:px-2 lg:hidden"
-        aria-label="Primary"
+        aria-label={t('Primary')}
       >
         {MOBILE_PRIMARY_NAV_ITEMS.map((item) => {
           const Icon = NAV_ICONS[item.id];
@@ -293,7 +297,7 @@ export function AppShell() {
               }
             >
               <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
-              <span className="w-full truncate">{item.label}</span>
+              <span className="w-full truncate">{t(item.label)}</span>
             </NavLink>
           );
         })}
@@ -310,7 +314,7 @@ export function AppShell() {
           }`}
         >
           <Ellipsis aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-          <span>More</span>
+          <span>{t('More')}</span>
         </button>
       </nav>
     </div>
@@ -326,7 +330,7 @@ function BusinessSelector() {
 
   return (
     <label className="min-w-0 flex-1 sm:w-56 sm:flex-none">
-      <span className="sr-only">Active business</span>
+      <span className="sr-only">{t('Active business')}</span>
       <select
         value={activeBusinessId ?? ''}
         onChange={(event) => setActiveBusinessId(event.target.value)}
@@ -345,7 +349,7 @@ function BusinessSelector() {
 
 function getBusinessContext(business: ReturnType<typeof useBusinesses>['activeBusiness']): string {
   if (!business) {
-    return 'No active business';
+    return t('No active business');
   }
 
   const details = [business.industry, business.city].filter(Boolean).join(' / ');

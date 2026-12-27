@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { type FailedRowEditor } from './rowCorrections';
 
@@ -27,14 +28,14 @@ export function RowCorrectionEditor({
     <section aria-labelledby="row-correction-title" className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h5 id="row-correction-title" className="text-sm font-semibold text-slate-900">
-          Fix failed rows
+          {t('Fix failed rows')}
         </h5>
         {correctedRowCount > 0 && (
           <UndoCorrections correctedRowCount={correctedRowCount} onUndoAll={onUndoAll} />
         )}
       </div>
       {editors.length === 0 ? (
-        <p className="mt-2 text-sm text-emerald-700">All failed rows have been corrected.</p>
+        <p className="mt-2 text-sm text-emerald-700">{t('All failed rows have been corrected.')}</p>
       ) : (
         <ul className="mt-2 space-y-2">
           {visibleEditors.map((editor) => (
@@ -54,8 +55,8 @@ export function RowCorrectionEditor({
       )}
       {editors.length > MAX_EDITABLE_ROWS && (
         <p className="mt-2 text-xs text-slate-600">
-          Showing the first {MAX_EDITABLE_ROWS} failed rows. Fix the source file for bulk errors, or
-          skip the remaining rows.
+          {t('Showing the first')} {MAX_EDITABLE_ROWS}{' '}
+          {t('failed rows. Fix the source file for bulk errors, or skip the remaining rows.')}
         </p>
       )}
     </section>
@@ -79,7 +80,9 @@ function FailedRowItem({
     <div className="rounded-md border border-red-200 bg-white">
       <div className="flex items-center justify-between gap-3 px-3 py-2">
         <p className="text-sm text-slate-800">
-          <span className="font-semibold">Row {editor.rowNumber}</span>
+          <span className="font-semibold">
+            {t('Row')} {editor.rowNumber}
+          </span>
           <span className="text-slate-600">
             {' '}
             · {issueCount} {issueCount === 1 ? 'issue' : 'issues'}
@@ -91,7 +94,7 @@ function FailedRowItem({
           onClick={() => onToggle(!isOpen)}
           className="min-h-10 rounded-md border border-slate-300 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
-          {isOpen ? 'Close' : `Fix row ${editor.rowNumber}`}
+          {isOpen ? t('Close') : `${t('Fix row ')}${editor.rowNumber}`}
         </button>
       </div>
       {isOpen && (
@@ -116,7 +119,7 @@ function RowCorrectionForm({
 
   return (
     <form
-      aria-label={`Correct row ${editor.rowNumber}`}
+      aria-label={`${t('Correct row ')}${editor.rowNumber}`}
       className="grid gap-3 border-t border-slate-200 px-3 py-3 sm:grid-cols-2"
       onSubmit={(event) => {
         event.preventDefault();
@@ -131,7 +134,7 @@ function RowCorrectionForm({
         return (
           <div key={field.key}>
             <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
-              {field.label}
+              {t(field.label)}
             </label>
             <input
               id={inputId}
@@ -158,14 +161,14 @@ function RowCorrectionForm({
           type="submit"
           className="min-h-10 rounded-md bg-slate-900 px-4 text-sm font-medium text-white"
         >
-          Save correction
+          {t('Save correction')}
         </button>
         <button
           type="button"
           onClick={onCancel}
           className="min-h-10 rounded-md border border-slate-300 px-4 text-sm font-medium text-slate-700"
         >
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>
@@ -189,21 +192,24 @@ function UndoCorrections({
         onClick={() => setIsConfirming(true)}
         className="text-sm font-medium text-slate-700 underline underline-offset-2"
       >
-        Undo corrections ({correctedRowCount})
+        {t('Undo corrections (')}
+        {correctedRowCount})
       </button>
     );
   }
 
   return (
-    <div role="group" aria-label="Confirm undo" className="flex items-center gap-2 text-sm">
-      <span className="text-slate-700">Undo {rowLabel}?</span>
+    <div role="group" aria-label={t('Confirm undo')} className="flex items-center gap-2 text-sm">
+      <span className="text-slate-700">
+        {t('Undo')} {rowLabel}?
+      </span>
       <button
         type="button"
         autoFocus
         onClick={() => setIsConfirming(false)}
         className="min-h-9 rounded-md border border-slate-300 px-3 font-medium text-slate-700"
       >
-        Keep
+        {t('Keep')}
       </button>
       <button
         type="button"
@@ -213,7 +219,7 @@ function UndoCorrections({
         }}
         className="min-h-9 rounded-md bg-red-700 px-3 font-medium text-white"
       >
-        Undo
+        {t('Undo')}
       </button>
     </div>
   );

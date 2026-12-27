@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { Play, ShieldCheck } from 'lucide-react';
 import { type FormEvent } from 'react';
 import { InlineNotice } from '../ui/StatePanel';
@@ -79,13 +80,13 @@ export function PlanReviewPanel({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase text-blue-700">
-              {source === 'provider' ? 'AI-assisted draft' : 'Built-in interpretation'}
+              {source === 'provider' ? t('AI-assisted draft') : t('Built-in interpretation')}
             </p>
-            <h3 className="mt-1 text-lg font-bold text-slate-950">Review before running</h3>
+            <h3 className="mt-1 text-lg font-bold text-slate-950">{t('Review before running')}</h3>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
             <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
-            Read-only analysis
+            {t('Read-only analysis')}
           </span>
         </div>
         <p className="mt-2 text-sm leading-6 text-slate-600">{message}</p>
@@ -94,7 +95,7 @@ export function PlanReviewPanel({
       <div className="grid gap-x-4 gap-y-5 px-4 py-5 sm:grid-cols-2 sm:px-5">
         {[0, 1, 2].map((index) => (
           <label key={index} className="block text-sm font-semibold text-slate-700">
-            Metric {index + 1}
+            {t('Metric')} {index + 1}
             <select
               value={plan.metrics[index] ?? ''}
               onChange={(event) => updateMetrics(index, event.target.value)}
@@ -102,10 +103,10 @@ export function PlanReviewPanel({
               required={index === 0}
               className={`mt-1.5 ${CONTROL_CLASS}`}
             >
-              {index > 0 && <option value="">None</option>}
+              {index > 0 && <option value="">{t('None')}</option>}
               {ANALYTICS_METRIC_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.label)}
                 </option>
               ))}
             </select>
@@ -114,17 +115,17 @@ export function PlanReviewPanel({
 
         {[0, 1].map((index) => (
           <label key={index} className="block text-sm font-semibold text-slate-700">
-            {index === 0 ? 'Group by' : 'Then by'}
+            {index === 0 ? t('Group by') : t('Then by')}
             <select
               value={plan.dimensions[index] ?? ''}
               onChange={(event) => updateDimensions(index, event.target.value)}
               disabled={disabled}
               className={`mt-1.5 ${CONTROL_CLASS}`}
             >
-              <option value="">No grouping</option>
+              <option value="">{t('No grouping')}</option>
               {ANALYTICS_DIMENSION_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.label)}
                 </option>
               ))}
             </select>
@@ -132,7 +133,7 @@ export function PlanReviewPanel({
         ))}
 
         <label className="block text-sm font-semibold text-slate-700">
-          Start date
+          {t('Start date')}
           <input
             type="date"
             value={plan.dateRange.from}
@@ -149,7 +150,7 @@ export function PlanReviewPanel({
         </label>
 
         <label className="block text-sm font-semibold text-slate-700">
-          End date
+          {t('End date')}
           <input
             type="date"
             value={plan.dateRange.to}
@@ -163,7 +164,7 @@ export function PlanReviewPanel({
         </label>
 
         <label className="block text-sm font-semibold text-slate-700">
-          Timezone
+          {t('Timezone')}
           <select
             value={plan.dateRange.timezone}
             onChange={(event) =>
@@ -180,14 +181,14 @@ export function PlanReviewPanel({
           >
             {ANALYTICS_TIMEZONE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
         </label>
 
         <label className="block text-sm font-semibold text-slate-700">
-          Visual
+          {t('Visual')}
           <select
             value={plan.chart.type}
             onChange={(event) =>
@@ -198,14 +199,14 @@ export function PlanReviewPanel({
           >
             {ANALYTICS_CHART_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
         </label>
 
         <label className="block text-sm font-semibold text-slate-700">
-          Row limit
+          {t('Row limit')}
           <input
             type="number"
             min="1"
@@ -222,9 +223,9 @@ export function PlanReviewPanel({
       </div>
 
       <div className="border-t border-slate-200 bg-slate-50 px-4 py-4 sm:px-5">
-        <p className="text-xs font-semibold uppercase text-slate-500">Applied filters</p>
+        <p className="text-xs font-semibold uppercase text-slate-500">{t('Applied filters')}</p>
         {plan.filters.length > 0 ? (
-          <ul className="mt-2 flex flex-wrap gap-2" aria-label="Applied filters">
+          <ul className="mt-2 flex flex-wrap gap-2" aria-label={t('Applied filters')}>
             {plan.filters.map((filter, index) => (
               <li
                 key={`${filter.field}-${index}`}
@@ -235,12 +236,12 @@ export function PlanReviewPanel({
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-sm text-slate-600">No extra filters</p>
+          <p className="mt-1 text-sm text-slate-600">{t('No extra filters')}</p>
         )}
 
         {errors.length > 0 && (
           <InlineNotice tone="error" className="mt-4">
-            <p className="font-semibold">Review these fields</p>
+            <p className="font-semibold">{t('Review these fields')}</p>
             <ul className="mt-1 list-disc space-y-1 pl-5">
               {errors.map((error) => (
                 <li key={error}>{error}</li>
@@ -255,7 +256,7 @@ export function PlanReviewPanel({
           className={getActionClassName('primary', 'mt-4 min-h-11 w-full sm:w-auto')}
         >
           <Play aria-hidden="true" className="h-4 w-4" />
-          Run analysis
+          {t('Run analysis')}
         </button>
       </div>
     </form>
@@ -277,9 +278,9 @@ function formatFilter(field: string, operator: string, value: string | number | 
   const operatorLabel: Record<string, string> = {
     contains: 'contains',
     eq: 'equals',
-    gte: 'at least',
-    in: 'is one of',
-    lte: 'at most',
+    gte: t('at least'),
+    in: t('is one of'),
+    lte: t('at most'),
     notIn: 'excludes',
   };
   const displayValue = Array.isArray(value) ? value.join(', ') : String(value);

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useBusinesses } from '../businesses/BusinessContext';
 import { fetchProductPerformance } from '../products/api';
@@ -87,7 +88,7 @@ export function ProductsPage() {
         }
 
         setResult(null);
-        setError(loadError instanceof Error ? loadError.message : 'Unable to load products');
+        setError(loadError instanceof Error ? loadError.message : t('Unable to load products'));
         setLoadStatus('error');
       }
     }
@@ -136,56 +137,56 @@ export function ProductsPage() {
   return (
     <Surface>
       <PageHeader
-        eyebrow="Products"
-        title="Performance"
+        eyebrow={t('Products')}
+        title={t('Performance')}
         description={
           activeBusiness
-            ? `${activeBusiness.name} product ranking`
-            : 'Select a business to view products'
+            ? `${activeBusiness.name}${t(' product ranking')}`
+            : t('Select a business to view products')
         }
       />
 
       <div className="mt-5 grid grid-cols-2 gap-2 border-y border-slate-200 bg-slate-50/70 px-3 py-3 lg:grid-cols-[1.2fr_1fr_1fr_1fr_auto] lg:px-4">
         <label className="col-span-2 min-w-0 text-sm font-medium text-slate-700 lg:col-span-1">
-          <span className="sr-only">Search products</span>
+          <span className="sr-only">{t('Search products')}</span>
           <input
             type="search"
             value={searchInput}
             onChange={(event) => handleSearchChange(event.target.value)}
-            placeholder="Search SKU, product, vendor"
+            placeholder={t('Search SKU, product, vendor')}
             className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </label>
 
         <label className="col-span-2 min-w-0 text-sm font-medium text-slate-700 sm:col-span-1">
-          <span className="sr-only">Filter by category</span>
+          <span className="sr-only">{t('Filter by category')}</span>
           <input
             type="text"
             value={category}
             onChange={(event) => handleCategoryChange(event.target.value)}
-            placeholder="Category"
+            placeholder={t('Category')}
             className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </label>
 
         <label className="min-w-0 text-sm font-medium text-slate-700">
-          <span className="sr-only">Filter by status</span>
+          <span className="sr-only">{t('Filter by status')}</span>
           <select
             value={statusFilter}
             onChange={(event) => handleStatusFilterChange(event.target.value)}
             className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           >
-            <option value="">All status</option>
+            <option value="">{t('All status')}</option>
             {PRODUCT_STATUS_FILTERS.map((label) => (
               <option key={label} value={label}>
-                {label}
+                {t(label)}
               </option>
             ))}
           </select>
         </label>
 
         <label className="min-w-0 text-sm font-medium text-slate-700">
-          <span className="sr-only">Sort products</span>
+          <span className="sr-only">{t('Sort products')}</span>
           <select
             value={sort}
             onChange={(event) => handleSortChange(event.target.value as ProductPerformanceSort)}
@@ -193,7 +194,7 @@ export function ProductsPage() {
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
@@ -204,14 +205,14 @@ export function ProductsPage() {
           onClick={handleOrderToggle}
           className={getActionClassName('secondary', 'col-span-2 sm:col-span-1 lg:col-span-1')}
         >
-          {order === 'desc' ? 'Desc' : 'Asc'}
+          {order === 'desc' ? t('Desc') : t('Asc')}
         </button>
       </div>
 
       {businessStatus !== 'loading' && !activeBusinessHeaders && (
         <StatePanel
           className="mt-6"
-          message="Create or select a business to view product performance."
+          message={t('Create or select a business to view product performance.')}
         />
       )}
 
@@ -222,11 +223,11 @@ export function ProductsPage() {
               tone="error"
               className="mt-6"
               action={{
-                label: 'Retry',
+                label: t('Retry'),
                 onClick: () => setReloadKey((currentKey) => currentKey + 1),
               }}
             >
-              {error ?? 'Unable to load products'}
+              {error ?? t('Unable to load products')}
             </InlineNotice>
           )}
 
@@ -234,7 +235,7 @@ export function ProductsPage() {
             {isLoading && <ProductMobileSkeleton />}
 
             {!isLoading && hasProducts && (
-              <div className="divide-y divide-slate-100" role="list" aria-label="Products">
+              <div className="divide-y divide-slate-100" role="list" aria-label={t('Products')}>
                 {products.map((product) => (
                   <ProductMobileRow key={product.id} product={product} />
                 ))}
@@ -245,7 +246,7 @@ export function ProductsPage() {
               <StatePanel
                 className="border-0 bg-transparent py-6"
                 minHeight="sm"
-                message="No products match the current filters."
+                message={t('No products match the current filters.')}
               />
             )}
           </div>
@@ -279,7 +280,7 @@ export function ProductsPage() {
                         <StatePanel
                           className="border-0 bg-transparent py-6"
                           minHeight="sm"
-                          message="No products match the current filters."
+                          message={t('No products match the current filters.')}
                         />
                       </td>
                     </tr>
@@ -292,8 +293,8 @@ export function ProductsPage() {
           <div className="mt-4 flex flex-col gap-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
             <p>
               {meta
-                ? `${meta.total} products - Page ${meta.page} of ${Math.max(meta.totalPages, 1)}`
-                : 'Loading products'}
+                ? `${meta.total}${t(' products - Page ')}${meta.page}${t(' of ')}${Math.max(meta.totalPages, 1)}`
+                : t('Loading products')}
             </p>
             <div className="grid grid-cols-2 gap-2 sm:flex">
               <button
@@ -302,7 +303,7 @@ export function ProductsPage() {
                 disabled={!meta || meta.page <= 1 || isLoading}
                 className="rounded-md border border-slate-300 bg-white px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
               >
-                Previous
+                {t('Previous')}
               </button>
               <button
                 type="button"
@@ -310,7 +311,7 @@ export function ProductsPage() {
                 disabled={!meta || meta.page >= meta.totalPages || isLoading}
                 className="rounded-md border border-slate-300 bg-white px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
               >
-                Next
+                {t('Next')}
               </button>
             </div>
           </div>
@@ -329,7 +330,7 @@ function ProductRow({ product }: { product: ProductPerformanceItem }) {
           {product.sku}
           {product.vendor ? ` - ${product.vendor}` : ''}
         </div>
-        <div className="mt-1 text-xs text-slate-500">{product.category ?? 'Uncategorised'}</div>
+        <div className="mt-1 text-xs text-slate-500">{product.category ?? t('Uncategorised')}</div>
       </td>
       <td className="px-4 py-4">
         <div className="font-semibold text-slate-950">{formatProductCurrency(product.revenue)}</div>
@@ -369,12 +370,12 @@ function ProductRow({ product }: { product: ProductPerformanceItem }) {
                 key={label}
                 className={`inline-flex rounded-full border px-2 py-1 text-xs font-semibold ${getProductLabelClass(label)}`}
               >
-                {label}
+                {t(label)}
               </span>
             ))}
           </div>
         ) : (
-          <span className="text-sm text-slate-500">No status</span>
+          <span className="text-sm text-slate-500">{t('No status')}</span>
         )}
       </td>
     </tr>
@@ -391,20 +392,23 @@ function ProductMobileRow({ product }: { product: ProductPerformanceItem }) {
             {product.sku}
             {product.vendor ? ` - ${product.vendor}` : ''}
           </p>
-          <p className="mt-1 text-xs text-slate-500">{product.category ?? 'Uncategorised'}</p>
+          <p className="mt-1 text-xs text-slate-500">{product.category ?? t('Uncategorised')}</p>
         </div>
         <span
           className={`inline-flex shrink-0 rounded-full border px-2 py-1 text-xs font-semibold ${getAbcClassClass(product.abcClass)}`}
-          aria-label={`ABC class ${product.abcClass}`}
+          aria-label={`${t('ABC class ')}${product.abcClass}`}
         >
           {product.abcClass}
         </span>
       </div>
 
       <dl className="mt-4 grid grid-cols-3 gap-3 border-y border-slate-100 py-3">
-        <ProductMobileMetric label="Revenue" value={formatProductCurrency(product.revenue)} />
-        <ProductMobileMetric label="Margin" value={formatProductPercent(product.grossMarginPct)} />
-        <ProductMobileMetric label="Units" value={String(product.unitsSold)} />
+        <ProductMobileMetric label={t('Revenue')} value={formatProductCurrency(product.revenue)} />
+        <ProductMobileMetric
+          label={t('Margin')}
+          value={formatProductPercent(product.grossMarginPct)}
+        />
+        <ProductMobileMetric label={t('Units')} value={String(product.unitsSold)} />
       </dl>
 
       <div className="mt-3 flex items-start justify-between gap-3">
@@ -418,12 +422,12 @@ function ProductMobileRow({ product }: { product: ProductPerformanceItem }) {
                 key={label}
                 className={`inline-flex rounded-full border px-2 py-1 text-[11px] font-semibold ${getProductLabelClass(label)}`}
               >
-                {label}
+                {t(label)}
               </span>
             ))}
           </div>
         ) : (
-          <span className="text-xs text-slate-500">No status</span>
+          <span className="text-xs text-slate-500">{t('No status')}</span>
         )}
       </div>
     </article>
@@ -433,7 +437,7 @@ function ProductMobileRow({ product }: { product: ProductPerformanceItem }) {
 function ProductMobileMetric({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase text-slate-500">{label}</dt>
+      <dt className="text-[11px] font-semibold uppercase text-slate-500">{t(label)}</dt>
       <dd className="mt-1 truncate text-sm font-bold tabular-nums text-slate-950" title={value}>
         {value}
       </dd>
@@ -443,7 +447,7 @@ function ProductMobileMetric({ label, value }: { label: string; value: string })
 
 function ProductMobileSkeleton() {
   return (
-    <div className="divide-y divide-slate-100" role="status" aria-label="Loading products">
+    <div className="divide-y divide-slate-100" role="status" aria-label={t('Loading products')}>
       {Array.from({ length: 4 }, (_, index) => (
         <div key={index} className="p-4">
           <div className="h-5 w-2/3 animate-pulse rounded bg-slate-200" />

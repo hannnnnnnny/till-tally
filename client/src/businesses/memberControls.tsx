@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import { InlineNotice } from '../ui/StatePanel';
 import { type MemberRole, type PendingInvite, type WorkspaceMember } from './membersApi';
@@ -25,7 +26,7 @@ export function MemberList({
   return (
     <ul
       className="mt-5 divide-y divide-slate-100 rounded-md border border-slate-200"
-      aria-label="Members"
+      aria-label={t('Members')}
     >
       {members.map((member) => {
         const isSelf = member.id === currentUserId;
@@ -37,14 +38,14 @@ export function MemberList({
           >
             <div className="min-w-0">
               <p className="truncate font-medium text-slate-900">
-                {member.name} {isSelf && <span className="text-slate-600">(you)</span>}
+                {member.name} {isSelf && <span className="text-slate-600">{t('(you)')}</span>}
               </p>
               <p className="truncate text-sm text-slate-600">{member.email}</p>
             </div>
             {manageable ? (
               <div className="flex items-center gap-2">
                 <label className="sr-only" htmlFor={`role-${member.id}`}>
-                  Role for {member.name}
+                  {t('Role for')} {member.name}
                 </label>
                 <select
                   id={`role-${member.id}`}
@@ -57,7 +58,7 @@ export function MemberList({
                 >
                   {assignableRoles(actorRole).map((role) => (
                     <option key={role} value={role}>
-                      {ROLE_LABELS[role]}
+                      {t(ROLE_LABELS[role])}
                     </option>
                   ))}
                 </select>
@@ -67,12 +68,13 @@ export function MemberList({
                   onClick={() => actions.onRemove(member)}
                   className="min-h-10 rounded-md border border-red-300 px-3 text-sm font-medium text-red-700 hover:bg-red-50"
                 >
-                  Remove<span className="sr-only"> {member.name}</span>
+                  {t('Remove')}
+                  <span className="sr-only"> {member.name}</span>
                 </button>
               </div>
             ) : (
               <span className="self-start rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 sm:self-auto">
-                {ROLE_LABELS[member.role]}
+                {t(ROLE_LABELS[member.role])}
               </span>
             )}
           </li>
@@ -100,12 +102,12 @@ export function InviteForm({ actorRole, onInvite }: InviteFormProps) {
     setState(null);
     try {
       await onInvite(email.trim(), role);
-      setState({ tone: 'success', message: `Invitation sent to ${email.trim()}.` });
+      setState({ tone: 'success', message: `${t('Invitation sent to ')}${email.trim()}.` });
       setEmail('');
     } catch (error) {
       setState({
         tone: 'error',
-        message: error instanceof Error ? error.message : 'Could not invite',
+        message: error instanceof Error ? error.message : t('Could not invite'),
       });
     } finally {
       setSending(false);
@@ -116,13 +118,13 @@ export function InviteForm({ actorRole, onInvite }: InviteFormProps) {
     <form
       onSubmit={(event) => void submit(event)}
       className="mt-6 space-y-3"
-      aria-label="Invite a teammate"
+      aria-label={t('Invite a teammate')}
     >
-      <h3 className="text-sm font-semibold text-slate-900">Invite a teammate</h3>
+      <h3 className="text-sm font-semibold text-slate-900">{t('Invite a teammate')}</h3>
       {state && <InlineNotice tone={state.tone}>{state.message}</InlineNotice>}
       <div className="flex flex-col gap-2 sm:flex-row">
         <label className="sr-only" htmlFor="invite-email">
-          Email address
+          {t('Email address')}
         </label>
         <input
           id="invite-email"
@@ -134,7 +136,7 @@ export function InviteForm({ actorRole, onInvite }: InviteFormProps) {
           className="min-h-10 flex-1 rounded-md border border-slate-300 px-3 text-sm"
         />
         <label className="sr-only" htmlFor="invite-role">
-          Role
+          {t('Role')}
         </label>
         <select
           id="invite-role"
@@ -144,7 +146,7 @@ export function InviteForm({ actorRole, onInvite }: InviteFormProps) {
         >
           {roles.map((option) => (
             <option key={option} value={option}>
-              {ROLE_LABELS[option]}
+              {t(ROLE_LABELS[option])}
             </option>
           ))}
         </select>
@@ -153,12 +155,13 @@ export function InviteForm({ actorRole, onInvite }: InviteFormProps) {
           disabled={sending || !email.trim()}
           className="min-h-10 rounded-md bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:bg-slate-400"
         >
-          {sending ? 'Sending...' : 'Send invite'}
+          {sending ? t('Sending...') : t('Send invite')}
         </button>
       </div>
       <p className="text-xs text-slate-600">
-        Analysts can save analysis and generate reports. Viewers can look but not change anything.
-        Admins can also import data and manage people.
+        {t(
+          'Analysts can save analysis and generate reports. Viewers can look but not change anything. Admins can also import data and manage people.',
+        )}
       </p>
     </form>
   );
@@ -176,15 +179,15 @@ export function PendingInviteList({
   if (invites.length === 0) return null;
   return (
     <div className="mt-6">
-      <h3 className="text-sm font-semibold text-slate-900">Pending invitations</h3>
-      <ul className="mt-2 space-y-2" aria-label="Pending invitations">
+      <h3 className="text-sm font-semibold text-slate-900">{t('Pending invitations')}</h3>
+      <ul className="mt-2 space-y-2" aria-label={t('Pending invitations')}>
         {invites.map((invite) => (
           <li
             key={invite.id}
             className="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-2 text-sm"
           >
             <span className="min-w-0 truncate text-slate-800">
-              {invite.email} · {ROLE_LABELS[invite.role]}
+              {invite.email} · {t(ROLE_LABELS[invite.role])}
             </span>
             <button
               type="button"
@@ -192,7 +195,11 @@ export function PendingInviteList({
               onClick={() => onRevoke(invite)}
               className="shrink-0 font-medium text-slate-700 underline-offset-2 hover:underline"
             >
-              Cancel<span className="sr-only"> invitation for {invite.email}</span>
+              {t('Cancel')}
+              <span className="sr-only">
+                {' '}
+                {t('invitation for')} {invite.email}
+              </span>
             </button>
           </li>
         ))}

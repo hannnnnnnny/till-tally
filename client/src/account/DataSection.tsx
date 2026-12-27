@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -23,7 +24,7 @@ export function DataSection() {
       await downloadWithAuth('/api/account/export', accessToken, 'tilltally-my-data.json');
     } catch (downloadFailure) {
       setDownloadError(
-        downloadFailure instanceof Error ? downloadFailure.message : 'Download failed',
+        downloadFailure instanceof Error ? downloadFailure.message : t('Download failed'),
       );
     }
   }
@@ -34,10 +35,12 @@ export function DataSection() {
     setError(null);
     try {
       await deleteAccount(accessToken, password);
-      endLocalSession('Your account has been deleted.');
+      endLocalSession(t('Your account has been deleted.'));
       navigate('/auth', { replace: true });
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : 'Could not delete the account');
+      setError(
+        deleteError instanceof Error ? deleteError.message : t('Could not delete the account'),
+      );
       setBusy(false);
     }
   }
@@ -45,9 +48,9 @@ export function DataSection() {
   return (
     <Surface>
       <SectionHeader
-        eyebrow="Privacy"
-        title="Your data"
-        description="Download a copy of your personal data, or delete your account."
+        eyebrow={t('Privacy')}
+        title={t('Your data')}
+        description={t('Download a copy of your personal data, or delete your account.')}
       />
       {downloadError && (
         <InlineNotice tone="error" className="mt-4">
@@ -60,7 +63,7 @@ export function DataSection() {
           onClick={() => void downloadMyData()}
           className="min-h-10 rounded-md border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50"
         >
-          Download my data
+          {t('Download my data')}
         </button>
         <button
           type="button"
@@ -71,26 +74,28 @@ export function DataSection() {
           }}
           className="min-h-10 rounded-md border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
         >
-          Delete my account
+          {t('Delete my account')}
         </button>
       </div>
       <p className="mt-3 text-xs text-slate-600">
-        Workspace data is exported separately from{' '}
+        {t('Workspace data is exported separately from')}{' '}
         <Link
           to="/workspace"
           className="font-medium text-blue-700 underline-offset-2 hover:underline"
         >
-          Workspace settings
+          {t('Workspace settings')}
         </Link>
         .
       </p>
       {dialogOpen && (
         <ConfirmDialog
-          title="Delete your account?"
-          description="This permanently deletes your account, your saved reports and any workspace you own alone. Workspaces shared with others must be transferred or deleted first. This cannot be undone."
+          title={t('Delete your account?')}
+          description={t(
+            'This permanently deletes your account, your saved reports and any workspace you own alone. Workspaces shared with others must be transferred or deleted first. This cannot be undone.',
+          )}
           requireText="DELETE"
           canConfirm={password.length > 0}
-          confirmLabel="Delete my account"
+          confirmLabel={t('Delete my account')}
           busyLabel="Deleting..."
           busy={busy}
           error={error}
@@ -99,7 +104,7 @@ export function DataSection() {
         >
           <div>
             <label htmlFor="delete-password" className="block text-sm font-medium text-slate-700">
-              Your password
+              {t('Your password')}
             </label>
             <input
               id="delete-password"

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useBusinesses } from '../businesses/BusinessContext';
 import { fetchInventoryInsights } from '../inventory/api';
@@ -59,7 +60,7 @@ export function InventoryPage() {
 
         setInsights(null);
         setError(
-          loadError instanceof Error ? loadError.message : 'Unable to load inventory insights',
+          loadError instanceof Error ? loadError.message : t('Unable to load inventory insights'),
         );
         setLoadStatus('error');
       }
@@ -93,12 +94,12 @@ export function InventoryPage() {
     <div className="space-y-6">
       <Surface tone="plain">
         <PageHeader
-          eyebrow="Inventory"
-          title="Risk overview"
+          eyebrow={t('Inventory')}
+          title={t('Risk overview')}
           description={
             activeBusiness
-              ? `${activeBusiness.name} inventory health`
-              : 'Select a business to view inventory risk'
+              ? `${activeBusiness.name}${t(' inventory health')}`
+              : t('Select a business to view inventory risk')
           }
           actions={
             insights && (
@@ -107,7 +108,7 @@ export function InventoryPage() {
                   {formatInventoryWindow(insights)}
                 </span>
                 <span className="block text-xs text-slate-500">
-                  Generated {insights.generatedAt}
+                  {t('Generated')} {insights.generatedAt}
                 </span>
               </div>
             )
@@ -117,7 +118,7 @@ export function InventoryPage() {
         {businessStatus !== 'loading' && !activeBusinessHeaders && (
           <StatePanel
             className="mt-6"
-            message="Create or select a business to view inventory insights."
+            message={t('Create or select a business to view inventory insights.')}
           />
         )}
 
@@ -126,11 +127,11 @@ export function InventoryPage() {
             tone="error"
             className="mt-6"
             action={{
-              label: 'Retry',
+              label: t('Retry'),
               onClick: () => setReloadKey((currentKey) => currentKey + 1),
             }}
           >
-            {error ?? 'Unable to load inventory insights'}
+            {error ?? t('Unable to load inventory insights')}
           </InlineNotice>
         )}
 
@@ -139,7 +140,7 @@ export function InventoryPage() {
             <div
               aria-busy="true"
               role="status"
-              aria-label="Loading inventory summary"
+              aria-label={t('Loading inventory summary')}
               className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-7"
             >
               <InventorySummarySkeleton />
@@ -148,9 +149,9 @@ export function InventoryPage() {
             <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-7">
               {summaryCards.map((card) => (
                 <div key={card.key} className={`rounded-md border p-3 sm:p-4 ${card.className}`}>
-                  <dt className="text-xs font-semibold uppercase">{card.label}</dt>
+                  <dt className="text-xs font-semibold uppercase">{t(card.label)}</dt>
                   <dd className="mt-2 text-2xl font-bold sm:text-3xl">{card.value}</dd>
-                  <dd className="mt-2 text-xs">{card.helper}</dd>
+                  <dd className="mt-2 text-xs">{t(card.helper)}</dd>
                 </div>
               ))}
             </dl>
@@ -160,13 +161,15 @@ export function InventoryPage() {
       {activeBusinessHeaders && (
         <Surface>
           <SectionHeader
-            eyebrow="Products"
-            title="Inventory actions"
-            description="Prioritise reorder, markdown, and stock-control work from the latest risk scan."
+            eyebrow={t('Products')}
+            title={t('Inventory actions')}
+            description={t(
+              'Prioritise reorder, markdown, and stock-control work from the latest risk scan.',
+            )}
             actions={
               insights && (
                 <p className="text-sm text-slate-500">
-                  Sales pace uses the last {insights.salesWindow.days} days.
+                  {t('Sales pace uses the last')} {insights.salesWindow.days} {t('days.')}
                 </p>
               )
             }
@@ -187,7 +190,7 @@ export function InventoryPage() {
               <StatePanel
                 minHeight="sm"
                 tone="success"
-                message="No inventory risk detected for the current business."
+                message={t('No inventory risk detected for the current business.')}
               />
             )}
           </div>
@@ -208,8 +211,8 @@ function InventoryRiskSection({
     <section className="border-t border-slate-200 pt-6 first:border-t-0 first:pt-0">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h4 className="text-lg font-bold text-slate-950">{group.label}</h4>
-          <p className="mt-1 text-sm text-slate-600">{group.description}</p>
+          <h4 className="text-lg font-bold text-slate-950">{t(group.label)}</h4>
+          <p className="mt-1 text-sm text-slate-600">{t(group.description)}</p>
         </div>
         <span className="inline-flex w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
           {items.length} {items.length === 1 ? 'product' : 'products'}
@@ -223,7 +226,7 @@ function InventoryRiskSection({
           ))}
         </div>
       ) : (
-        <StatePanel className="mt-4" minHeight="sm" message="No products in this group." />
+        <StatePanel className="mt-4" minHeight="sm" message={t('No products in this group.')} />
       )}
     </section>
   );
@@ -238,15 +241,21 @@ function InventoryRiskRow({ item }: { item: InventoryRiskItem }) {
           {item.sku}
           {item.vendor ? ` - ${item.vendor}` : ''}
         </p>
-        <p className="mt-1 text-xs text-slate-500">{item.category ?? 'Uncategorised'}</p>
+        <p className="mt-1 text-xs text-slate-500">{item.category ?? t('Uncategorised')}</p>
       </div>
 
       <dl className="grid grid-cols-2 gap-3 xl:grid-cols-3">
-        <InventoryMetric label="Stock" value={formatInventoryStock(item.currentStock)} />
-        <InventoryMetric label="30-day units" value={String(item.unitsSoldLast30)} />
-        <InventoryMetric label="Sales pace" value={formatDailySalesRate(item.dailySalesRate)} />
-        <InventoryMetric label="Runway" value={formatDaysOfStockLeft(item.daysOfStockLeft)} />
-        <InventoryMetric label="Recent sale" value={formatInventoryLastSoldAt(item.lastSoldAt)} />
+        <InventoryMetric label={t('Stock')} value={formatInventoryStock(item.currentStock)} />
+        <InventoryMetric label={t('30-day units')} value={String(item.unitsSoldLast30)} />
+        <InventoryMetric
+          label={t('Sales pace')}
+          value={formatDailySalesRate(item.dailySalesRate)}
+        />
+        <InventoryMetric label={t('Runway')} value={formatDaysOfStockLeft(item.daysOfStockLeft)} />
+        <InventoryMetric
+          label={t('Recent sale')}
+          value={formatInventoryLastSoldAt(item.lastSoldAt)}
+        />
       </dl>
 
       <div className="space-y-3">
@@ -259,7 +268,7 @@ function InventoryRiskRow({ item }: { item: InventoryRiskItem }) {
               key={label}
               className={`inline-flex rounded-full border px-2 py-1 text-xs font-semibold ${getInventoryLabelClass(label)}`}
             >
-              {label}
+              {t(label)}
             </span>
           ))}
         </div>
@@ -271,7 +280,7 @@ function InventoryRiskRow({ item }: { item: InventoryRiskItem }) {
 function InventoryMetric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase text-slate-500">{label}</dt>
+      <dt className="text-xs font-medium uppercase text-slate-500">{t(label)}</dt>
       <dd className="mt-1 text-sm font-semibold text-slate-950">{value}</dd>
     </div>
   );

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   createMappedCsvData,
   type ColumnMapping,
@@ -100,7 +101,7 @@ function validateOrderRows(rows: MappedCsvRow[], issues: PreflightIssue[]) {
     readOptionalOrderItem(reader);
 
     if (orderNumber && seenOrderNumbers.has(orderNumber)) {
-      addIssue(reader, 'order_number', 'Duplicate order number');
+      addIssue(reader, 'order_number', t('Duplicate order number'));
     }
 
     if (orderNumber) {
@@ -125,7 +126,7 @@ function validateProductRows(rows: MappedCsvRow[], issues: PreflightIssue[]) {
       addIssue(
         reader,
         'sku',
-        'Duplicate SKU in CSV; row will be skipped by the importer',
+        t('Duplicate SKU in CSV; row will be skipped by the importer'),
         'warning',
       );
     }
@@ -156,7 +157,7 @@ function readOptionalOrderItem(reader: FieldReader) {
       addIssue(
         reader,
         'total_price',
-        `total_price does not match quantity * unit_price (${expectedTotal.toFixed(2)})`,
+        `${t('total_price does not match quantity * unit_price (')}${expectedTotal.toFixed(2)})`,
         'warning',
       );
     }
@@ -167,7 +168,7 @@ function readRequiredString(reader: FieldReader, column: string): string | null 
   const value = readCell(reader.row, column);
 
   if (!value) {
-    addIssue(reader, column, 'Required value is missing');
+    addIssue(reader, column, t('Required value is missing'));
     return null;
   }
 
@@ -188,7 +189,7 @@ function readOptionalDate(reader: FieldReader, column: string): string | null {
 
 function validateDate(reader: FieldReader, column: string, value: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    addIssue(reader, column, 'Date must use YYYY-MM-DD format');
+    addIssue(reader, column, t('Date must use YYYY-MM-DD format'));
     return null;
   }
 
@@ -196,7 +197,7 @@ function validateDate(reader: FieldReader, column: string, value: string): strin
   const isRealDate = !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 
   if (!isRealDate) {
-    addIssue(reader, column, 'Date is invalid');
+    addIssue(reader, column, t('Date is invalid'));
     return null;
   }
 
@@ -211,7 +212,12 @@ function readOrderChannel(reader: FieldReader, column: string): string | null {
   }
 
   if (!KNOWN_ORDER_CHANNELS.has(normalizeText(value))) {
-    addIssue(reader, column, `Unknown channel "${value}" will be mapped to OTHER`, 'warning');
+    addIssue(
+      reader,
+      column,
+      `${t('Unknown channel "')}${value}${t('" will be mapped to OTHER')}`,
+      'warning',
+    );
   }
 
   return value;
@@ -229,19 +235,19 @@ function readNonNegativeNumber(
   }
 
   if (!value) {
-    addIssue(reader, column, 'Required value is missing');
+    addIssue(reader, column, t('Required value is missing'));
     return null;
   }
 
   const parsedValue = Number(value);
 
   if (!Number.isFinite(parsedValue)) {
-    addIssue(reader, column, 'Value must be a number');
+    addIssue(reader, column, t('Value must be a number'));
     return null;
   }
 
   if (parsedValue < 0) {
-    addIssue(reader, column, 'Value must be greater than or equal to 0');
+    addIssue(reader, column, t('Value must be greater than or equal to 0'));
     return null;
   }
 
@@ -260,7 +266,7 @@ function readNonNegativeInteger(
   }
 
   if (!Number.isInteger(value)) {
-    addIssue(reader, column, 'Value must be a whole number');
+    addIssue(reader, column, t('Value must be a whole number'));
     return null;
   }
 
@@ -275,7 +281,7 @@ function readPositiveInteger(reader: FieldReader, column: string): number | null
   }
 
   if (value <= 0) {
-    addIssue(reader, column, 'Value must be greater than 0');
+    addIssue(reader, column, t('Value must be greater than 0'));
     return null;
   }
 

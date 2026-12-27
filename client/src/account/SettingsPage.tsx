@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { LanguagePicker } from '../i18n/LanguagePicker';
 import { useLanguage } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -29,7 +30,7 @@ export function SettingsPage() {
     } catch (error) {
       setLoad({
         status: 'error',
-        message: error instanceof Error ? error.message : 'Unable to load',
+        message: error instanceof Error ? error.message : t('Unable to load'),
       });
     }
   }, []);
@@ -41,20 +42,20 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Account"
-        title="Account settings"
-        description="Your profile, sign-in email, password and devices."
+        eyebrow={t('Account')}
+        title={t('Account settings')}
+        description={t('Your profile, sign-in email, password and devices.')}
       />
       <LanguagePicker />
       {load.status === 'loading' && (
-        <StatePanel tone="loading" minHeight="sm" message="Loading your account..." />
+        <StatePanel tone="loading" minHeight="sm" message={t('Loading your account...')} />
       )}
       {load.status === 'error' && (
         <StatePanel
           tone="error"
           minHeight="sm"
           message={load.message}
-          action={{ label: 'Try again', onClick: () => void loadProfile() }}
+          action={{ label: t('Try again'), onClick: () => void loadProfile() }}
         />
       )}
       {load.status === 'ready' && profile && (

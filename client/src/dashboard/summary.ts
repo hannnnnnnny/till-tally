@@ -1,3 +1,5 @@
+import { dateFormatterForLanguage } from '../i18n';
+import { t } from '../i18n';
 import { type DashboardKpiCard, type DashboardSummary } from './types';
 import { createCurrencyFormatter } from '../lib/format';
 
@@ -12,12 +14,12 @@ const percentFormatter = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 1,
 });
 
-const compactDateFormatter = new Intl.DateTimeFormat('en-US', {
+const compactDateFormatter = dateFormatterForLanguage('en-US', {
   month: 'short',
   day: 'numeric',
 });
 
-const compactDateWithYearFormatter = new Intl.DateTimeFormat('en-US', {
+const compactDateWithYearFormatter = dateFormatterForLanguage('en-US', {
   month: 'short',
   day: 'numeric',
   year: 'numeric',
@@ -28,45 +30,45 @@ export function buildDashboardKpiCards(summary: DashboardSummary): DashboardKpiC
 
   return [
     {
-      label: 'Total Sales',
+      label: t('Total Sales'),
       value: formatCurrency(kpis.totalSales),
-      helper: 'Revenue in range',
+      helper: t('Revenue in range'),
       tone: 'neutral',
     },
     {
-      label: 'Gross Profit',
+      label: t('Gross Profit'),
       value: formatCurrency(kpis.grossProfit),
-      helper: 'Sales minus cost',
+      helper: t('Sales minus cost'),
       tone: 'success',
     },
     {
-      label: 'Gross Margin',
+      label: t('Gross Margin'),
       value: `${percentFormatter.format(kpis.grossMarginPct)}%`,
-      helper: 'Profit as sales %',
+      helper: t('Profit as sales %'),
       tone: 'success',
     },
     {
-      label: 'Orders',
+      label: t('Orders'),
       value: countFormatter.format(kpis.orders),
-      helper: 'Completed orders',
+      helper: t('Completed orders'),
       tone: 'neutral',
     },
     {
-      label: 'Average Order Value',
+      label: t('Average Order Value'),
       value: formatCurrency(kpis.averageOrderValue),
-      helper: 'Sales per order',
+      helper: t('Sales per order'),
       tone: 'neutral',
     },
     {
-      label: 'Low Stock Items',
+      label: t('Low Stock Items'),
       value: countFormatter.format(kpis.lowStockItems),
-      helper: 'Needs restock',
+      helper: t('Needs restock'),
       tone: 'warning',
     },
     {
-      label: 'Slow Movers',
+      label: t('Slow Movers'),
       value: countFormatter.format(kpis.slowMovers),
-      helper: 'Inventory attention',
+      helper: t('Inventory attention'),
       tone: 'warning',
     },
   ];

@@ -1,3 +1,4 @@
+import { dateFormatterForLanguage } from '../i18n';
 import {
   type AnalyticsChartType,
   type AnalyticsDimensionId,
@@ -67,18 +68,18 @@ const compactNumberFormatter = new Intl.NumberFormat('en-NZ', {
   notation: 'compact',
   maximumFractionDigits: 1,
 });
-const dayMonthFormatter = new Intl.DateTimeFormat('en-NZ', {
+const dayMonthFormatter = dateFormatterForLanguage('en-NZ', {
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
 });
-const dayMonthYearFormatter = new Intl.DateTimeFormat('en-NZ', {
+const dayMonthYearFormatter = dateFormatterForLanguage('en-NZ', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
 });
-const monthYearFormatter = new Intl.DateTimeFormat('en-NZ', {
+const monthYearFormatter = dateFormatterForLanguage('en-NZ', {
   month: 'short',
   year: 'numeric',
   timeZone: 'UTC',

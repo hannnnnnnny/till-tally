@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -20,7 +21,7 @@ const primaryButton =
 type Feedback = { tone: 'success' | 'error'; message: string } | null;
 
 function toMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong';
+  return error instanceof Error ? error.message : t('Something went wrong');
 }
 
 type FieldProps = {
@@ -72,7 +73,7 @@ export function ProfileSection({
       const saved = await updateProfileName(accessToken, name.trim());
       onSaved(saved);
       updateUser({ name: saved.name });
-      setFeedback({ tone: 'success', message: 'Your name was updated.' });
+      setFeedback({ tone: 'success', message: t('Your name was updated.') });
     } catch (error) {
       setFeedback({ tone: 'error', message: toMessage(error) });
     }
@@ -80,10 +81,10 @@ export function ProfileSection({
 
   return (
     <Surface>
-      <SectionHeader eyebrow="Profile" title="Your name" />
+      <SectionHeader eyebrow={t('Profile')} title={t('Your name')} />
       <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         {feedback && <InlineNotice tone={feedback.tone}>{feedback.message}</InlineNotice>}
-        <Field id="profile-name" label="Name" error={formState.errors.name?.message}>
+        <Field id="profile-name" label={t('Name')} error={formState.errors.name?.message}>
           {(describedBy) => (
             <input
               id="profile-name"
@@ -92,14 +93,14 @@ export function ProfileSection({
               aria-invalid={formState.errors.name ? true : undefined}
               className={inputClass}
               {...register('name', {
-                validate: (value) => value.trim().length > 0 || 'Enter your name',
-                maxLength: { value: 120, message: 'Use 120 characters or fewer' },
+                validate: (value) => value.trim().length > 0 || t('Enter your name'),
+                maxLength: { value: 120, message: t('Use 120 characters or fewer') },
               })}
             />
           )}
         </Field>
         <button type="submit" disabled={formState.isSubmitting} className={primaryButton}>
-          {formState.isSubmitting ? 'Saving...' : 'Save name'}
+          {formState.isSubmitting ? t('Saving...') : t('Save name')}
         </button>
       </form>
     </Surface>
@@ -131,7 +132,7 @@ export function EmailSection({
       reset();
       setFeedback({
         tone: 'success',
-        message: `We sent a confirmation link to ${pendingEmail}. Your current email keeps working until you confirm.`,
+        message: `${t('We sent a confirmation link to ')}${pendingEmail}${t('. Your current email keeps working until you confirm.')}`,
       });
     } catch (error) {
       setFeedback({ tone: 'error', message: toMessage(error) });
@@ -141,18 +142,18 @@ export function EmailSection({
   return (
     <Surface>
       <SectionHeader
-        eyebrow="Sign-in email"
+        eyebrow={t('Sign-in email')}
         title={profile.email}
-        description={profile.emailVerified ? 'Verified' : 'Not verified yet'}
+        description={profile.emailVerified ? t('Verified') : t('Not verified yet')}
       />
       {profile.pendingEmail && !feedback && (
         <InlineNotice tone="info" className="mt-4">
-          Waiting for you to confirm {profile.pendingEmail} from the link we emailed.
+          {t('Waiting for you to confirm')} {profile.pendingEmail} {t('from the link we emailed.')}
         </InlineNotice>
       )}
       <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         {feedback && <InlineNotice tone={feedback.tone}>{feedback.message}</InlineNotice>}
-        <Field id="new-email" label="New email" error={formState.errors.newEmail?.message}>
+        <Field id="new-email" label={t('New email')} error={formState.errors.newEmail?.message}>
           {(describedBy) => (
             <input
               id="new-email"
@@ -162,15 +163,15 @@ export function EmailSection({
               aria-invalid={formState.errors.newEmail ? true : undefined}
               className={inputClass}
               {...register('newEmail', {
-                required: 'Enter the new email',
-                pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email' },
+                required: t('Enter the new email'),
+                pattern: { value: /^\S+@\S+\.\S+$/, message: t('Enter a valid email') },
               })}
             />
           )}
         </Field>
         <Field
           id="email-current-password"
-          label="Current password"
+          label={t('Current password')}
           error={formState.errors.currentPassword?.message}
         >
           {(describedBy) => (
@@ -181,12 +182,12 @@ export function EmailSection({
               aria-describedby={describedBy}
               aria-invalid={formState.errors.currentPassword ? true : undefined}
               className={inputClass}
-              {...register('currentPassword', { required: 'Enter your current password' })}
+              {...register('currentPassword', { required: t('Enter your current password') })}
             />
           )}
         </Field>
         <button type="submit" disabled={formState.isSubmitting} className={primaryButton}>
-          {formState.isSubmitting ? 'Sending...' : 'Send confirmation link'}
+          {formState.isSubmitting ? t('Sending...') : t('Send confirmation link')}
         </button>
       </form>
     </Surface>
@@ -209,7 +210,7 @@ export function PasswordSection({ email }: { email: string }) {
       reset();
       setFeedback({
         tone: 'success',
-        message: `Password changed. Other devices were signed out and we emailed ${email}.`,
+        message: `${t('Password changed. Other devices were signed out and we emailed ')}${email}.`,
       });
     } catch (error) {
       setFeedback({ tone: 'error', message: toMessage(error) });
@@ -230,14 +231,14 @@ export function PasswordSection({ email }: { email: string }) {
       aria-invalid={errors[name] ? true : undefined}
       className={inputClass}
       {...register(name, {
-        required: 'This field is required',
+        required: t('This field is required'),
         ...(name === 'newPassword'
-          ? { minLength: { value: 10, message: 'Use at least 10 characters' } }
+          ? { minLength: { value: 10, message: t('Use at least 10 characters') } }
           : {}),
         ...(name === 'confirmPassword'
           ? {
               validate: (value: string) =>
-                value === getValues('newPassword') || 'Passwords do not match',
+                value === getValues('newPassword') || t('Passwords do not match'),
             }
           : {}),
       })}
@@ -246,12 +247,12 @@ export function PasswordSection({ email }: { email: string }) {
 
   return (
     <Surface>
-      <SectionHeader eyebrow="Security" title="Password" />
+      <SectionHeader eyebrow={t('Security')} title={t('Password')} />
       <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         {feedback && <InlineNotice tone={feedback.tone}>{feedback.message}</InlineNotice>}
         <Field
           id="current-password"
-          label="Current password"
+          label={t('Current password')}
           error={errors.currentPassword?.message}
         >
           {(describedBy) =>
@@ -260,8 +261,8 @@ export function PasswordSection({ email }: { email: string }) {
         </Field>
         <Field
           id="new-password"
-          label="New password"
-          hint="At least 10 characters. A phrase of unrelated words works well."
+          label={t('New password')}
+          hint={t('At least 10 characters. A phrase of unrelated words works well.')}
           error={errors.newPassword?.message}
         >
           {(describedBy) =>
@@ -270,7 +271,7 @@ export function PasswordSection({ email }: { email: string }) {
         </Field>
         <Field
           id="confirm-password"
-          label="Confirm new password"
+          label={t('Confirm new password')}
           error={errors.confirmPassword?.message}
         >
           {(describedBy) =>
@@ -278,7 +279,7 @@ export function PasswordSection({ email }: { email: string }) {
           }
         </Field>
         <button type="submit" disabled={formState.isSubmitting} className={primaryButton}>
-          {formState.isSubmitting ? 'Saving...' : 'Change password'}
+          {formState.isSubmitting ? t('Saving...') : t('Change password')}
         </button>
       </form>
     </Surface>
@@ -297,7 +298,7 @@ export function SessionsSection() {
     setBusy(true);
     try {
       await revokeAllSessions(accessToken);
-      endLocalSession('You were signed out on every device.');
+      endLocalSession(t('You were signed out on every device.'));
       navigate('/auth', { replace: true });
     } catch (revokeError) {
       setError(toMessage(revokeError));
@@ -308,9 +309,9 @@ export function SessionsSection() {
   return (
     <Surface>
       <SectionHeader
-        eyebrow="Devices"
-        title="Sign out everywhere"
-        description="Use this if you signed in on a shared computer or lost a device."
+        eyebrow={t('Devices')}
+        title={t('Sign out everywhere')}
+        description={t('Use this if you signed in on a shared computer or lost a device.')}
       />
       {error && (
         <InlineNotice tone="error" className="mt-4">
@@ -323,12 +324,16 @@ export function SessionsSection() {
           onClick={() => setConfirming(true)}
           className="mt-5 min-h-10 rounded-md border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
         >
-          Sign out of all devices
+          {t('Sign out of all devices')}
         </button>
       ) : (
-        <div role="group" aria-label="Confirm signing out everywhere" className="mt-5 space-y-3">
+        <div
+          role="group"
+          aria-label={t('Confirm signing out everywhere')}
+          className="mt-5 space-y-3"
+        >
           <p className="text-sm text-slate-700">
-            You will be signed out here too and need your password to sign back in.
+            {t('You will be signed out here too and need your password to sign back in.')}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -337,7 +342,7 @@ export function SessionsSection() {
               onClick={() => setConfirming(false)}
               className="min-h-10 rounded-md border border-slate-300 px-4 text-sm font-medium text-slate-700"
             >
-              Keep me signed in
+              {t('Keep me signed in')}
             </button>
             <button
               type="button"
@@ -345,7 +350,7 @@ export function SessionsSection() {
               onClick={() => void signOutEverywhere()}
               className="min-h-10 rounded-md bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60"
             >
-              {busy ? 'Signing out...' : 'Sign out everywhere'}
+              {busy ? t('Signing out...') : t('Sign out everywhere')}
             </button>
           </div>
         </div>

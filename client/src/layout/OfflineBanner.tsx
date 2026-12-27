@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -23,7 +24,7 @@ export function OfflineBanner() {
     >
       <p className="mx-auto flex max-w-[1536px] items-center gap-2">
         <WifiOff aria-hidden="true" className="h-4 w-4 shrink-0" />
-        You are offline. Changes and new data will not load until your connection returns.
+        {t('You are offline. Changes and new data will not load until your connection returns.')}
       </p>
     </div>
   );
