@@ -1833,3 +1833,30 @@ test('margin shortcut returns keyboard focus after inspecting a rising-profit SK
   await expect(link).toBeFocused();
   await expect(row).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('growth can hide a steady-margin loss until a confirmed correction', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8'))
+    .replace('280,0,166', '260,0,130')
+    .replace('280,0,164', '500,0,164');
+  await submitWeekly(page, csv);
+  const loss = page.getByText(/STOCK gross profit −\$10.00 despite higher store gross profit/);
+  await loss.press('Enter');
+  await expect(
+    page.getByText('Verify discounted sales against the sales records for both weeks.', {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Copy weekly summary' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Weekly summary' })).toHaveValue(
+    /STOCK gross profit −\$10.00 despite higher store gross profit.*discounted sales/,
+  );
+  await submitWeekly(page, csv.replace('260,0,130', '300,0,150'));
+  await expect(loss).toBeVisible();
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(loss).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Weekly summary' })).toHaveCount(0);
+});
