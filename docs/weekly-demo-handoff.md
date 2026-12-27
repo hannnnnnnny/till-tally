@@ -95,3 +95,14 @@ The [invented order and inventory fixtures](../sample-data/shopify) retain the r
 Install dependencies with `npm ci`, install Chromium with `npx playwright install chromium`, then run `npx playwright test -c playwright.demo.config.ts weekly-exceptions.spec.ts`. The existing Pages release workflow checks the recorded legacy dashboard and the weekly guest journey before publishing.
 
 If a release fails acceptance, leave the issue open. Restore the last independently verified Pages version by reverting the affected demo PR through the ordinary reviewed PR and CI process. The repository owner can unpublish the Pages demo if immediate removal is necessary.
+
+## Find a loss hidden by store growth
+
+Start a fresh guest session and import [the June 21 growth scenario](../sample-data/weekly-review/growth.csv) in place of the regular June 21 download. The starting samples remain unchanged.
+
+- Store gross profit goes from $540 to $721. STOCK falls from $140 to $130 even though its margin stays at 50%. RETURNS also falls, by $5.
+- Expand **STOCK gross profit −$10.00**. Discounted sales contribute −$20, refunds $0 and lower net COGS +$10. Check the sales records first. These contributions explain the arithmetic without establishing why sales changed.
+- Select **Compare SKUs and check the calculation** for both weeks of net sales, actual gross profit and source rows. Change STOCK sales to 300 and cost to 150 and upload again. Under **Check changed product totals**, verify the proposed $130 → $150 before confirming. The largest remaining decline moves to RETURNS.
+- When a brief shortcut moves focus to an exception, press Escape on that row or Tab to **Back to weekly brief**. Either action closes the evidence and restores focus.
+
+For a failed upload, export a UTF-8 CSV and check that the USD amounts have at most two decimals. Values that would change by a cent during calculation or display are rejected before any rows are saved.
