@@ -59,9 +59,14 @@ function readRow(values: Record<(typeof fields)[number], string>, row: number) {
     if (!integer) {
       const [whole, fraction = ''] = value.split('.');
       const cents = Math.round(Number(value) * 100);
+      // Evidence and correction previews display JavaScript's shortest decimal.
+      // Even a value that rounds back to the right cent can display differently.
+      const digits = fraction.replace(/0+$/, '');
+      const canonical = whole.replace(/^0+(?=\d)/, '') + (digits ? '.' + digits : '');
+
       if (
         BigInt(whole + fraction.padEnd(2, '0')) !== BigInt(cents) ||
-        Number(value).toFixed(2) !== String(BigInt(whole)) + '.' + fraction.padEnd(2, '0')
+        String(Number(value)) !== canonical
       )
         throw new WeeklyFieldError(
           field,
