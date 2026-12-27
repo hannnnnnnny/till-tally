@@ -493,3 +493,15 @@ test('disjoint handoff requests only the missing rows from each file without a f
   );
   assert.doesNotMatch(copy, /profit change/);
 });
+
+test('earlier unpaired cost gaps retain their source without tainting the comparison', () => {
+  const earlier = period('2026-06-07', { cogs: null, row: 8 });
+  const items = assess([...earlier, ...latest().slice(1)]);
+  const brief = weeklyBrief(items);
+  assert.deepEqual(brief.priorGaps, [earlier[0]]);
+  assert.equal(brief.profit, 0n);
+  assert.match(
+    summaryText(brief, currentTotals(items), items[0].priorWeek, items[0].week),
+    /Unmatched · Check net COGS for STOCK · 2026-06-07 · CSV row 8/,
+  );
+});

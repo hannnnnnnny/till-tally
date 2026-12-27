@@ -269,6 +269,7 @@ export function summaryText(
         ' vs prior week. Returns may relate to earlier shipments.',
     );
   }
+  lines.push(...brief.priorGaps.map(reportedGap));
   if (brief.missingCosts.length)
     lines.push(
       'Check missing net COGS · ' +

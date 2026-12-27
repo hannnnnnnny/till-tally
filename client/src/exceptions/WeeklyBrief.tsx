@@ -208,6 +208,9 @@ export function WeeklyBrief({
           ) : (
             brief.excluded.length > 0 && <p>{decision(brief)}</p>
           )}
+          {brief.priorGaps.map((row) => (
+            <p key={row.sku}>{reportedGap(row)}</p>
+          ))}
           {brief.missingCosts.length > 0 && (
             <div className="text-sm">
               <p className="font-semibold">Check net COGS in these CSV rows</p>

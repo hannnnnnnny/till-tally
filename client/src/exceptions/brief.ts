@@ -230,6 +230,9 @@ export function weeklyBrief(assessments: ProductAssessment[]) {
     equalLosses,
     bridge,
     reported,
+    priorGaps: assessments.flatMap(({ previous, current }) =>
+      !current && previous?.cogs === null ? [previous] : [],
+    ),
     reportedGaps: unpaired.filter((row) => row.cogs === null),
     missingCosts,
     missingRows,
