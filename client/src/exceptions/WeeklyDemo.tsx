@@ -1,5 +1,5 @@
 import { NextSample } from './NextSample';
-import { CorrectionImpact } from './CorrectionImpact';
+import { CorrectionImpact, CorrectionProducts } from './CorrectionImpact';
 import { WeekSources } from './WeekSources';
 import { ChartNoAxesColumn, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -413,6 +413,7 @@ export function WeeklyDemo() {
                   Confirm replacement for {replacement.week}
                 </button>
               </div>
+              <CorrectionProducts rows={rows} plan={replacement} />
               <details>
                 <summary className="cursor-pointer py-2 font-semibold text-blue-700">
                   Review changed fields ({replacement.changes.length})
