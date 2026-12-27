@@ -98,7 +98,7 @@ function StockPriority({
   historical,
 }: {
   item: ProductAssessment;
-  open: () => void;
+  open: React.MouseEventHandler<HTMLButtonElement>;
   historical: boolean;
 }) {
   const { cover, shortfall } = item.findings.find((f) => f.severity === 'red') ?? {};
@@ -152,7 +152,7 @@ export function WeeklyBrief({
   latestWeek,
 }: {
   assessments: ProductAssessment[];
-  openEvidence: (sku: string) => void;
+  openEvidence: (sku: string, origin: HTMLButtonElement) => void;
   latestWeek: string;
 }) {
   const [first] = assessments;
@@ -272,7 +272,7 @@ export function WeeklyBrief({
               <StockPriority
                 historical={historical}
                 item={stock}
-                open={() => openEvidence(stock.sku)}
+                open={(event) => openEvidence(stock.sku, event.currentTarget)}
               />
             )}
             {brief.zeroCounts.map((item) => (
@@ -280,7 +280,7 @@ export function WeeklyBrief({
                 key={item.sku}
                 type="button"
                 className="rounded-xl bg-amber-50 p-3 text-left font-semibold text-amber-950"
-                onClick={() => openEvidence(item.sku)}
+                onClick={(event) => openEvidence(item.sku, event.currentTarget)}
               >
                 {countCheck(item.sku, item.week)}{' '}
                 <span className="underline">Check stock records</span>
@@ -353,7 +353,7 @@ export function WeeklyBrief({
                           type="button"
                           key={item.sku}
                           aria-label={'Stock evidence for ' + item.sku}
-                          onClick={() => openEvidence(item.sku)}
+                          onClick={(event) => openEvidence(item.sku, event.currentTarget)}
                           className="mt-1 flex w-full flex-wrap items-center justify-between gap-1 py-2 text-left font-semibold text-rose-800"
                         >
                           <span className="underline">{item.sku}</span>
@@ -368,7 +368,7 @@ export function WeeklyBrief({
                 {returnCheck && (
                   <button
                     type="button"
-                    onClick={() => openEvidence(returnCheck.sku)}
+                    onClick={(event) => openEvidence(returnCheck.sku, event.currentTarget)}
                     className="flex w-full items-center gap-x-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 sm:p-4 text-left text-sm font-semibold text-amber-950"
                   >
                     <span>Check recorded returns · {returnCheck.sku}</span>
@@ -394,7 +394,7 @@ export function WeeklyBrief({
           key={warning.sku}
           type="button"
           className="block w-full rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-sm font-semibold text-amber-950 underline"
-          onClick={() => openEvidence(warning.sku)}
+          onClick={(event) => openEvidence(warning.sku, event.currentTarget)}
         >
           {marginLabel(warning)}
         </button>

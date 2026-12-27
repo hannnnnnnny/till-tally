@@ -73,7 +73,14 @@ function WeeklyReview({
       items: assessments.filter((a) => a.severity === s),
     }));
   const buttons = useRef(new Map<string, HTMLButtonElement>());
-  function openEvidence(sku: string) {
+  const [origin, setOrigin] = useState<HTMLButtonElement | null>(null);
+  function returnToBrief() {
+    setSelected(null);
+    setOrigin(null);
+    origin?.focus();
+  }
+  function openEvidence(sku: string, source: HTMLButtonElement) {
+    setOrigin(source);
     const node = buttons.current.get(sku);
     if (!node) return;
     setSelected(sku);
@@ -128,7 +135,13 @@ function WeeklyReview({
                         type="button"
                         className="flex w-full scroll-mt-4 items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
                         aria-expanded={active?.sku === a.sku}
-                        onClick={() => setSelected(active?.sku === a.sku ? null : a.sku)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Escape' && origin && active === a) returnToBrief();
+                        }}
+                        onClick={() => {
+                          setOrigin(null);
+                          setSelected(active?.sku === a.sku ? null : a.sku);
+                        }}
                       >
                         <span>
                           <strong>{a.sku}</strong> · {ruleName(first)}
@@ -161,6 +174,15 @@ function WeeklyReview({
                       </button>
                       {active?.sku === a.sku && (
                         <div className="px-4 pb-4">
+                          {origin && (
+                            <button
+                              type="button"
+                              className="py-2 font-semibold text-blue-700 underline"
+                              onClick={returnToBrief}
+                            >
+                              Back to weekly brief
+                            </button>
+                          )}
                           <ExceptionEvidence assessment={a} historical={a.week !== latestWeek} />
                         </div>
                       )}

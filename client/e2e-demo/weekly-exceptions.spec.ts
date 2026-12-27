@@ -1811,3 +1811,21 @@ test('a missing weekly cost leaves actual product net sales and the earlier prof
     'Net sales $280.00 → $290.00 · Gross profit $140.00 → Unavailable',
   );
 });
+
+test('margin shortcut returns keyboard focus after inspecting a rising-profit SKU', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', [['STOCK', 500, 300], ...usual.slice(1)]);
+  const link = page.getByRole('button', { name: /Check gross margin · STOCK · −10.00 pp/ });
+  await link.press('Enter');
+  const row = page.getByRole('button', { name: /^STOCK · Gross margin/ });
+  await expect(row).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(link).toBeFocused();
+  await link.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(link).toBeFocused();
+  await expect(row).toHaveAttribute('aria-expanded', 'false');
+});
