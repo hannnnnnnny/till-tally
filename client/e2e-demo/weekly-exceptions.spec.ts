@@ -1798,3 +1798,14 @@ test('invalid bytes in an extra column cannot hide behind a valid mapping', asyn
   await upload(page, csv);
   await expect(page.locator('#weekly-inspection')).toContainText('Ready to add');
 });
+
+test('a missing weekly cost leaves actual product net sales and the earlier profit visible', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  await applyWeek(page, '06-21', [['STOCK', 300, null, 40, 10], ...usual.slice(1)]);
+  await page.getByText('Compare SKUs and check the calculation').press('Enter');
+  await expect(page.getByRole('rowgroup', { name: 'STOCK weekly comparison' })).toContainText(
+    'Net sales $280.00 → $290.00 · Gross profit $140.00 → Unavailable',
+  );
+});

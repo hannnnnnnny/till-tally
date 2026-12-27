@@ -440,6 +440,10 @@ export function WeeklyBrief({
                         Gross profit contributions · {contributions(breakdown)}
                       </p>
                     )}
+                    <p className="mb-1 font-medium text-slate-900">
+                      Net sales {usd(p.prior.net)} → {usd(p.now.net)} · Gross profit{' '}
+                      {usd(p.prior.profit)} → {usd(p.now.profit)}
+                    </p>
                     Rows {p.previous.row} → {p.current.row} · Discounted sales {usd(p.prior.sales)}{' '}
                     → {usd(p.now.sales)} · Refunds {usd(p.prior.refunds)} → {usd(p.now.refunds)} ·
                     Net cost of goods {usd(p.prior.cost)} → {usd(p.now.cost)}
