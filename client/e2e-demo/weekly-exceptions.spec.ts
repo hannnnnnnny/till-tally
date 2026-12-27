@@ -1841,7 +1841,9 @@ test('growth can hide a steady-margin loss until a confirmed correction', async 
   await page.goto('/#/exceptions');
   const csv = await readFile('sample-data/weekly-review/growth.csv', 'utf8');
   await submitWeekly(page, csv);
-  const loss = page.getByText(/STOCK gross profit −\$10.00 despite higher store gross profit/);
+  const loss = page
+    .locator('summary')
+    .filter({ hasText: 'STOCK gross profit −$10.00 despite higher store gross profit' });
   await expect(loss.locator('strong')).toHaveText('−$20.00');
   await loss.press('Enter');
   await expect(
@@ -1857,6 +1859,11 @@ test('growth can hide a steady-margin loss until a confirmed correction', async 
   await expect(loss).toBeVisible();
   await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
   await expect(loss).toHaveCount(0);
+  await expect(
+    page
+      .locator('summary')
+      .filter({ hasText: 'RETURNS gross profit −$5.00 despite higher store gross profit' }),
+  ).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Weekly summary' })).toHaveCount(0);
 });
 
