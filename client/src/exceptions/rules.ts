@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { message, t } from '../i18n';
 import { rateComparison, type RateComparison } from './rates';
 import { sourceLabel, type WeeklyRow } from './weekly';
 
@@ -95,9 +95,11 @@ function stock(r: WeeklyRow): Finding {
     const duration =
       gap < 1 ? t('less than a day') : `${t('about')} ${days} ${days === 1 ? t('day') : t('days')}`;
     action =
-      t('At this shipping rate, stock cover falls ') +
-      duration +
-      t(' short of the supplier lead time. ') +
+      message(
+        'At this shipping rate, stock cover falls {duration} short of the supplier lead time.',
+        { duration },
+      ) +
+      ' ' +
       t(
         'Check whether stock is on the way and confirm the earliest delivery date with your supplier.',
       );
@@ -107,15 +109,10 @@ function stock(r: WeeklyRow): Finding {
     severity: belowLead ? 'red' : 'normal',
     cover,
     shortfall: belowLead ? { numerator, shipped } : undefined,
-    explanation:
-      r.stock +
-      t(' units ÷ (') +
-      r.shipped +
-      t(' shipped / 7 days) = ') +
-      coverEstimate(cover) +
-      t(' estimated days of cover. Supplier lead time is ') +
-      r.lead +
-      t(' days. Alert when cover is below lead time.'),
+    explanation: message(
+      '{stock} units ÷ ({shipped} shipped / 7 days) = {cover} estimated days of cover. Supplier lead time is {lead} days. Alert when cover is below lead time.',
+      { stock: r.stock, shipped: r.shipped, cover: coverEstimate(cover), lead: r.lead },
+    ),
     action,
   };
 }

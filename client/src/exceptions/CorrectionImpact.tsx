@@ -14,7 +14,7 @@ export function CorrectionImpact({ rows, plan }: { rows: WeeklyRow[]; plan: Repl
         {after.count === 1 ? t('row') : t('rows')}
       </p>
       <p className="mb-2 text-xs">
-        {count} of {after.count} {t('rows changed · Saved → proposed (USD)')}
+        {count} {t('of')} {after.count} {t('rows changed · Saved → proposed (USD)')}
       </p>
       <dl>
         {(['net', 'profit'] as const).map((key) => {

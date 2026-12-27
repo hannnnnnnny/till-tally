@@ -138,18 +138,20 @@ export function validateAnalyticsPlan(plan: AnalyticsPlan): string[] {
 }
 
 export function getMetricLabel(metric: AnalyticsMetricId): string {
-  return ANALYTICS_METRIC_OPTIONS.find(({ value }) => value === metric)?.label ?? metric;
+  return t(ANALYTICS_METRIC_OPTIONS.find(({ value }) => value === metric)?.label ?? metric);
 }
 
 export function getDimensionLabel(dimension: AnalyticsDimensionId): string {
-  return ANALYTICS_DIMENSION_OPTIONS.find(({ value }) => value === dimension)?.label ?? dimension;
+  return t(
+    ANALYTICS_DIMENSION_OPTIONS.find(({ value }) => value === dimension)?.label ?? dimension,
+  );
 }
 
 export function getAnalyticsFieldLabel(field: AnalyticsMetricId | AnalyticsDimensionId): string {
-  return (
+  return t(
     ANALYTICS_METRIC_OPTIONS.find(({ value }) => value === field)?.label ??
-    ANALYTICS_DIMENSION_OPTIONS.find(({ value }) => value === field)?.label ??
-    field
+      ANALYTICS_DIMENSION_OPTIONS.find(({ value }) => value === field)?.label ??
+      field,
   );
 }
 

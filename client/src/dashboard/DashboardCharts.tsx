@@ -80,7 +80,7 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase text-slate-500">
-            {getDisplayCurrency()} by {data.interval}
+            {getDisplayCurrency()} {t('by')} {t(data.interval)}
           </p>
           <div
             className="mt-2 flex flex-wrap gap-2"
@@ -108,7 +108,7 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
                     style={{ backgroundColor: config.color }}
                     aria-hidden="true"
                   />
-                  {config.label}
+                  {t(config.label)}
                 </button>
               );
             })}
@@ -119,7 +119,7 @@ export function SalesTrendChart({ data }: SalesTrendChartProps) {
       </div>
 
       <p className="mt-3 text-xs text-slate-500">
-        {chartData.length} {data.interval === 'day' ? 'daily' : 'weekly'} {t('points -')}{' '}
+        {chartData.length} {data.interval === 'day' ? t('daily') : t('weekly')} {t('points -')}{' '}
         {rangeDescription}
       </p>
 
@@ -422,7 +422,7 @@ function ChannelLegend({
                   {t(channel.label)}
                 </span>
                 <span className="block text-xs text-slate-500">
-                  {countFormatter.format(channel.orders)} orders
+                  {countFormatter.format(channel.orders)} {t('orders')}
                 </span>
               </span>
             </span>

@@ -1965,6 +1965,13 @@ for (const [code, language, settings, brief, action, invalid, apply, cost] of [
         });
       await selectFile('sku,currency\nSTOCK,EUR');
       await expect(page.locator('#weekly-feedback')).toContainText(invalid);
+      await page.locator('header summary').press('Enter');
+      await picker.selectOption('en');
+      await expect(page.locator('#weekly-feedback')).toContainText(
+        'Incompatible currency on line 2',
+      );
+      await picker.selectOption(code);
+      await page.locator('header summary').press('Enter');
       await selectFile((await readFile(sample, 'utf8')).replace(',165,', ',,'));
       await expect(page.getByRole('combobox', { name: 'sku', exact: true })).toHaveValue('sku');
       await page.getByRole('button', { name: apply, exact: true }).click();

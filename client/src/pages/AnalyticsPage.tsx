@@ -393,7 +393,7 @@ export function AnalyticsPage() {
         });
         if (!isCurrentLibraryOperation(operation)) return;
         setActiveSavedReportId(created.id);
-        setWorkspaceNotice(`Saved "${created.name}" as version 1.`);
+        setWorkspaceNotice(`${t('Saved "')}${created.name}${t('" as version 1.')}`);
       } else if (nameDialogReport) {
         const renamed = await renameSavedAnalyticsReport(
           headers,
@@ -401,7 +401,7 @@ export function AnalyticsPage() {
           reportName.trim(),
         );
         if (!isCurrentLibraryOperation(operation)) return;
-        setWorkspaceNotice(`Renamed the report to "${renamed.name}".`);
+        setWorkspaceNotice(`${t('Renamed the report to "')}${renamed.name}".`);
       }
 
       setNameDialogMode(null);
@@ -420,7 +420,7 @@ export function AnalyticsPage() {
     if (!savedPlan) return;
     setPlan(savedPlan);
     setPlanSource(report.latestVersion?.source ?? 'local');
-    setPlanMessage(`Loaded ${report.name}, version ${report.currentVersion}.`);
+    setPlanMessage(`${t('Loaded ')}${report.name}${t(', version ')}${report.currentVersion}.`);
     setStatus('ready');
     setPrompt('');
     setPromptError(null);
@@ -429,7 +429,9 @@ export function AnalyticsPage() {
     setIsRefining(false);
     setActiveSavedReportId(report.id);
     setSavedReportsOpen(false);
-    setWorkspaceNotice(`Loaded "${report.name}". Review the plan before running it.`);
+    setWorkspaceNotice(
+      `${t('Loaded "')}${report.name}${t('". Review the plan before running it.')}`,
+    );
   }
 
   async function duplicateReport(report: SavedAnalyticsReport): Promise<void> {
@@ -441,7 +443,7 @@ export function AnalyticsPage() {
     try {
       const duplicate = await duplicateSavedAnalyticsReport(headers, report.id);
       if (!isCurrentLibraryOperation(operation)) return;
-      setWorkspaceNotice(`Created "${duplicate.name}".`);
+      setWorkspaceNotice(`${t('Created "')}${duplicate.name}".`);
       await reloadSavedReports(headers, operation.businessId);
     } catch (duplicateError) {
       if (!isCurrentLibraryOperation(operation)) return;
@@ -464,7 +466,7 @@ export function AnalyticsPage() {
       if (!isCurrentLibraryOperation(operation)) return;
       if (activeSavedReportId === report.id) setActiveSavedReportId(null);
       setDeleteDialogReport(null);
-      setWorkspaceNotice(`Deleted "${report.name}".`);
+      setWorkspaceNotice(`${t('Deleted "')}${report.name}".`);
       await reloadSavedReports(headers, operation.businessId);
     } catch (deleteError) {
       if (!isCurrentLibraryOperation(operation)) return;
@@ -485,7 +487,9 @@ export function AnalyticsPage() {
         source: planSource,
       });
       if (!isCurrentLibraryOperation(operation)) return;
-      setWorkspaceNotice(`Saved version ${saved.currentVersion} of "${saved.name}".`);
+      setWorkspaceNotice(
+        `${t('Saved version ')}${saved.currentVersion}${t(' of "')}${saved.name}".`,
+      );
       await reloadSavedReports(headers, operation.businessId);
     } catch (saveError) {
       if (!isCurrentLibraryOperation(operation)) return;
@@ -700,7 +704,7 @@ export function AnalyticsPage() {
                       disabled={isBusy}
                       className="min-h-11 rounded-md border border-slate-800 bg-slate-900 px-3 py-2 text-left text-sm font-medium leading-5 text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {example}
+                      {t(example)}
                     </button>
                   ))}
                 </div>
@@ -925,7 +929,7 @@ function GuidanceState({
               onClick={() => onChoose(example)}
               className="min-h-11 rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
-              {example}
+              {t(example)}
             </button>
           ))}
         </div>

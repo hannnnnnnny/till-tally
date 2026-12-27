@@ -96,7 +96,7 @@ export function DataSection() {
           requireText="DELETE"
           canConfirm={password.length > 0}
           confirmLabel={t('Delete my account')}
-          busyLabel="Deleting..."
+          busyLabel={t('Deleting...')}
           busy={busy}
           error={error}
           onCancel={() => setDialogOpen(false)}

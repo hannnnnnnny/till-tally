@@ -82,7 +82,7 @@ export function WorkspaceSettingsPanel() {
           <select className={fieldClass} {...register('currency')}>
             {WORKSPACE_CURRENCIES.map((currency) => (
               <option key={currency.value} value={currency.value}>
-                {currency.label}
+                {t(currency.label)}
               </option>
             ))}
           </select>
@@ -92,7 +92,7 @@ export function WorkspaceSettingsPanel() {
           <select className={fieldClass} {...register('timezone')}>
             {WORKSPACE_TIMEZONES.map((zone) => (
               <option key={zone.value} value={zone.value}>
-                {zone.label}
+                {t(zone.label)}
               </option>
             ))}
           </select>

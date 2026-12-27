@@ -110,7 +110,7 @@ export function WorkspaceDataPanel() {
           }
           requireText={activeBusiness.name}
           confirmLabel={t('Delete workspace')}
-          busyLabel="Deleting..."
+          busyLabel={t('Deleting...')}
           busy={deleting}
           error={deleteError}
           onCancel={() => setDeleteOpen(false)}

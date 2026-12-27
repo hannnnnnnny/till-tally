@@ -81,3 +81,10 @@ export function errorText(error: unknown, fallback: string) {
   if (error instanceof LocalizedError) return error.render();
   return error instanceof Error ? error.message : t(fallback);
 }
+
+// Substitute only named slots. Values are data, never message keys.
+export function message(key: string, values: Record<string, string | number>) {
+  return t(key).replace(/\{(\w+)\}/g, (slot, name) =>
+    Object.hasOwn(values, name) ? String(values[name]) : slot,
+  );
+}

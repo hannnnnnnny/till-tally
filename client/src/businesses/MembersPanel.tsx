@@ -126,7 +126,7 @@ export function MembersPanel() {
           title={`${t('Remove ')}${removing.name}?`}
           description={`${removing.name}${t(' will lose access to ')}${activeBusiness.name}${t(' immediately. Their private saved reports in this workspace are deleted.')}`}
           confirmLabel={t('Remove member')}
-          busyLabel="Removing..."
+          busyLabel={t('Removing...')}
           busy={busy}
           onCancel={() => setRemoving(null)}
           onConfirm={() =>

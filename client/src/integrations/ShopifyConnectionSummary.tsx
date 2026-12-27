@@ -138,7 +138,7 @@ function DisconnectButton({
             'TillTally will delete the stored access token straight away and stop syncing. Products and orders already imported stay in this workspace.',
           )}
           confirmLabel={t('Disconnect')}
-          busyLabel="Disconnecting..."
+          busyLabel={t('Disconnecting...')}
           busy={busy}
           error={error}
           onCancel={() => setOpen(false)}

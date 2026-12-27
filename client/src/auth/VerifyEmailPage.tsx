@@ -20,7 +20,7 @@ export function VerifyEmailPage() {
     <LinkActionPage
       title={t('Verify your email')}
       submit={submit}
-      failureHint="You can send a new link from the banner after signing in."
+      failureHint={t('You can send a new link from the banner after signing in.')}
     />
   );
 }
@@ -40,7 +40,7 @@ export function ConfirmEmailChangePage() {
     <LinkActionPage
       title={t('Confirm your new email')}
       submit={submit}
-      failureHint="You can request the change again from your account settings."
+      failureHint={t('You can request the change again from your account settings.')}
     />
   );
 }

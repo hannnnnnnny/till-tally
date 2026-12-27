@@ -54,7 +54,7 @@ export function SettingsPage() {
         <StatePanel
           tone="error"
           minHeight="sm"
-          message={load.message}
+          message={t(load.message)}
           action={{ label: t('Try again'), onClick: () => void loadProfile() }}
         />
       )}

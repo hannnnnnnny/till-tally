@@ -108,7 +108,7 @@ export function SavedReportsPanel({
                       )}
                     </div>
                     <p className="mt-1 text-xs leading-5 text-slate-500">
-                      {t('Version')} {report.currentVersion} | Updated{' '}
+                      {t('Version')} {report.currentVersion} | {t('Updated')}{' '}
                       {formatUpdatedAt(report.updatedAt)}
                     </p>
                     {!report.compatible && report.compatibilityMessage && (
@@ -353,8 +353,8 @@ export function SavedReportDeleteDialog({
             <p className="mt-1 text-sm leading-6 text-slate-600">
               {t('This permanently removes "')}
               {report.name}
-              {t('" and all')} {report.currentVersion} saved
-              {report.currentVersion === 1 ? ' version' : ' versions'}.
+              {t('" and all')} {report.currentVersion} {t('saved')}
+              {report.currentVersion === 1 ? t(' version') : t(' versions')}.
             </p>
           </div>
         </div>

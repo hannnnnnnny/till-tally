@@ -283,7 +283,7 @@ export function CsvImportPanel() {
       setColumnMapping(applyImportMappingTemplate(matchingTemplate, csvPreview));
       setActiveTemplateId(matchingTemplate.id);
       setTemplateName(matchingTemplate.name);
-      setTemplateNotice(`Using saved template "${matchingTemplate.name}"`);
+      setTemplateNotice(`${t('Using saved template "')}${matchingTemplate.name}"`);
       return;
     }
 
@@ -477,7 +477,7 @@ export function CsvImportPanel() {
     setActiveTemplateId(template.id);
     setIgnoredTemplateId(null);
     setTemplateName(template.name);
-    setTemplateNotice(`Using saved template "${template.name}"`);
+    setTemplateNotice(`${t('Using saved template "')}${template.name}"`);
     setUploadError(null);
   }
 
@@ -519,8 +519,8 @@ export function CsvImportPanel() {
     setTemplateName(savedTemplate.name);
     setTemplateNotice(
       activeTemplateId
-        ? `Updated template "${savedTemplate.name}"`
-        : `Saved template "${savedTemplate.name}"`,
+        ? `${t('Updated template "')}${savedTemplate.name}"`
+        : `${t('Saved template "')}${savedTemplate.name}"`,
     );
     setUploadError(null);
   }
@@ -577,7 +577,7 @@ export function CsvImportPanel() {
             onClick={() => downloadTemplate(mode)}
             className="font-medium text-blue-700 underline-offset-2 hover:underline"
           >
-            {t('Download the')} {mode === 'ORDERS' ? 'orders' : 'products'} template
+            {t('Download the')} {mode === 'ORDERS' ? t('orders') : t('Products')} {t('template')}
           </button>{' '}
           {t('and fill it in, or upload your own export and map the columns.')}
         </p>
@@ -1190,7 +1190,9 @@ function ColumnMappingEditor({
             {t('Map CSV columns to TillTally fields')}
           </h4>
         </div>
-        <span className="shrink-0 text-xs font-medium text-slate-500">{fields.length} fields</span>
+        <span className="shrink-0 text-xs font-medium text-slate-500">
+          {fields.length} {t('fields')}
+        </span>
       </div>
 
       {missingRequiredFields.length > 0 && (

@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { message, t } from '../i18n';
 import { type InventoryInsights } from '../inventory/types';
 import { type ProductPerformanceResult } from '../products/types';
 import { type ChannelBreakdownResult, type DashboardSummary } from './types';
@@ -113,13 +113,16 @@ export function buildDashboardDecisionSignals({
     },
     {
       detail: leadingChannel
-        ? `${countFormatter.format(leadingChannel.orders)}${t(' orders at ')}${currencyFormatter.format(leadingChannel.averageOrderValue)}${t(' AOV.')}`
+        ? message('{orders} orders at {amount} AOV.', {
+            orders: countFormatter.format(leadingChannel.orders),
+            amount: currencyFormatter.format(leadingChannel.averageOrderValue),
+          })
         : t('Import sales data to compare channel performance.'),
       label: t('Leading channel'),
       route: '/channels',
       tone: 'neutral',
       value: leadingChannel
-        ? `${formatChannelLabel(leadingChannel.channel)} · ${formatRevenueShare(
+        ? `${t(formatChannelLabel(leadingChannel.channel))} · ${formatRevenueShare(
             leadingChannel.revenue,
             totalChannelRevenue || summary.kpis.totalSales,
           )}${t(' of revenue')}`

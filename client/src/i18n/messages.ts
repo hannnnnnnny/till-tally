@@ -4823,4 +4823,332 @@ export const messages = new Map<string, Translation>([
       ja: '欠損のない非負の合算可能な指標で、合計が正の場合に使用できます。',
     },
   ],
+  ['daily', { 'zh-CN': '每日', ko: '일별', ja: '日別' }],
+  ['weekly', { 'zh-CN': '每周', ko: '주별', ja: '週別' }],
+  ['by', { 'zh-CN': '按', ko: '기준', ja: '単位' }],
+  ['orders', { 'zh-CN': '笔订单', ko: '건 주문', ja: '件の注文' }],
+  ['contribution', { 'zh-CN': '贡献', ko: '기여도', ja: '寄与度' }],
+  ['profit', { 'zh-CN': '毛利', ko: '이익', ja: '粗利益' }],
+  ['shown', { 'zh-CN': '项已显示', ko: '개 표시', ja: '件表示' }],
+  ['fields', { 'zh-CN': '个字段', ko: '개 필드', ja: '項目' }],
+  ['corrected', { 'zh-CN': '项已更正', ko: '개 수정', ja: '件修正' }],
+  ['template', { 'zh-CN': '模板', ko: '템플릿', ja: 'テンプレート' }],
+  ['invited', { 'zh-CN': '邀请', ko: '초대 대상', ja: '招待先' }],
+  ['as', { 'zh-CN': '角色为', ko: '역할', ja: '役割' }],
+  ['then', { 'zh-CN': '然后', ko: '다음', ja: '次に' }],
+  ['is', { 'zh-CN': '等于', ko: '같음', ja: '一致' }],
+  ['is not', { 'zh-CN': '不等于', ko: '다름', ja: '不一致' }],
+  ['contains', { 'zh-CN': '包含', ko: '포함', ja: '含む' }],
+  ['is at least', { 'zh-CN': '至少', ko: '이상', ja: '以上' }],
+  ['is at most', { 'zh-CN': '至多', ko: '이하', ja: '以下' }],
+  ['version', { 'zh-CN': '版本', ko: '버전', ja: '版' }],
+  ['versions', { 'zh-CN': '版本', ko: '버전', ja: '版' }],
+  ['saved', { 'zh-CN': '个已保存', ko: '개 저장', ja: '件の保存済み' }],
+  [
+    'Show daily revenue this month',
+    { 'zh-CN': '显示本月每日营收', ko: '이번 달 일별 매출', ja: '今月の日別売上を表示' },
+  ],
+  [
+    'Top 10 products by revenue',
+    { 'zh-CN': '营收前十商品', ko: '매출 상위 10개 상품', ja: '売上上位10商品' },
+  ],
+  [
+    'Compare gross margin by category',
+    {
+      'zh-CN': '按类别比较毛利率',
+      ko: '카테고리별 매출총이익률 비교',
+      ja: 'カテゴリー別粗利率を比較',
+    },
+  ],
+  [
+    'Show low-stock products by status',
+    { 'zh-CN': '按状态显示低库存商品', ko: '상태별 재고 부족 상품', ja: '状態別の在庫僅少商品' },
+  ],
+  [
+    'Top products by revenue this month',
+    { 'zh-CN': '本月营收领先商品', ko: '이번 달 매출 상위 상품', ja: '今月の売上上位商品' },
+  ],
+  [
+    'Gross margin by channel this month',
+    {
+      'zh-CN': '本月分渠道毛利率',
+      ko: '이번 달 채널별 매출총이익률',
+      ja: '今月のチャネル別粗利率',
+    },
+  ],
+  [
+    'Compare revenue and orders by channel this month',
+    {
+      'zh-CN': '比较本月各渠道营收和订单',
+      ko: '이번 달 채널별 매출과 주문 비교',
+      ja: '今月のチャネル別売上と注文を比較',
+    },
+  ],
+  ['Saved "', { 'zh-CN': '已保存 "', ko: '저장 완료 "', ja: '保存済み "' }],
+  ['" as version 1.', { 'zh-CN': '" 为版本 1。', ko: '" 버전 1.', ja: '" バージョン1。' }],
+  [
+    'Renamed the report to "',
+    { 'zh-CN': '报表已重命名为 "', ko: '보고서 이름 변경 "', ja: '変更後のレポート名 "' },
+  ],
+  ['Loaded', { 'zh-CN': '已载入', ko: '로드 완료', ja: '読込済み' }],
+  [', version', { 'zh-CN': '，版本', ko: ', 버전', ja: '、版' }],
+  ['Loaded "', { 'zh-CN': '已载入 "', ko: '로드 완료 "', ja: '読込済み "' }],
+  [
+    '". Review the plan before running it.',
+    {
+      'zh-CN': '"。运行前请检查方案。',
+      ko: '". 실행 전 계획을 검토하세요.',
+      ja: '"。実行前に計画を確認してください。',
+    },
+  ],
+  ['Created "', { 'zh-CN': '已创建 "', ko: '생성 완료 "', ja: '作成済み "' }],
+  ['Deleted "', { 'zh-CN': '已删除 "', ko: '삭제 완료 "', ja: '削除済み "' }],
+  ['Saved version', { 'zh-CN': '已保存版本', ko: '저장된 버전', ja: '保存版' }],
+  ['of "', { 'zh-CN': '，报表 "', ko: '보고서 "', ja: 'レポート "' }],
+  [
+    'Using saved template "',
+    { 'zh-CN': '使用已保存模板 "', ko: '저장 템플릿 사용 "', ja: '保存済みテンプレートを使用 "' },
+  ],
+  [
+    'Updated template "',
+    { 'zh-CN': '已更新模板 "', ko: '템플릿 수정 "', ja: 'テンプレート更新 "' },
+  ],
+  ['Saved template "', { 'zh-CN': '已保存模板 "', ko: '템플릿 저장 "', ja: 'テンプレート保存 "' }],
+  ['" / Updated', { 'zh-CN': '" / 更新于', ko: '" / 업데이트', ja: '" / 更新' }],
+  [
+    'Frontend views, routing, form states, and responsive product surfaces.',
+    {
+      'zh-CN': '前端视图、路由、表单和响应式页面。',
+      ko: '화면, 라우팅, 양식과 반응형 UI.',
+      ja: '画面、ルーティング、フォーム、レスポンシブUI。',
+    },
+  ],
+  [
+    'Shared type safety across client UI, server services, and test coverage.',
+    {
+      'zh-CN': '客户端、服务器和测试共享类型安全。',
+      ko: '클라이언트, 서버와 테스트에서 타입 안전성 공유.',
+      ja: 'クライアント、サーバー、テストの型安全性。',
+    },
+  ],
+  [
+    'Express API routes for auth, workspaces, imports, products, and analytics.',
+    {
+      'zh-CN': '认证、工作区、导入、商品及分析的 Express API 路由。',
+      ko: '인증, 작업 공간, 가져오기, 상품 및 분석용 Express API.',
+      ja: '認証、ワークスペース、取込、商品、分析用Express API。',
+    },
+  ],
+  [
+    'Relational storage for users, businesses, products, orders, and import jobs.',
+    {
+      'zh-CN': '关系数据库保存用户、商家、商品、订单和导入任务。',
+      ko: '사용자, 사업장, 상품, 주문과 가져오기 작업을 관계형 DB에 저장.',
+      ja: '利用者、事業者、商品、注文、取込処理の関係データベース。',
+    },
+  ],
+  [
+    'Schema models, migrations, generated client access, and demo seed data.',
+    {
+      'zh-CN': '数据模型、迁移、客户端生成和演示数据。',
+      ko: '모델, 마이그레이션, 클라이언트 생성 및 데모 데이터.',
+      ja: 'モデル、移行、クライアント生成、デモデータ。',
+    },
+  ],
+  [
+    'Local service orchestration for the app, server, and database.',
+    {
+      'zh-CN': '在本地编排应用、服务器与数据库。',
+      ko: '앱, 서버, 데이터베이스의 로컬 운영.',
+      ja: 'アプリ、サーバー、データベースのローカル運用。',
+    },
+  ],
+  ['In Store', { 'zh-CN': '门店', ko: '매장', ja: '店頭' }],
+  [
+    'Your current password is not correct',
+    {
+      'zh-CN': '当前密码不正确',
+      ko: '현재 비밀번호가 틀렸습니다',
+      ja: '現在のパスワードが違います',
+    },
+  ],
+  [
+    'This week, total sales were {sales}. No previous-week sales were available for comparison.',
+    {
+      'zh-CN': '本周销售总额为 {sales}，无上周销售额可供比较。',
+      ko: '이번 주 총매출은 {sales}입니다. 비교할 전주 매출이 없습니다.',
+      ja: '今週の売上合計は{sales}です。比較できる前週の売上がありません。',
+    },
+  ],
+  [
+    'This week, total sales increased by {rate} compared with last week.',
+    {
+      'zh-CN': '本周销售总额较上周上升 {rate}。',
+      ko: '이번 주 총매출은 전주보다 {rate} 증가했습니다.',
+      ja: '今週の売上合計は前週比{rate}増です。',
+    },
+  ],
+  [
+    'This week, total sales decreased by {rate} compared with last week.',
+    {
+      'zh-CN': '本周销售总额较上周下降 {rate}。',
+      ko: '이번 주 총매출은 전주보다 {rate} 감소했습니다.',
+      ja: '今週の売上合計は前週比{rate}減です。',
+    },
+  ],
+  [
+    'This week, total sales were unchanged compared with last week.',
+    {
+      'zh-CN': '本周销售总额与上周持平。',
+      ko: '이번 주 총매출은 전주와 같습니다.',
+      ja: '今週の売上合計は前週と同じです。',
+    },
+  ],
+  [
+    'The best-performing category was {category}.',
+    {
+      'zh-CN': '表现最佳的类别是 {category}。',
+      ko: '실적이 가장 좋은 카테고리는 {category}입니다.',
+      ja: '最も実績のよいカテゴリーは{category}です。',
+    },
+  ],
+  [
+    'No category generated sales this week.',
+    {
+      'zh-CN': '本周没有类别产生销售。',
+      ko: '이번 주 카테고리 매출이 없습니다.',
+      ja: '今週はどのカテゴリーにも売上がありません。',
+    },
+  ],
+  [
+    '{low} products are currently low in stock. {slow} products have not sold in the last 60 days and may need discounting.',
+    {
+      'zh-CN': '目前有 {low} 种商品库存偏低。{slow} 种商品近 60 天未售出，可考虑打折。',
+      ko: '현재 상품 {low}개의 재고가 부족합니다. 최근 60일간 판매되지 않은 상품 {slow}개는 할인을 검토하세요.',
+      ja: '現在{low}商品の在庫が僅少です。過去60日間販売のない{slow}商品は値引きを検討してください。',
+    },
+  ],
+  [
+    'New Zealand (Auckland)',
+    {
+      'zh-CN': '新西兰（奥克兰）',
+      ko: '뉴질랜드(오클랜드)',
+      ja: 'ニュージーランド（オークランド）',
+    },
+  ],
+  [
+    'New Zealand (Chatham Islands)',
+    {
+      'zh-CN': '新西兰（查塔姆群岛）',
+      ko: '뉴질랜드(채텀 제도)',
+      ja: 'ニュージーランド（チャタム諸島）',
+    },
+  ],
+  [
+    'Australia (Sydney)',
+    { 'zh-CN': '澳大利亚（悉尼）', ko: '호주(시드니)', ja: 'オーストラリア（シドニー）' },
+  ],
+  [
+    'Australia (Melbourne)',
+    { 'zh-CN': '澳大利亚（墨尔本）', ko: '호주(멜버른)', ja: 'オーストラリア（メルボルン）' },
+  ],
+  [
+    'Australia (Brisbane)',
+    { 'zh-CN': '澳大利亚（布里斯班）', ko: '호주(브리즈번)', ja: 'オーストラリア（ブリスベン）' },
+  ],
+  [
+    'Australia (Adelaide)',
+    { 'zh-CN': '澳大利亚（阿德莱德）', ko: '호주(애들레이드)', ja: 'オーストラリア（アデレード）' },
+  ],
+  [
+    'Australia (Perth)',
+    { 'zh-CN': '澳大利亚（珀斯）', ko: '호주(퍼스)', ja: 'オーストラリア（パース）' },
+  ],
+  ['Singapore', { 'zh-CN': '新加坡', ko: '싱가포르', ja: 'シンガポール' }],
+  ['Hong Kong', { 'zh-CN': '香港', ko: '홍콩', ja: '香港' }],
+  ['China (Shanghai)', { 'zh-CN': '中国（上海）', ko: '중국(상하이)', ja: '中国（上海）' }],
+  ['Japan (Tokyo)', { 'zh-CN': '日本（东京）', ko: '일본(도쿄)', ja: '日本（東京）' }],
+  [
+    'United Kingdom (London)',
+    { 'zh-CN': '英国（伦敦）', ko: '영국(런던)', ja: '英国（ロンドン）' },
+  ],
+  [
+    'US Eastern (New York)',
+    { 'zh-CN': '美国东部（纽约）', ko: '미국 동부(뉴욕)', ja: '米国東部（ニューヨーク）' },
+  ],
+  [
+    'US Central (Chicago)',
+    { 'zh-CN': '美国中部（芝加哥）', ko: '미국 중부(시카고)', ja: '米国中部（シカゴ）' },
+  ],
+  [
+    'US Mountain (Denver)',
+    { 'zh-CN': '美国山地（丹佛）', ko: '미국 산악(덴버)', ja: '米国山岳部（デンバー）' },
+  ],
+  [
+    'US Pacific (Los Angeles)',
+    {
+      'zh-CN': '美国太平洋（洛杉矶）',
+      ko: '미국 태평양(로스앤젤레스)',
+      ja: '米国太平洋（ロサンゼルス）',
+    },
+  ],
+  [
+    'NZD - New Zealand dollar',
+    { 'zh-CN': 'NZD - 新西兰元', ko: 'NZD - 뉴질랜드 달러', ja: 'NZD - ニュージーランドドル' },
+  ],
+  ['AUD - Australian dollar', { 'zh-CN': 'AUD - 澳元', ko: 'AUD - 호주 달러', ja: 'AUD - 豪ドル' }],
+  ['USD - US dollar', { 'zh-CN': 'USD - 美元', ko: 'USD - 미국 달러', ja: 'USD - 米ドル' }],
+  ['GBP - British pound', { 'zh-CN': 'GBP - 英镑', ko: 'GBP - 영국 파운드', ja: 'GBP - 英ポンド' }],
+  ['EUR - Euro', { 'zh-CN': 'EUR - 欧元', ko: 'EUR - 유로', ja: 'EUR - ユーロ' }],
+  [
+    'CAD - Canadian dollar',
+    { 'zh-CN': 'CAD - 加元', ko: 'CAD - 캐나다 달러', ja: 'CAD - カナダドル' },
+  ],
+  [
+    'SGD - Singapore dollar',
+    { 'zh-CN': 'SGD - 新加坡元', ko: 'SGD - 싱가포르 달러', ja: 'SGD - シンガポールドル' },
+  ],
+  [
+    'HKD - Hong Kong dollar',
+    { 'zh-CN': 'HKD - 港元', ko: 'HKD - 홍콩 달러', ja: 'HKD - 香港ドル' },
+  ],
+  ['CNY - Chinese yuan', { 'zh-CN': 'CNY - 人民币', ko: 'CNY - 중국 위안', ja: 'CNY - 人民元' }],
+  ['JPY - Japanese yen', { 'zh-CN': 'JPY - 日元', ko: 'JPY - 일본 엔', ja: 'JPY - 日本円' }],
+  [
+    'FJD - Fijian dollar',
+    { 'zh-CN': 'FJD - 斐济元', ko: 'FJD - 피지 달러', ja: 'FJD - フィジードル' },
+  ],
+  [
+    'At this shipping rate, stock cover falls {duration} short of the supplier lead time.',
+    {
+      'zh-CN': '按此发货速度，库存可用天数比供应商交货期少{duration}。',
+      ko: '현재 출고 속도라면 공급사 납기까지 재고가 {duration} 부족합니다.',
+      ja: '現在の出荷ペースでは仕入先の納品までに在庫が{duration}不足します。',
+    },
+  ],
+  [
+    '{stock} units ÷ ({shipped} shipped / 7 days) = {cover} estimated days of cover. Supplier lead time is {lead} days. Alert when cover is below lead time.',
+    {
+      'zh-CN':
+        '库存 {stock} 件 ÷（发货 {shipped} 件 / 7 天）= 预计可用 {cover} 天。供应商交货期为 {lead} 天。可用天数低于交货期时预警。',
+      ko: '재고 {stock}개 ÷ (출고 {shipped}개 / 7일) = 예상 소진 기간 {cover}일. 공급사 납기는 {lead}일입니다. 소진 기간이 납기보다 짧으면 경고합니다.',
+      ja: '手持在庫{stock}点 ÷（出荷{shipped}点 / 7日）= 推定在庫日数{cover}日。仕入先の納期は{lead}日です。在庫日数が納期を下回ると警告します。',
+    },
+  ],
+  [
+    '{orders} orders at {amount} AOV.',
+    {
+      'zh-CN': '{orders} 笔订单，客单价 {amount}。',
+      ko: '주문 {orders}건, 평균 주문액 {amount}.',
+      ja: '注文{orders}件、平均注文単価{amount}。',
+    },
+  ],
+  [
+    '{channel} leads with {amount}',
+    {
+      'zh-CN': '{channel} 领先，达到 {amount}',
+      ko: '{channel} 1위 · {amount}',
+      ja: '{channel}が首位 · {amount}',
+    },
+  ],
 ]);

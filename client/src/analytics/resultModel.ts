@@ -269,7 +269,7 @@ export function formatAnalyticsDateRange(dateRange: AnalyticsPlan['dateRange']):
   const sameYear = from.getUTCFullYear() === to.getUTCFullYear();
   const fromLabel = formatDate(from, !sameYear);
   const toLabel = formatDate(to, true);
-  return `${fromLabel} to ${toLabel}`;
+  return `${fromLabel}${t(' to ')}${toLabel}`;
 }
 
 export function formatAnalyticsExecutionTime(value: string, timezone: AnalyticsTimezone): string {
@@ -286,7 +286,7 @@ export function describeAnalyticsGrouping(dimensions: AnalyticsDimensionId[]): s
     return t('Overall total');
   }
 
-  return dimensions.map(getDimensionLabel).join(' then ');
+  return dimensions.map(getDimensionLabel).join(t(' then '));
 }
 
 export function describeAnalyticsFilters(filters: AnalyticsFilter[]): string {
@@ -373,7 +373,7 @@ function createOption(
 ): VisualizationOption {
   return {
     type,
-    label: VIEW_LABELS[type],
+    label: t(VIEW_LABELS[type]),
     compatible,
     reason: compatible ? null : reason,
   };
@@ -423,15 +423,15 @@ function describeFilter(filter: AnalyticsFilter): string {
   switch (filter.operator) {
     case 'eq':
     case 'in':
-      return `${label} is ${joinedValues}`;
+      return `${label}${t(' is ')}${joinedValues}`;
     case 'notIn':
-      return `${label} is not ${joinedValues}`;
+      return `${label}${t(' is not ')}${joinedValues}`;
     case 'contains':
-      return `${label} contains ${joinedValues}`;
+      return `${label}${t(' contains ')}${joinedValues}`;
     case 'gte':
-      return `${label} is at least ${joinedValues}`;
+      return `${label}${t(' is at least ')}${joinedValues}`;
     case 'lte':
-      return `${label} is at most ${joinedValues}`;
+      return `${label}${t(' is at most ')}${joinedValues}`;
     default:
       return `${label} ${humanizeIdentifier(filter.operator)} ${joinedValues}`;
   }
@@ -463,7 +463,7 @@ function joinWithOr(values: string[]): string {
     return values[0] ?? t('Unspecified');
   }
 
-  return `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`;
+  return `${values.slice(0, -1).join(', ')}${t(' or ')}${values.at(-1)}`;
 }
 
 function capitalize(value: string): string {

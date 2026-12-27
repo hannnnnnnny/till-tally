@@ -1,5 +1,5 @@
 import { dateFormatterForLanguage } from '../i18n';
-import { t, currentLanguage } from '../i18n';
+import { t, currentLanguage, message } from '../i18n';
 import { type WeeklyReport } from './types';
 
 export type WeeklyReportTone = 'neutral' | 'success' | 'warning';
@@ -228,4 +228,54 @@ function parseDateOnly(value: string): Date {
 
 function pluralize(word: string, count: number): string {
   return t(count === 1 ? word : `${word}s`);
+}
+
+// Saved summaries are English text. Only localize the known service narrative.
+// Preserve custom and legacy summaries verbatim, including any category names.
+export function reportSummary(report: WeeklyReport) {
+  if (currentLanguage() === 'en') return report.summary;
+  const { summary, topCategory: category, lowStockCount: low, slowMoverCount: slow } = report;
+  const suffix = [
+    category
+      ? `The best-performing category was ${category}.`
+      : 'No category generated sales this week.',
+    `${low} ${low === 1 ? 'product is' : 'products are'} currently low in stock.`,
+    `${slow} ${slow === 1 ? 'product has' : 'products have'} not sold in the last 60 days and may need discounting.`,
+  ].join(' ');
+  if (!summary.endsWith(' ' + suffix)) return summary;
+  const sales = summary.slice(0, -suffix.length - 1);
+  const amount =
+    /^This week, total sales were (\$[-\d,.]+)\. No previous-week sales were available for comparison\.$/.exec(
+      sales,
+    );
+  const rate =
+    /^This week, total sales (increased|decreased) by ([\d.]+%) compared with last week\.$/.exec(
+      sales,
+    );
+  let movement: string;
+  if (amount)
+    movement = message(
+      'This week, total sales were {sales}. No previous-week sales were available for comparison.',
+      { sales: amount[1] },
+    );
+  else if (rate)
+    movement = message(
+      rate[1] === 'increased'
+        ? 'This week, total sales increased by {rate} compared with last week.'
+        : 'This week, total sales decreased by {rate} compared with last week.',
+      { rate: rate[2] },
+    );
+  else if (sales === 'This week, total sales were unchanged compared with last week.')
+    movement = t(sales);
+  else return summary;
+  return [
+    movement,
+    category
+      ? message('The best-performing category was {category}.', { category })
+      : t('No category generated sales this week.'),
+    message(
+      '{low} products are currently low in stock. {slow} products have not sold in the last 60 days and may need discounting.',
+      { low, slow },
+    ),
+  ].join(' ');
 }

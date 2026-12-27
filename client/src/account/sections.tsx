@@ -21,7 +21,7 @@ const primaryButton =
 type Feedback = { tone: 'success' | 'error'; message: string } | null;
 
 function toMessage(error: unknown): string {
-  return error instanceof Error ? error.message : t('Something went wrong');
+  return error instanceof Error ? t(error.message) : t('Something went wrong');
 }
 
 type FieldProps = {

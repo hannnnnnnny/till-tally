@@ -14,6 +14,7 @@ import {
   buildWeeklyReportMetricCards,
   buildWeeklyReportSuggestedActions,
   buildWeeklyReportWarnings,
+  reportSummary,
   formatWeeklyReportGeneratedAt,
   formatWeeklyReportRange,
   getWeeklyReportToneClass,
@@ -283,7 +284,7 @@ function WeeklyReportCard({
             {formatWeeklyReportGeneratedAt(report.createdAt)}
           </span>
         </div>
-        <p className="mt-4 max-w-4xl text-sm leading-6 text-slate-700">{report.summary}</p>
+        <p className="mt-4 max-w-4xl text-sm leading-6 text-slate-700">{reportSummary(report)}</p>
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -300,7 +301,7 @@ function WeeklyReportCard({
               <h3 className="mt-1 text-lg font-bold text-slate-950">{t('Revenue leaders')}</h3>
             </div>
             <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-              {topProducts.length} shown
+              {topProducts.length} {t('shown')}
             </span>
           </div>
 
@@ -321,12 +322,12 @@ function WeeklyReportCard({
 
         <div className="grid gap-6">
           <WeeklyInsightSection
-            emptyMessage="No urgent warnings for this report week."
+            emptyMessage={t('No urgent warnings for this report week.')}
             items={warnings}
             title={t('Warnings')}
           />
           <WeeklyInsightSection
-            emptyMessage="No suggested actions yet."
+            emptyMessage={t('No suggested actions yet.')}
             items={suggestedActions}
             title={t('Suggested actions')}
           />

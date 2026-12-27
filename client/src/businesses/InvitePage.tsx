@@ -103,8 +103,8 @@ function InviteDetails({ preview, signedInEmail, accepting, ...actions }: Invite
 
   const intro = (
     <p className="text-sm leading-6 text-slate-700">
-      <strong>{preview.inviterName}</strong> invited <strong>{preview.email}</strong> {t('to join')}{' '}
-      <strong>{preview.businessName}</strong> as {preview.roleLabel}.
+      <strong>{preview.inviterName}</strong> {t('invited')} <strong>{preview.email}</strong>{' '}
+      {t('to join')} <strong>{preview.businessName}</strong> {t('as')} {t(preview.roleLabel)}.
     </p>
   );
 

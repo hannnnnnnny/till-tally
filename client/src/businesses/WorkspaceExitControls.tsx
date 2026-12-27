@@ -79,7 +79,7 @@ export function WorkspaceExitControls({
             'You will lose access straight away. An admin or the owner can invite you again later.',
           )}
           confirmLabel={t('Leave workspace')}
-          busyLabel="Leaving..."
+          busyLabel={t('Leaving...')}
           busy={busy}
           error={error}
           onCancel={() => setDialog(null)}
@@ -96,7 +96,7 @@ export function WorkspaceExitControls({
             'The new owner gets full control, including deleting the workspace. You will become an admin.',
           )}
           confirmLabel={t('Transfer ownership')}
-          busyLabel="Transferring..."
+          busyLabel={t('Transferring...')}
           busy={busy}
           error={error}
           canConfirm={Boolean(successorId && password)}

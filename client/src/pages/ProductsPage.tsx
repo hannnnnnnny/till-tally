@@ -335,7 +335,7 @@ function ProductRow({ product }: { product: ProductPerformanceItem }) {
       <td className="px-4 py-4">
         <div className="font-semibold text-slate-950">{formatProductCurrency(product.revenue)}</div>
         <div className="mt-1 text-xs text-slate-500">
-          {formatProductPercent(product.revenueContributionPct)} contribution
+          {formatProductPercent(product.revenueContributionPct)} {t('contribution')}
         </div>
       </td>
       <td className="px-4 py-4">
@@ -343,7 +343,7 @@ function ProductRow({ product }: { product: ProductPerformanceItem }) {
           {formatProductPercent(product.grossMarginPct)}
         </div>
         <div className="mt-1 text-xs text-slate-500">
-          {formatProductCurrency(product.grossProfit)} profit
+          {formatProductCurrency(product.grossProfit)} {t('profit')}
         </div>
       </td>
       <td className="px-4 py-4">

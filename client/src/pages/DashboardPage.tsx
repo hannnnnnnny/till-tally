@@ -277,7 +277,7 @@ export function DashboardPage() {
                 businessStatus={businessStatus}
                 status={status}
                 error={error}
-                emptyMessage="Select a business to view sales movement."
+                emptyMessage={t('Select a business to view sales movement.')}
               >
                 <Suspense fallback={<DashboardChartSkeleton />}>
                   {dashboardData && <SalesTrendChart data={dashboardData.salesTrend} />}
@@ -321,7 +321,7 @@ export function DashboardPage() {
               businessStatus={businessStatus}
               status={status}
               error={error}
-              emptyMessage="Select a business to view channel contribution."
+              emptyMessage={t('Select a business to view channel contribution.')}
             >
               <Suspense fallback={<DashboardChartSkeleton />}>
                 {dashboardData && <ChannelPieChart data={dashboardData.channelBreakdown} />}
