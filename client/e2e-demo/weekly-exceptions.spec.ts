@@ -1059,6 +1059,10 @@ test('a pending correction has week-only impact and no source change until confi
   await expect(review).toContainText('2026-06-21 · Totals for all 4 rows');
   await expect(review).toContainText('$1,120.00 → $1,120.01 (+$0.01)');
   await expect(review).toContainText('$485.00 → $650.01 (+$165.01)');
+  await review.getByText('Check changed product totals').press('Enter');
+  await expect(review.getByRole('listitem')).toHaveCount(1);
+  await expect(review.getByRole('listitem')).toContainText('RETURNS · row 3 → 3');
+  await expect(review.getByRole('listitem')).toContainText('Gross profit $115.00 → $280.01');
   await review.getByRole('button', { name: 'Cancel correction' }).press('Enter');
   expect(await sources.innerText()).toBe(original);
   await submitWeekly(page, csv.split('\n').slice(0, 4).join('\n'));

@@ -3,7 +3,7 @@ import type { ProductAssessment } from './rules';
 
 const cents = (value: number) => BigInt(Math.round(value * 100));
 
-function amounts(row: WeeklyRow) {
+export function amounts(row: WeeklyRow) {
   const refunds = cents(row.refunds);
   const sales = cents(row.sales);
   const net = sales - refunds;
