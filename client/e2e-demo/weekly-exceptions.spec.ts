@@ -1860,3 +1860,20 @@ test('growth can hide a steady-margin loss until a confirmed correction', async 
   await expect(loss).toHaveCount(0);
   await expect(page.getByRole('textbox', { name: 'Weekly summary' })).toHaveCount(0);
 });
+
+test('a dated zero with unknown lead time has a record check but no invented gap', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = (await readFile(sample, 'utf8')).replace('166,40,2026-06-21,7', '166,0,2026-06-21,');
+  await submitWeekly(page, csv);
+  const count = page.getByRole('button', { name: /STOCK · 0 on hand on 2026-06-21/ });
+  await count.press('Enter');
+  const evidence = page.getByRole('region', { name: 'STOCK evidence' });
+  await expect(evidence).toContainText('missing supplier lead time');
+  await expect(evidence).not.toContainText('Estimated gap');
+  await submitWeekly(page, csv.replace('166,0,2026-06-21', '166,0,2026-06-20'));
+  await page.getByRole('button', { name: /Confirm replacement/ }).press('Enter');
+  await expect(count).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Back to weekly brief' })).toHaveCount(0);
+});

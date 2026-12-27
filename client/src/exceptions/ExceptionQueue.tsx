@@ -1,7 +1,7 @@
 import { rateText } from './rates';
 import { coverDays, leadDays } from './briefText';
 import { ChevronDown } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WeeklyBrief } from './WeeklyBrief';
 import { ExceptionEvidence } from './ExceptionEvidence';
 import type { WeeklyRow } from './weekly';
@@ -74,6 +74,10 @@ function WeeklyReview({
     }));
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const [origin, setOrigin] = useState<HTMLButtonElement | null>(null);
+  // A correction may remove a shortcut while the SKU still has another finding.
+  useEffect(() => {
+    if (origin && !origin.isConnected) setOrigin(null);
+  }, [origin, assessments]);
   function returnToBrief() {
     setSelected(null);
     setOrigin(null);
