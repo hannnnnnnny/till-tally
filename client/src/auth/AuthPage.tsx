@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router-dom';
@@ -40,7 +41,7 @@ export function AuthPage() {
     try {
       await signIn(mode, values);
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Something went wrong');
+      setSubmitError(error instanceof Error ? error.message : t('Something went wrong'));
     } finally {
       setIsSubmitting(false);
     }
@@ -52,11 +53,11 @@ export function AuthPage() {
         <div className="mb-6 text-center">
           <h1 className="text-3xl font-bold text-slate-900">TillTally</h1>
           <p className="mt-2 text-sm text-slate-600">
-            {mode === 'login' ? 'Sign in to your dashboard' : 'Create your account'}
+            {mode === 'login' ? t('Sign in to your dashboard') : t('Create your account')}
           </p>
           {demoInfo ? (
             <p className="mt-2 rounded-md bg-blue-50 px-3 py-2 text-xs leading-5 text-blue-900">
-              Demo workspace credentials are pre-filled — just press Sign in.
+              {t('Demo workspace credentials are pre-filled — just press Sign in.')}
             </p>
           ) : null}
         </div>
@@ -69,7 +70,7 @@ export function AuthPage() {
               mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
             }`}
           >
-            Login
+            {t('Login')}
           </button>
 
           <button
@@ -79,7 +80,7 @@ export function AuthPage() {
               mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
             }`}
           >
-            Register
+            {t('Register')}
           </button>
         </div>
 
@@ -91,7 +92,7 @@ export function AuthPage() {
 
         {submitError && (
           <InlineNotice tone="error" className="mb-4">
-            {submitError}
+            {t(submitError)}
           </InlineNotice>
         )}
 
@@ -99,7 +100,7 @@ export function AuthPage() {
           {mode === 'register' && (
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-slate-700">
-                Name
+                {t('Name')}
               </label>
               <input
                 id="name"
@@ -107,10 +108,10 @@ export function AuthPage() {
                 autoComplete="name"
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                 {...register('name', {
-                  required: mode === 'register' ? 'Name is required' : false,
+                  required: mode === 'register' ? t('Name is required') : false,
                   maxLength: {
                     value: 120,
-                    message: 'Name must be 120 characters or less',
+                    message: t('Name must be 120 characters or less'),
                   },
                 })}
               />
@@ -120,7 +121,7 @@ export function AuthPage() {
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-              Email
+              {t('Email')}
             </label>
             <input
               id="email"
@@ -128,10 +129,10 @@ export function AuthPage() {
               autoComplete="email"
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
               {...register('email', {
-                required: 'Email is required',
+                required: t('Email is required'),
                 pattern: {
                   value: /^\S+@\S+\.\S+$/,
-                  message: 'Enter a valid email',
+                  message: t('Enter a valid email'),
                 },
               })}
             />
@@ -140,7 +141,7 @@ export function AuthPage() {
 
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-              Password
+              {t('Password')}
             </label>
             <input
               id="password"
@@ -148,12 +149,12 @@ export function AuthPage() {
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
               {...register('password', {
-                required: 'Password is required',
+                required: t('Password is required'),
                 minLength:
                   mode === 'register'
                     ? {
                         value: 10,
-                        message: 'Use at least 10 characters. A short phrase works well.',
+                        message: t('Use at least 10 characters. A short phrase works well.'),
                       }
                     : undefined,
               })}
@@ -167,7 +168,7 @@ export function AuthPage() {
                   to="/forgot-password"
                   className="font-medium text-blue-700 underline-offset-2 hover:underline"
                 >
-                  Forgot your password?
+                  {t('Forgot your password?')}
                 </Link>
               </p>
             )}
@@ -180,29 +181,29 @@ export function AuthPage() {
           >
             {isSubmitting
               ? mode === 'login'
-                ? 'Signing in...'
-                : 'Creating account...'
+                ? t('Signing in...')
+                : t('Creating account...')
               : mode === 'login'
-                ? 'Sign in'
-                : 'Create account'}
+                ? t('Sign in')
+                : t('Create account')}
           </button>
         </form>
 
         {mode === 'register' && (
           <p className="mt-4 text-center text-xs leading-5 text-slate-600">
-            By creating an account you agree to the{' '}
+            {t('By creating an account you agree to the')}{' '}
             <Link
               to="/terms"
               className="font-medium text-blue-700 underline-offset-2 hover:underline"
             >
-              Terms of service
+              {t('Terms of service')}
             </Link>{' '}
-            and{' '}
+            {t('and')}{' '}
             <Link
               to="/privacy"
               className="font-medium text-blue-700 underline-offset-2 hover:underline"
             >
-              Privacy policy
+              {t('Privacy policy')}
             </Link>
             .
           </p>

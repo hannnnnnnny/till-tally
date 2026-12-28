@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { type ReactNode } from 'react';
 import {
   createSkeletonItems,
@@ -117,7 +118,7 @@ export function MetricSkeletonGrid({
   gridClassName,
 }: MetricSkeletonGridProps) {
   return (
-    <div className={gridClassName} role="status" aria-label="Loading metrics">
+    <div className={gridClassName} role="status" aria-label={t('Loading metrics')}>
       {createSkeletonItems(count).map((index) => (
         <div
           key={index}

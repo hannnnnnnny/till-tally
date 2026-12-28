@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
@@ -27,26 +28,26 @@ export function ResetPasswordPage() {
       await resetPassword(token, password);
       setDone(true);
     } catch (resetError) {
-      setError(resetError instanceof Error ? resetError.message : 'Something went wrong');
+      setError(resetError instanceof Error ? resetError.message : t('Something went wrong'));
     }
   }
 
   const footer = (
     <Link to={done ? '/auth' : '/forgot-password'} className={authLinkClass}>
-      {done ? 'Sign in with your new password' : 'Request a new link'}
+      {done ? t('Sign in with your new password') : t('Request a new link')}
     </Link>
   );
 
   return (
-    <AuthCard title="Choose a new password" footer={footer}>
+    <AuthCard title={t('Choose a new password')} footer={footer}>
       {!token && (
         <InlineNotice tone="error">
-          This reset link is incomplete or has expired. Request a new one below.
+          {t('This reset link is incomplete or has expired. Request a new one below.')}
         </InlineNotice>
       )}
       {done && (
         <InlineNotice tone="success">
-          Your password has been changed and you were signed out on every device.
+          {t('Your password has been changed and you were signed out on every device.')}
         </InlineNotice>
       )}
       {token && !done && (
@@ -54,24 +55,24 @@ export function ResetPasswordPage() {
           {error && <InlineNotice tone="error">{error}</InlineNotice>}
           <PasswordField
             id="password"
-            label="New password"
-            hint="At least 10 characters. A short phrase of unrelated words works well."
+            label={t('New password')}
+            hint={t('At least 10 characters. A short phrase of unrelated words works well.')}
             error={errors.password?.message}
             inputProps={register('password', {
-              required: 'Choose a new password',
-              minLength: { value: 10, message: 'Use at least 10 characters' },
+              required: t('Choose a new password'),
+              minLength: { value: 10, message: t('Use at least 10 characters') },
             })}
           />
           <PasswordField
             id="confirmPassword"
-            label="Confirm new password"
+            label={t('Confirm new password')}
             error={errors.confirmPassword?.message}
             inputProps={register('confirmPassword', {
-              validate: (value) => value === getValues('password') || 'Passwords do not match',
+              validate: (value) => value === getValues('password') || t('Passwords do not match'),
             })}
           />
           <button type="submit" disabled={isSubmitting} className={authButtonClass}>
-            {isSubmitting ? 'Saving...' : 'Save new password'}
+            {isSubmitting ? t('Saving...') : t('Save new password')}
           </button>
         </form>
       )}

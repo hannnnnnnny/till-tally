@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+import { dateFormatterForLanguage } from '../i18n';
 import {
   type AnalyticsChartType,
   type AnalyticsDimensionId,
@@ -67,28 +69,31 @@ const compactNumberFormatter = new Intl.NumberFormat('en-NZ', {
   notation: 'compact',
   maximumFractionDigits: 1,
 });
-const dayMonthFormatter = new Intl.DateTimeFormat('en-NZ', {
+const dayMonthFormatter = dateFormatterForLanguage('en-NZ', {
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
 });
-const dayMonthYearFormatter = new Intl.DateTimeFormat('en-NZ', {
+const dayMonthYearFormatter = dateFormatterForLanguage('en-NZ', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
 });
-const monthYearFormatter = new Intl.DateTimeFormat('en-NZ', {
+const monthYearFormatter = dateFormatterForLanguage('en-NZ', {
   month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
 });
-const executionTimeFormatters = new Map<AnalyticsTimezone, Intl.DateTimeFormat>();
+const executionTimeFormatters = new Map<
+  AnalyticsTimezone,
+  ReturnType<typeof dateFormatterForLanguage>
+>();
 
-function executionTimeFormatter(timezone: AnalyticsTimezone): Intl.DateTimeFormat {
+function executionTimeFormatter(timezone: AnalyticsTimezone) {
   let formatter = executionTimeFormatters.get(timezone);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat('en-NZ', {
+    formatter = dateFormatterForLanguage('en-NZ', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -132,26 +137,30 @@ export function getVisualizationOptions(result: AnalyticsExecutionResult): Visua
       'line',
       hasOneDimension && isTemporal && hasChartData,
       hasOneDimension && isTemporal
-        ? 'Line charts need a dimension column, series metadata, and numeric values.'
-        : 'Line charts need one day, week, or month grouping.',
+        ? t('Line charts need a dimension column, series metadata, and numeric values.')
+        : t('Line charts need one day, week, or month grouping.'),
     ),
     createOption(
       'bar',
       hasOneDimension && hasChartData && barHasReadableRowCount,
       !hasOneDimension
-        ? 'Bar charts need exactly one grouping.'
+        ? t('Bar charts need exactly one grouping.')
         : !hasChartData
-          ? 'Bar charts need a dimension column, series metadata, and numeric values.'
-          : 'Bar charts are limited to 20 rows or fewer. Use the data table for dense results.',
+          ? t('Bar charts need a dimension column, series metadata, and numeric values.')
+          : t('Bar charts are limited to 20 rows or fewer. Use the data table for dense results.'),
     ),
     createOption(
       'donut',
       hasOneDimension && !isTemporal && donutHasReadableRowCount && hasChartData && hasDonutMetric,
       !hasOneDimension || isTemporal
-        ? 'Donut charts need one category grouping.'
+        ? t('Donut charts need one category grouping.')
         : !donutHasReadableRowCount
-          ? 'Donut charts are limited to 12 rows or fewer. Use a bar chart or table for this result.'
-          : 'Donut charts need a summable metric with complete, non-negative values and a positive total.',
+          ? t(
+              'Donut charts are limited to 12 rows or fewer. Use a bar chart or table for this result.',
+            )
+          : t(
+              'Donut charts need a summable metric with complete, non-negative values and a positive total.',
+            ),
     ),
     createOption('table', true, null),
   ];
@@ -218,7 +227,7 @@ export function formatAnalyticsValue(
   unit: string | null,
 ): string {
   if (value === null || value === undefined) {
-    return 'Unavailable';
+    return t('Unavailable');
   }
 
   if (typeof value !== 'number') {
@@ -263,13 +272,13 @@ export function formatAnalyticsDateRange(dateRange: AnalyticsPlan['dateRange']):
   const sameYear = from.getUTCFullYear() === to.getUTCFullYear();
   const fromLabel = formatDate(from, !sameYear);
   const toLabel = formatDate(to, true);
-  return `${fromLabel} to ${toLabel}`;
+  return `${fromLabel}${t(' to ')}${toLabel}`;
 }
 
 export function formatAnalyticsExecutionTime(value: string, timezone: AnalyticsTimezone): string {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) {
-    return 'Unknown';
+    return t('Unknown');
   }
 
   return executionTimeFormatter(timezone).format(parsed);
@@ -277,15 +286,15 @@ export function formatAnalyticsExecutionTime(value: string, timezone: AnalyticsT
 
 export function describeAnalyticsGrouping(dimensions: AnalyticsDimensionId[]): string {
   if (dimensions.length === 0) {
-    return 'Overall total';
+    return t('Overall total');
   }
 
-  return dimensions.map(getDimensionLabel).join(' then ');
+  return dimensions.map(getDimensionLabel).join(t(' then '));
 }
 
 export function describeAnalyticsFilters(filters: AnalyticsFilter[]): string {
   if (filters.length === 0) {
-    return 'No filters';
+    return t('No filters');
   }
 
   return filters.map(describeFilter).join('; ');
@@ -293,7 +302,7 @@ export function describeAnalyticsFilters(filters: AnalyticsFilter[]): string {
 
 export function describeAnalyticsSort(sort: AnalyticsPlan['sort']): string {
   if (sort.length === 0) {
-    return 'Default order';
+    return t('Default order');
   }
 
   return sort
@@ -302,13 +311,13 @@ export function describeAnalyticsSort(sort: AnalyticsPlan['sort']): string {
 
       if (isDimensionField(field)) {
         if (isTemporalDimension(field)) {
-          return `${label}, ${direction === 'desc' ? 'newest first' : 'earliest first'}`;
+          return `${label}, ${direction === 'desc' ? t('newest first') : t('earliest first')}`;
         }
 
-        return `${label}, ${direction === 'desc' ? 'Z to A' : 'A to Z'}`;
+        return `${label}, ${direction === 'desc' ? t('Z to A') : t('A to Z')}`;
       }
 
-      return `${label}, ${direction === 'desc' ? 'highest first' : 'lowest first'}`;
+      return `${label}, ${direction === 'desc' ? t('highest first') : t('lowest first')}`;
     })
     .join('; ');
 }
@@ -367,7 +376,7 @@ function createOption(
 ): VisualizationOption {
   return {
     type,
-    label: VIEW_LABELS[type],
+    label: t(VIEW_LABELS[type]),
     compatible,
     reason: compatible ? null : reason,
   };
@@ -378,7 +387,7 @@ function createCategoryLabel(
   row: Record<string, string | number | null>,
 ): string {
   if (dimensions.length === 0) {
-    return 'Total';
+    return t('Total');
   }
 
   return dimensions
@@ -391,7 +400,7 @@ export function formatAnalyticsDimensionValue(
   dimension: AnalyticsDimensionId,
 ): string {
   if (value === null || value === undefined || value === '') {
-    return 'Unspecified';
+    return t('Unspecified');
   }
 
   if (typeof value === 'string' && isTemporalDimension(dimension)) {
@@ -408,7 +417,7 @@ export function formatAnalyticsDimensionValue(
 }
 
 function describeFilter(filter: AnalyticsFilter): string {
-  const label = FILTER_FIELD_LABELS[filter.field] ?? humanizeIdentifier(filter.field);
+  const label = t(FILTER_FIELD_LABELS[filter.field] ?? humanizeIdentifier(filter.field));
   const values = (Array.isArray(filter.value) ? filter.value : [filter.value]).map((value) =>
     humanizeValue(String(value)),
   );
@@ -417,15 +426,15 @@ function describeFilter(filter: AnalyticsFilter): string {
   switch (filter.operator) {
     case 'eq':
     case 'in':
-      return `${label} is ${joinedValues}`;
+      return `${label}${t(' is ')}${joinedValues}`;
     case 'notIn':
-      return `${label} is not ${joinedValues}`;
+      return `${label}${t(' is not ')}${joinedValues}`;
     case 'contains':
-      return `${label} contains ${joinedValues}`;
+      return `${label}${t(' contains ')}${joinedValues}`;
     case 'gte':
-      return `${label} is at least ${joinedValues}`;
+      return `${label}${t(' is at least ')}${joinedValues}`;
     case 'lte':
-      return `${label} is at most ${joinedValues}`;
+      return `${label}${t(' is at most ')}${joinedValues}`;
     default:
       return `${label} ${humanizeIdentifier(filter.operator)} ${joinedValues}`;
   }
@@ -454,10 +463,10 @@ function humanizeIdentifier(value: string): string {
 
 function joinWithOr(values: string[]): string {
   if (values.length <= 1) {
-    return values[0] ?? 'Unspecified';
+    return values[0] ?? t('Unspecified');
   }
 
-  return `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`;
+  return `${values.slice(0, -1).join(', ')}${t(' or ')}${values.at(-1)}`;
 }
 
 function capitalize(value: string): string {

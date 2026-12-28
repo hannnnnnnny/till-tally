@@ -1,3 +1,6 @@
+import { t } from '../i18n';
+import { LanguagePicker } from '../i18n/LanguagePicker';
+import { useLanguage } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { PageHeader } from '../ui/PageLayout';
@@ -9,6 +12,7 @@ import { EmailSection, PasswordSection, ProfileSection, SessionsSection } from '
 type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready' };
 
 export function SettingsPage() {
+  useLanguage();
   const { accessToken } = useAuth();
   const [profile, setProfile] = useState<AccountProfile | null>(null);
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
@@ -38,19 +42,20 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Account"
-        title="Account settings"
-        description="Your profile, sign-in email, password and devices."
+        eyebrow={t('Account')}
+        title={t('Account settings')}
+        description={t('Your profile, sign-in email, password and devices.')}
       />
+      <LanguagePicker />
       {load.status === 'loading' && (
-        <StatePanel tone="loading" minHeight="sm" message="Loading your account..." />
+        <StatePanel tone="loading" minHeight="sm" message={t('Loading your account...')} />
       )}
       {load.status === 'error' && (
         <StatePanel
           tone="error"
           minHeight="sm"
-          message={load.message}
-          action={{ label: 'Try again', onClick: () => void loadProfile() }}
+          message={t(load.message)}
+          action={{ label: t('Try again'), onClick: () => void loadProfile() }}
         />
       )}
       {load.status === 'ready' && profile && (

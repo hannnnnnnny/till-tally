@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { BookMarked, Download, RotateCcw, Save, Send, Sparkles, Square } from 'lucide-react';
 import {
   lazy,
@@ -160,7 +161,7 @@ export function AnalyticsPage() {
           return;
         }
         setSavedReportsStatus('error');
-        setSavedReportsError(getRequestError(loadError, 'Unable to load saved reports.'));
+        setSavedReportsError(getRequestError(loadError, t('Unable to load saved reports.')));
       });
 
     return () => controller.abort();
@@ -229,7 +230,7 @@ export function AnalyticsPage() {
         return;
       }
 
-      setError(getRequestError(planningError, 'Unable to interpret that question right now.'));
+      setError(getRequestError(planningError, t('Unable to interpret that question right now.')));
       setStatus('error');
     } finally {
       if (requestControllerRef.current === controller) {
@@ -291,7 +292,7 @@ export function AnalyticsPage() {
         return;
       }
 
-      setError(getRequestError(executionError, 'Unable to run this analysis right now.'));
+      setError(getRequestError(executionError, t('Unable to run this analysis right now.')));
       setStatus('error');
     } finally {
       if (requestControllerRef.current === controller) {
@@ -339,7 +340,7 @@ export function AnalyticsPage() {
     } catch (loadError) {
       if (activeBusinessIdRef.current !== requestBusinessId) return;
       setSavedReportsStatus('error');
-      setSavedReportsError(getRequestError(loadError, 'Unable to load saved reports.'));
+      setSavedReportsError(getRequestError(loadError, t('Unable to load saved reports.')));
     }
   }
 
@@ -362,7 +363,7 @@ export function AnalyticsPage() {
     if (!plan) return;
     setNameDialogMode('create');
     setNameDialogReport(null);
-    setReportName(result?.title ?? planMessage ?? 'Untitled report');
+    setReportName(result?.title ?? planMessage ?? t('Untitled report'));
     setNameDialogError(null);
   }
 
@@ -392,7 +393,7 @@ export function AnalyticsPage() {
         });
         if (!isCurrentLibraryOperation(operation)) return;
         setActiveSavedReportId(created.id);
-        setWorkspaceNotice(`Saved "${created.name}" as version 1.`);
+        setWorkspaceNotice(`${t('Saved "')}${created.name}${t('" as version 1.')}`);
       } else if (nameDialogReport) {
         const renamed = await renameSavedAnalyticsReport(
           headers,
@@ -400,7 +401,7 @@ export function AnalyticsPage() {
           reportName.trim(),
         );
         if (!isCurrentLibraryOperation(operation)) return;
-        setWorkspaceNotice(`Renamed the report to "${renamed.name}".`);
+        setWorkspaceNotice(`${t('Renamed the report to "')}${renamed.name}".`);
       }
 
       setNameDialogMode(null);
@@ -408,7 +409,7 @@ export function AnalyticsPage() {
       await reloadSavedReports(headers, operation.businessId);
     } catch (saveError) {
       if (!isCurrentLibraryOperation(operation)) return;
-      setNameDialogError(getRequestError(saveError, 'Unable to save this report.'));
+      setNameDialogError(getRequestError(saveError, t('Unable to save this report.')));
     } finally {
       if (libraryOperationRef.current === operation.id) setLibraryBusy(false);
     }
@@ -419,7 +420,7 @@ export function AnalyticsPage() {
     if (!savedPlan) return;
     setPlan(savedPlan);
     setPlanSource(report.latestVersion?.source ?? 'local');
-    setPlanMessage(`Loaded ${report.name}, version ${report.currentVersion}.`);
+    setPlanMessage(`${t('Loaded ')}${report.name}${t(', version ')}${report.currentVersion}.`);
     setStatus('ready');
     setPrompt('');
     setPromptError(null);
@@ -428,7 +429,9 @@ export function AnalyticsPage() {
     setIsRefining(false);
     setActiveSavedReportId(report.id);
     setSavedReportsOpen(false);
-    setWorkspaceNotice(`Loaded "${report.name}". Review the plan before running it.`);
+    setWorkspaceNotice(
+      `${t('Loaded "')}${report.name}${t('". Review the plan before running it.')}`,
+    );
   }
 
   async function duplicateReport(report: SavedAnalyticsReport): Promise<void> {
@@ -440,11 +443,11 @@ export function AnalyticsPage() {
     try {
       const duplicate = await duplicateSavedAnalyticsReport(headers, report.id);
       if (!isCurrentLibraryOperation(operation)) return;
-      setWorkspaceNotice(`Created "${duplicate.name}".`);
+      setWorkspaceNotice(`${t('Created "')}${duplicate.name}".`);
       await reloadSavedReports(headers, operation.businessId);
     } catch (duplicateError) {
       if (!isCurrentLibraryOperation(operation)) return;
-      setSavedReportsError(getRequestError(duplicateError, 'Unable to duplicate this report.'));
+      setSavedReportsError(getRequestError(duplicateError, t('Unable to duplicate this report.')));
       setSavedReportsStatus('error');
     } finally {
       if (libraryOperationRef.current === operation.id) setLibraryBusy(false);
@@ -463,11 +466,11 @@ export function AnalyticsPage() {
       if (!isCurrentLibraryOperation(operation)) return;
       if (activeSavedReportId === report.id) setActiveSavedReportId(null);
       setDeleteDialogReport(null);
-      setWorkspaceNotice(`Deleted "${report.name}".`);
+      setWorkspaceNotice(`${t('Deleted "')}${report.name}".`);
       await reloadSavedReports(headers, operation.businessId);
     } catch (deleteError) {
       if (!isCurrentLibraryOperation(operation)) return;
-      setDeleteDialogError(getRequestError(deleteError, 'Unable to delete this report.'));
+      setDeleteDialogError(getRequestError(deleteError, t('Unable to delete this report.')));
     } finally {
       if (libraryOperationRef.current === operation.id) setLibraryBusy(false);
     }
@@ -484,11 +487,13 @@ export function AnalyticsPage() {
         source: planSource,
       });
       if (!isCurrentLibraryOperation(operation)) return;
-      setWorkspaceNotice(`Saved version ${saved.currentVersion} of "${saved.name}".`);
+      setWorkspaceNotice(
+        `${t('Saved version ')}${saved.currentVersion}${t(' of "')}${saved.name}".`,
+      );
       await reloadSavedReports(headers, operation.businessId);
     } catch (saveError) {
       if (!isCurrentLibraryOperation(operation)) return;
-      setError(getRequestError(saveError, 'Unable to save a new report version.'));
+      setError(getRequestError(saveError, t('Unable to save a new report version.')));
     } finally {
       if (libraryOperationRef.current === operation.id) setLibraryBusy(false);
     }
@@ -498,7 +503,9 @@ export function AnalyticsPage() {
     setIsRefining(true);
     setPrompt('');
     setPromptError(null);
-    setWorkspaceNotice('Describe only what you want to change. The current plan stays in context.');
+    setWorkspaceNotice(
+      t('Describe only what you want to change. The current plan stays in context.'),
+    );
     window.setTimeout(() => promptRef.current?.focus(), 0);
   }
 
@@ -532,12 +539,12 @@ export function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Guided analytics"
-        title="Ask TillTally"
+        eyebrow={t('Guided analytics')}
+        title={t('Ask TillTally')}
         description={
           activeBusiness
-            ? `Turn a question about ${activeBusiness.name} into a reviewable, read-only analysis.`
-            : 'Select a business before asking a question.'
+            ? `${t('Turn a question about ')}${activeBusiness.name}${t(' into a reviewable, read-only analysis.')}`
+            : t('Select a business before asking a question.')
         }
         actions={
           activeBusinessHeaders && (
@@ -549,7 +556,7 @@ export function AnalyticsPage() {
                 className={getActionClassName('secondary')}
               >
                 <BookMarked aria-hidden="true" className="h-4 w-4" />
-                Saved reports
+                {t('Saved reports')}
                 {savedReports.length > 0 && (
                   <span className="tabular-nums text-slate-500">{savedReports.length}</span>
                 )}
@@ -562,7 +569,7 @@ export function AnalyticsPage() {
                   className={getActionClassName('secondary')}
                 >
                   <RotateCcw aria-hidden="true" className="h-4 w-4" />
-                  New question
+                  {t('New question')}
                 </button>
               )}
             </div>
@@ -573,8 +580,8 @@ export function AnalyticsPage() {
       {businessStatus !== 'loading' && !activeBusinessHeaders && (
         <StatePanel
           minHeight="lg"
-          title="Select a business first"
-          message="Ask TillTally keeps every question and result inside the active business."
+          title={t('Select a business first')}
+          message={t('Ask TillTally keeps every question and result inside the active business.')}
         />
       )}
 
@@ -608,21 +615,23 @@ export function AnalyticsPage() {
           <section className="self-start overflow-hidden rounded-lg bg-slate-950 text-white shadow-[0_12px_28px_rgba(15,23,42,0.16)] xl:sticky xl:top-20">
             <div className="border-b border-white/10 px-4 py-4 sm:px-5">
               <p className="text-xs font-semibold uppercase text-blue-300">
-                {isRefining ? 'Refinement' : 'Question'}
+                {isRefining ? t('Refinement') : t('Question')}
               </p>
               <h3 className="mt-1 text-lg font-bold">
-                {isRefining ? 'What should change?' : 'What do you want to understand?'}
+                {isRefining ? t('What should change?') : t('What do you want to understand?')}
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-300">
                 {isRefining
-                  ? 'The validated current plan remains in context. Describe only the adjustment.'
-                  : 'Ask about revenue, margin, orders, products, channels, or inventory risk.'}
+                  ? t(
+                      'The validated current plan remains in context. Describe only the adjustment.',
+                    )
+                  : t('Ask about revenue, margin, orders, products, channels, or inventory risk.')}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="px-4 py-5 sm:px-5">
               <label htmlFor="analytics-question" className="sr-only">
-                Business analytics question
+                {t('Business analytics question')}
               </label>
               <textarea
                 ref={promptRef}
@@ -637,13 +646,13 @@ export function AnalyticsPage() {
                 minLength={3}
                 maxLength={500}
                 rows={5}
-                placeholder="For example: Compare revenue by channel this month"
+                placeholder={t('For example: Compare revenue by channel this month')}
                 aria-describedby="analytics-question-help analytics-question-count"
                 aria-invalid={promptError !== null}
                 className="min-h-32 w-full resize-y rounded-md border border-slate-700 bg-slate-900 px-3 py-3 text-base leading-6 text-white outline-none placeholder:text-slate-500 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-70"
               />
               <div className="mt-2 flex items-start justify-between gap-3 text-xs text-slate-400">
-                <span id="analytics-question-help">Ctrl or Command + Enter to submit</span>
+                <span id="analytics-question-help">{t('Ctrl or Command + Enter to submit')}</span>
                 <span id="analytics-question-count" className="shrink-0 tabular-nums">
                   {prompt.length}/500
                 </span>
@@ -663,10 +672,10 @@ export function AnalyticsPage() {
                 >
                   <Send aria-hidden="true" className="h-4 w-4" />
                   {status === 'planning'
-                    ? 'Interpreting...'
+                    ? t('Interpreting...')
                     : isRefining
-                      ? 'Review refinement'
-                      : 'Review question'}
+                      ? t('Review refinement')
+                      : t('Review question')}
                 </button>
                 {isBusy && (
                   <button
@@ -675,7 +684,7 @@ export function AnalyticsPage() {
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-slate-700 px-3 text-sm font-semibold text-slate-200 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                   >
                     <Square aria-hidden="true" className="h-3.5 w-3.5" />
-                    Cancel
+                    {t('Cancel')}
                   </button>
                 )}
               </div>
@@ -683,7 +692,9 @@ export function AnalyticsPage() {
 
             {!isRefining && (
               <div className="border-t border-white/10 px-4 py-4 sm:px-5">
-                <p className="text-xs font-semibold uppercase text-slate-400">Try an example</p>
+                <p className="text-xs font-semibold uppercase text-slate-400">
+                  {t('Try an example')}
+                </p>
                 <div className="mt-2 grid gap-2">
                   {examplePrompts.map((example) => (
                     <button
@@ -693,7 +704,7 @@ export function AnalyticsPage() {
                       disabled={isBusy}
                       className="min-h-11 rounded-md border border-slate-800 bg-slate-900 px-3 py-2 text-left text-sm font-medium leading-5 text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {example}
+                      {t(example)}
                     </button>
                   ))}
                 </div>
@@ -701,12 +712,14 @@ export function AnalyticsPage() {
             )}
           </section>
 
-          <section aria-label="Analysis review" className="min-w-0">
+          <section aria-label={t('Analysis review')} className="min-w-0">
             {status === 'idle' && (
               <StatePanel
                 minHeight="lg"
-                title="Your plan will appear here"
-                message="TillTally interprets the question into bounded metrics, groupings, dates, filters, and a chart choice for you to review."
+                title={t('Your plan will appear here')}
+                message={t(
+                  'TillTally interprets the question into bounded metrics, groupings, dates, filters, and a chart choice for you to review.',
+                )}
               />
             )}
 
@@ -715,16 +728,16 @@ export function AnalyticsPage() {
             {(status === 'clarification' || status === 'unsupported') && (
               <GuidanceState
                 status={status}
-                message={guidance ?? 'Try rephrasing the question.'}
+                message={guidance ?? t('Try rephrasing the question.')}
                 examples={guidanceExamples}
                 onChoose={chooseExample}
               />
             )}
 
             {status === 'error' && (
-              <InlineNotice tone="error" action={{ label: 'Retry', onClick: retry }}>
-                <p className="font-semibold">Ask TillTally could not complete the request</p>
-                <p className="mt-1">{error ?? 'Please try again.'}</p>
+              <InlineNotice tone="error" action={{ label: t('Retry'), onClick: retry }}>
+                <p className="font-semibold">{t('Ask TillTally could not complete the request')}</p>
+                <p className="mt-1">{error ?? t('Please try again.')}</p>
               </InlineNotice>
             )}
 
@@ -753,9 +766,9 @@ export function AnalyticsPage() {
               <InlineNotice
                 tone="loading"
                 className="mt-4"
-                action={{ label: 'Cancel', onClick: cancelRequest }}
+                action={{ label: t('Cancel'), onClick: cancelRequest }}
               >
-                Validating and running this read-only analysis...
+                {t('Validating and running this read-only analysis...')}
               </InlineNotice>
             )}
 
@@ -769,7 +782,7 @@ export function AnalyticsPage() {
                     className={getActionClassName('secondary')}
                   >
                     <Sparkles aria-hidden="true" className="h-4 w-4" />
-                    Refine report
+                    {t('Refine report')}
                   </button>
                   {!canSave ? null : activeSavedReportId ? (
                     <button
@@ -779,7 +792,7 @@ export function AnalyticsPage() {
                       className={getActionClassName('primary')}
                     >
                       <Save aria-hidden="true" className="h-4 w-4" />
-                      Save new version
+                      {t('Save new version')}
                     </button>
                   ) : (
                     <button
@@ -789,24 +802,24 @@ export function AnalyticsPage() {
                       className={getActionClassName('primary')}
                     >
                       <Save aria-hidden="true" className="h-4 w-4" />
-                      Save report
+                      {t('Save report')}
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() =>
                       downloadAnalyticsCsv(result, {
-                        businessName: activeBusiness?.name ?? 'TillTally business',
+                        businessName: activeBusiness?.name ?? t('TillTally business'),
                         reportName: result.title,
                       })
                     }
                     className={getActionClassName('secondary')}
                   >
                     <Download aria-hidden="true" className="h-4 w-4" />
-                    Export CSV
+                    {t('Export CSV')}
                   </button>
                   <p className="text-xs leading-5 text-slate-500 sm:ml-auto">
-                    Export matches the exact table below.
+                    {t('Export matches the exact table below.')}
                   </p>
                 </div>
                 <Suspense
@@ -814,8 +827,8 @@ export function AnalyticsPage() {
                     <StatePanel
                       className="mt-4"
                       minHeight="sm"
-                      title="Preparing visualizations"
-                      message="Building the interactive chart and exact-value table."
+                      title={t('Preparing visualizations')}
+                      message={t('Building the interactive chart and exact-value table.')}
                     />
                   }
                 >
@@ -829,13 +842,13 @@ export function AnalyticsPage() {
 
       <SavedReportNameDialog
         open={nameDialogMode !== null}
-        title={nameDialogMode === 'rename' ? 'Rename saved report' : 'Save this report'}
+        title={nameDialogMode === 'rename' ? t('Rename saved report') : t('Save this report')}
         description={
           nameDialogMode === 'rename'
-            ? 'The report identity and version history stay unchanged.'
-            : 'TillTally saves the validated plan, not executable code or an arbitrary prompt.'
+            ? t('The report identity and version history stay unchanged.')
+            : t('TillTally saves the validated plan, not executable code or an arbitrary prompt.')
         }
-        submitLabel={nameDialogMode === 'rename' ? 'Rename report' : 'Save report'}
+        submitLabel={nameDialogMode === 'rename' ? t('Rename report') : t('Save report')}
         value={reportName}
         busy={libraryBusy}
         error={nameDialogError}
@@ -869,7 +882,7 @@ export function AnalyticsPage() {
 function PlanningState() {
   return (
     <div
-      aria-label="Interpreting question"
+      aria-label={t('Interpreting question')}
       className="rounded-lg border border-slate-200 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
     >
       <div className="h-3 w-28 animate-pulse rounded bg-blue-100" />
@@ -898,11 +911,13 @@ function GuidanceState({
     <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] sm:p-6">
       <p className="text-xs font-semibold uppercase text-amber-700">
         {status === 'clarification'
-          ? 'A little more detail needed'
-          : 'Question outside current scope'}
+          ? t('A little more detail needed')
+          : t('Question outside current scope')}
       </p>
       <h3 className="mt-1 text-xl font-bold text-slate-950">
-        {status === 'clarification' ? 'Clarify the business question' : 'Try a supported analysis'}
+        {status === 'clarification'
+          ? t('Clarify the business question')
+          : t('Try a supported analysis')}
       </h3>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{message}</p>
       {examples.length > 0 && (
@@ -914,7 +929,7 @@ function GuidanceState({
               onClick={() => onChoose(example)}
               className="min-h-11 rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
-              {example}
+              {t(example)}
             </button>
           ))}
         </div>
@@ -925,11 +940,11 @@ function GuidanceState({
 
 function validatePrompt(question: string): string | null {
   if (question.length < 3) {
-    return 'Enter a question with at least 3 characters.';
+    return t('Enter a question with at least 3 characters.');
   }
 
   if (question.length > 500) {
-    return 'Keep the question to 500 characters or fewer.';
+    return t('Keep the question to 500 characters or fewer.');
   }
 
   return null;

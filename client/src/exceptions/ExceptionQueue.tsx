@@ -1,3 +1,4 @@
+import { currentLanguage, t } from '../i18n';
 import { rateText } from './rates';
 import { coverDays, leadDays } from './briefText';
 import { ChevronDown } from 'lucide-react';
@@ -20,15 +21,15 @@ const accent: Record<Severity, string> = {
 };
 
 function ruleName(f: ProductAssessment['findings'][number]) {
-  if (f.severity !== 'insufficient_data') return f.rule;
-  if (f.rule === 'Returns spike') return 'Return rate';
-  if (f.rule === 'Gross margin decline') return 'Gross margin';
-  return f.rule;
+  if (f.severity !== 'insufficient_data') return t(f.rule);
+  if (f.rule === 'Returns spike') return t('Return rate');
+  if (f.rule === 'Gross margin decline') return t('Gross margin');
+  return t(f.rule);
 }
 function findingSummary(item: ProductAssessment, first: ProductAssessment['findings'][number]) {
   const { rates, cover } = first;
   if (cover !== undefined && item.current?.lead)
-    return coverDays(cover) + ' est. cover / ' + leadDays(item.current.lead) + ' lead';
+    return coverDays(cover) + t(' est. cover / ') + leadDays(item.current.lead) + t(' lead');
   if (rates)
     return (
       rateText(rates.prior) + ' → ' + rateText(rates.current) + ' · ' + rateText(rates.change, true)
@@ -42,8 +43,10 @@ function additionalFindings(
   return (['yellow', 'insufficient_data'] as const)
     .flatMap((severity) => {
       const count = item.findings.filter((f) => f !== primary && f.severity === severity).length;
-      const name = severity === 'yellow' ? 'warning' : 'gap';
-      return count ? [count + ' ' + name + (count === 1 ? '' : 's')] : [];
+      const name = severity === 'yellow' ? t('warning') : t('gap');
+      return count
+        ? [count + ' ' + name + (count === 1 || currentLanguage() !== 'en' ? '' : 's')]
+        : [];
     })
     .join(' · ');
 }
@@ -98,25 +101,31 @@ function WeeklyReview({
   const counts = groups
     .map(({ severity, items }) => {
       const kind =
-        severity === 'red' ? 'Stock risk' : severity === 'yellow' ? 'Warnings' : 'Data gaps';
+        severity === 'red'
+          ? t('Stock risk')
+          : severity === 'yellow'
+            ? t('Warnings')
+            : t('Data gaps');
       return kind + ' ' + items.length;
     })
     .join(' · ');
   return (
     <>
       <WeeklyBrief latestWeek={latestWeek} assessments={assessments} openEvidence={openEvidence} />
-      <section aria-label="Prioritized exceptions" className="space-y-3 text-sm">
+      <section aria-label={t('Prioritized exceptions')} className="space-y-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">
-          <h2 className="text-lg font-semibold tracking-tight text-slate-900">Exceptions</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900">{t('Exceptions')}</h2>
           {assessments.length === 0 ? (
-            <p>No weekly observations available.</p>
+            <p>{t('No weekly observations available.')}</p>
           ) : count === 0 ? (
             <p>
-              Week ending {assessments[0].week} · No alerts or data gaps among assessed products.
+              {t('Week ending')} {assessments[0].week}{' '}
+              {t('· No alerts or data gaps among assessed products.')}
             </p>
           ) : (
             <p>
-              By top priority · {count} {count === 1 ? 'product' : 'products'} · {counts}
+              {t('By top priority ·')} {count} {count === 1 ? t('product') : t('products')} ·{' '}
+              {counts}
             </p>
           )}
         </div>
@@ -156,7 +165,7 @@ function WeeklyReview({
                           )}
                           {extra && (
                             <span className="block text-xs font-medium text-slate-600">
-                              Also · {extra}
+                              {t('Also ·')} {extra}
                             </span>
                           )}
                         </span>
@@ -166,7 +175,7 @@ function WeeklyReview({
                             accent[s]
                           }
                         >
-                          {label[s]}
+                          {t(label[s])}
                         </span>
                         <ChevronDown
                           size={16}
@@ -184,7 +193,7 @@ function WeeklyReview({
                               className="py-2 font-semibold text-blue-700 underline"
                               onClick={returnToBrief}
                             >
-                              Back to weekly brief
+                              {t('Back to weekly brief')}
                             </button>
                           )}
                           <ExceptionEvidence assessment={a} historical={a.week !== latestWeek} />

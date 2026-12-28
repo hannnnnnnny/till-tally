@@ -1,3 +1,4 @@
+import { message, t } from '../i18n';
 import { rateComparison, type RateComparison } from './rates';
 import { sourceLabel, type WeeklyRow } from './weekly';
 
@@ -29,7 +30,7 @@ export const priority: Severity[] = ['red', 'yellow', 'insufficient_data', 'norm
 function missing(
   rule: string,
   reason: string,
-  action = 'Check the weekly file for this SKU.',
+  action = t('Check the weekly file for this SKU.'),
 ): Finding {
   return {
     rule,
@@ -52,14 +53,14 @@ export function gapLabel(gap: NonNullable<Finding['shortfall']>) {
     .replace(/0+$/, '');
   const duration =
     numerator * 100n < shipped
-      ? '<0.01 days'
+      ? t('<0.01 days')
       : days.toLocaleString('en-US') +
         (fraction ? '.' + fraction : '') +
-        (hundredths === 100n ? ' day' : ' days');
-  if (numerator > BigInt(Number.MAX_SAFE_INTEGER)) return duration + ' short';
+        (hundredths === 100n ? t(' day') : t(' days'));
+  if (numerator > BigInt(Number.MAX_SAFE_INTEGER)) return duration + t(' short');
   const tenths = (numerator * 10n + 3n) / 7n;
   const units = (tenths / 10n).toLocaleString('en-US') + (tenths % 10n ? '.' + (tenths % 10n) : '');
-  return duration + ' short · ' + units + (tenths === 10n ? ' unit' : ' units');
+  return duration + t(' short · ') + units + (tenths === 10n ? t(' unit') : t(' units'));
 }
 export function coverEstimate(value: number) {
   return value > 0 && value < 0.01 ? '<0.01' : String(Number(value.toFixed(2)));
@@ -68,18 +69,18 @@ function stock(r: WeeklyRow): Finding {
   const rule = 'Stock cover';
   if (r.stock === null || r.snapshot !== r.week || r.lead === null || !r.shipped) {
     const gaps = [
-      r.stock === null && 'missing on-hand count',
+      r.stock === null && t('missing on-hand count'),
       r.snapshot !== r.week &&
-        (r.snapshot ? 'snapshot dated ' + r.snapshot : 'missing snapshot date'),
-      r.lead === null && 'missing supplier lead time (days)',
-      !r.shipped && 'zero shipped units give no measurable rate',
+        (r.snapshot ? t('snapshot dated ') + r.snapshot : t('missing snapshot date')),
+      r.lead === null && t('missing supplier lead time (days)'),
+      !r.shipped && t('zero shipped units give no measurable rate'),
     ].filter(Boolean);
     return missing(
       rule,
       r.week + ' · ' + gaps.join(' · ') + '.',
       !r.shipped
-        ? 'Check the shipment record. Keep a verified zero.'
-        : 'Check the dated count and supplier records. Leave unknowns blank.',
+        ? t('Check the shipment record. Keep a verified zero.')
+        : t('Check the dated count and supplier records. Leave unknowns blank.'),
     );
   }
   const velocity = r.shipped / 7;
@@ -87,37 +88,39 @@ function stock(r: WeeklyRow): Finding {
   const shipped = BigInt(r.shipped);
   const numerator = BigInt(r.lead) * shipped - BigInt(r.stock) * 7n;
   const belowLead = numerator > 0n;
-  let action = 'Check the next delivery date and the latest stock count.';
+  let action = t('Check the next delivery date and the latest stock count.');
   if (belowLead) {
     const gap = Number(numerator) / r.shipped;
     const days = Math.round(gap);
-    const duration = gap < 1 ? 'less than a day' : `about ${days} ${days === 1 ? 'day' : 'days'}`;
+    const duration =
+      gap < 1 ? t('less than a day') : `${t('about')} ${days} ${days === 1 ? t('day') : t('days')}`;
     action =
-      `At this shipping rate, stock cover falls ${duration} short of the supplier lead time. ` +
-      'Check whether stock is on the way and confirm the earliest delivery date with your supplier.';
+      message(
+        'At this shipping rate, stock cover falls {duration} short of the supplier lead time.',
+        { duration },
+      ) +
+      ' ' +
+      t(
+        'Check whether stock is on the way and confirm the earliest delivery date with your supplier.',
+      );
   }
   return {
     rule,
     severity: belowLead ? 'red' : 'normal',
     cover,
     shortfall: belowLead ? { numerator, shipped } : undefined,
-    explanation:
-      r.stock +
-      ' units ÷ (' +
-      r.shipped +
-      ' shipped / 7 days) = ' +
-      coverEstimate(cover) +
-      ' estimated days of cover. Supplier lead time is ' +
-      r.lead +
-      ' days. Alert when cover is below lead time.',
+    explanation: message(
+      '{stock} units ÷ ({shipped} shipped / 7 days) = {cover} estimated days of cover. Supplier lead time is {lead} days. Alert when cover is below lead time.',
+      { stock: r.stock, shipped: r.shipped, cover: coverEstimate(cover), lead: r.lead },
+    ),
     action,
   };
 }
 function missingPrior(rule: string, week: string) {
   return missing(
     rule,
-    'No matching SKU for ' + week + '.',
-    'Check the prior weekly file for this SKU.',
+    t('No matching SKU for ') + week + '.',
+    t('Check the prior weekly file for this SKU.'),
   );
 }
 function returns(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
@@ -128,17 +131,17 @@ function returns(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
       rule,
       [p, r]
         .filter((row) => row.shipped < 20)
-        .map((row) => row.week + ' · ' + row.shipped + ' shipped')
+        .map((row) => row.week + ' · ' + row.shipped + t(' shipped'))
         .join(' / ') + '.',
-      'No comparison below 20 shipped units in either week.',
+      t('No comparison below 20 shipped units in either week.'),
     );
   const rates = rateComparison('returns', p.returned, p.shipped, r.returned, r.shipped);
   return {
     rule,
     rates,
     severity: risesTenPoints(r.returned, r.shipped, p.returned, p.shipped) ? 'yellow' : 'normal',
-    explanation: 'Alert at a rise of 10 percentage points (pp) or more.',
-    action: 'Inspect the return records for the two weeks.',
+    explanation: t('Alert at a rise of 10 percentage points (pp) or more.'),
+    action: t('Inspect the return records for the two weeks.'),
   };
 }
 function margin(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
@@ -147,23 +150,23 @@ function margin(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
   if (r.cogs === null || p.cogs === null)
     return missing(
       rule,
-      'Missing net COGS · ' +
+      t('Missing net COGS · ') +
         [p, r]
           .filter((row) => row.cogs === null)
-          .map((row) => row.week + ' (row ' + row.row + ') · ' + sourceLabel(row))
+          .map((row) => row.week + t(' (row ') + row.row + ') · ' + sourceLabel(row))
           .join(', ') +
         '.',
-      'Verify net cost records. Use zero only when measured.',
+      t('Verify net cost records. Use zero only when measured.'),
     );
   const current = Math.round(r.sales * 100) - Math.round(r.refunds * 100);
   const previous = Math.round(p.sales * 100) - Math.round(p.refunds * 100);
   if (current <= 0 || previous <= 0)
     return missing(
       rule,
-      'Nonpositive net sales · ' +
+      t('Nonpositive net sales · ') +
         [previous <= 0 && p.week, current <= 0 && r.week].filter(Boolean).join(', ') +
         '.',
-      'Margin needs positive net sales in both weeks.',
+      t('Margin needs positive net sales in both weeks.'),
     );
   const profit = current - Math.round(r.cogs * 100),
     priorProfit = previous - Math.round(p.cogs * 100);
@@ -171,8 +174,8 @@ function margin(r: WeeklyRow, priorWeek: string, p?: WeeklyRow): Finding {
     rule,
     rates: rateComparison('margin', priorProfit, previous, profit, current),
     severity: risesTenPoints(priorProfit, previous, profit, current) ? 'yellow' : 'normal',
-    explanation: 'Alert at a decline of 10 percentage points (pp) or more.',
-    action: 'Compare purchase costs, discounts and refunds.',
+    explanation: t('Alert at a decline of 10 percentage points (pp) or more.'),
+    action: t('Compare purchase costs, discounts and refunds.'),
   };
 }
 function order(a: ProductAssessment, b: ProductAssessment) {
@@ -208,7 +211,7 @@ export function assess(rows: WeeklyRow[]): ProductAssessment[] {
             returns(current, priorWeek, previous),
             margin(current, priorWeek, previous),
           ]
-        : [missing('Weekly coverage', 'No matched row for ' + week + '.')];
+        : [missing('Weekly coverage', t('No matched row for ') + week + '.')];
       const severity = priority.find((s) => findings.some((f) => f.severity === s)) ?? 'normal';
       return {
         sku,

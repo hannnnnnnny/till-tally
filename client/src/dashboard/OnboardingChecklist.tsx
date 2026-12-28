@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { CheckCircle2, Circle, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -37,7 +38,7 @@ function Step({ done, title, children }: { done: boolean; title: string; childre
       <div className="min-w-0 text-sm">
         <p className={`font-semibold ${done ? 'text-slate-600 line-through' : 'text-slate-900'}`}>
           {title}
-          <span className="sr-only">{done ? ' (done)' : ' (to do)'}</span>
+          <span className="sr-only">{done ? ' (done)' : t(' (to do)')}</span>
         </p>
         {!done && children && <div className="mt-1 text-slate-700">{children}</div>}
       </div>
@@ -74,7 +75,7 @@ export function OnboardingChecklist({ onDataAdded }: { onDataAdded: () => void }
       setProgress((current) => (current ? { ...current, hasData: true } : current));
       onDataAdded();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not add sample data');
+      setError(failure instanceof Error ? failure.message : t('Could not add sample data'));
     } finally {
       setLoading(false);
     }
@@ -88,10 +89,10 @@ export function OnboardingChecklist({ onDataAdded }: { onDataAdded: () => void }
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="onboarding-title" className="text-base font-bold text-slate-950">
-            Get started with TillTally
+            {t('Get started with TillTally')}
           </h2>
           <p className="mt-1 text-sm text-slate-700">
-            A few steps to turn your sales exports into decisions.
+            {t('A few steps to turn your sales exports into decisions.')}
           </p>
         </div>
         <button
@@ -101,7 +102,7 @@ export function OnboardingChecklist({ onDataAdded }: { onDataAdded: () => void }
             setHidden(true);
           }}
           className="rounded-md p-2 text-slate-600 hover:bg-white"
-          aria-label="Hide getting started checklist"
+          aria-label={t('Hide getting started checklist')}
         >
           <X aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -112,35 +113,35 @@ export function OnboardingChecklist({ onDataAdded }: { onDataAdded: () => void }
         </InlineNotice>
       )}
       <ol className="mt-4 space-y-3">
-        <Step done={progress.emailVerified} title="Verify your email">
-          Open the link we emailed you. You can resend it from the banner above.
+        <Step done={progress.emailVerified} title={t('Verify your email')}>
+          {t('Open the link we emailed you. You can resend it from the banner above.')}
         </Step>
-        <Step done={progress.hasData} title="Add your sales and products">
+        <Step done={progress.hasData} title={t('Add your sales and products')}>
           {progress.canImport ? (
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Link to="/imports" className={linkClass}>
-                Import a CSV export
+                {t('Import a CSV export')}
               </Link>
-              <span aria-hidden="true">or</span>
+              <span aria-hidden="true">{t('or')}</span>
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => void addSampleData()}
                 className={linkClass}
               >
-                {loading ? 'Adding sample data...' : 'explore with sample data'}
+                {loading ? t('Adding sample data...') : t('explore with sample data')}
               </button>
             </span>
           ) : (
-            'Ask an admin or the owner to import data.'
+            t('Ask an admin or the owner to import data.')
           )}
         </Step>
         {progress.canInvite && (
-          <Step done={progress.hasTeam} title="Invite your team">
+          <Step done={progress.hasTeam} title={t('Invite your team')}>
             <Link to="/workspace" className={linkClass}>
-              Invite a teammate
+              {t('Invite a teammate')}
             </Link>{' '}
-            to share the dashboards.
+            {t('to share the dashboards.')}
           </Step>
         )}
       </ol>

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { resendVerificationEmail } from '../auth/api';
 import { useAuth } from '../auth/AuthContext';
@@ -18,7 +19,7 @@ export function EmailVerificationBanner() {
       await resendVerificationEmail(accessToken);
       setState('sent');
     } catch (resendError) {
-      setError(resendError instanceof Error ? resendError.message : 'Could not send the email');
+      setError(resendError instanceof Error ? resendError.message : t('Could not send the email'));
       setState('error');
     }
   }
@@ -31,8 +32,8 @@ export function EmailVerificationBanner() {
       >
         <p>
           {state === 'sent'
-            ? `We sent a new verification link to ${user.email}.`
-            : `Please verify ${user.email} using the link we emailed you. Some features, such as inviting teammates, need a verified email.`}
+            ? `${t('We sent a new verification link to ')}${user.email}.`
+            : `${t('Please verify ')}${user.email}${t(' using the link we emailed you. Some features, such as inviting teammates, need a verified email.')}`}
           {state === 'error' && <span className="mt-1 block font-medium">{error}</span>}
         </p>
         {state !== 'sent' && (
@@ -42,7 +43,7 @@ export function EmailVerificationBanner() {
             disabled={state === 'sending'}
             className="min-h-10 shrink-0 rounded-md border border-amber-300 bg-white px-3 font-medium text-amber-900 hover:bg-amber-100 disabled:opacity-60"
           >
-            {state === 'sending' ? 'Sending...' : 'Resend email'}
+            {state === 'sending' ? t('Sending...') : t('Resend email')}
           </button>
         )}
       </div>

@@ -1,3 +1,5 @@
+import { dateFormatterForLanguage } from '../i18n';
+import { t } from '../i18n';
 import { AlertTriangle, Copy, FileClock, Pencil, Play, Trash2, X } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { type SavedAnalyticsReport } from './types';
@@ -44,16 +46,16 @@ export function SavedReportsPanel({
     >
       <div className="flex min-h-14 items-center justify-between gap-3 border-b border-slate-200 px-4 sm:px-5">
         <div>
-          <p className="text-xs font-semibold uppercase text-blue-700">Report library</p>
+          <p className="text-xs font-semibold uppercase text-blue-700">{t('Report library')}</p>
           <h2 id="saved-reports-title" className="text-base font-bold text-slate-950">
-            Saved reports
+            {t('Saved reports')}
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close saved reports"
-          title="Close saved reports"
+          aria-label={t('Close saved reports')}
+          title={t('Close saved reports')}
           className="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
           <X aria-hidden="true" className="h-5 w-5" />
@@ -63,22 +65,22 @@ export function SavedReportsPanel({
       <div className="p-4 sm:p-5">
         {status === 'loading' && (
           <ReportLibraryState
-            title="Loading saved reports"
-            message="Retrieving your report plans for this business."
+            title={t('Loading saved reports')}
+            message={t('Retrieving your report plans for this business.')}
             loading
           />
         )}
 
         {status === 'error' && (
-          <InlineNotice tone="error" action={{ label: 'Retry', onClick: onRetry }}>
-            {error ?? 'Unable to load saved reports.'}
+          <InlineNotice tone="error" action={{ label: t('Retry'), onClick: onRetry }}>
+            {error ?? t('Unable to load saved reports.')}
           </InlineNotice>
         )}
 
         {status === 'ready' && reports.length === 0 && (
           <ReportLibraryState
-            title="No saved reports yet"
-            message="Run an analysis, then save its validated plan for repeat use."
+            title={t('No saved reports yet')}
+            message={t('Run an analysis, then save its validated plan for repeat use.')}
           />
         )}
 
@@ -96,17 +98,18 @@ export function SavedReportsPanel({
                       <h3 className="truncate text-sm font-bold text-slate-950">{report.name}</h3>
                       {active && (
                         <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
-                          Current
+                          {t('Current')}
                         </span>
                       )}
                       {!report.compatible && (
                         <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
-                          Update required
+                          {t('Update required')}
                         </span>
                       )}
                     </div>
                     <p className="mt-1 text-xs leading-5 text-slate-500">
-                      Version {report.currentVersion} | Updated {formatUpdatedAt(report.updatedAt)}
+                      {t('Version')} {report.currentVersion} | {t('Updated')}{' '}
+                      {formatUpdatedAt(report.updatedAt)}
                     </p>
                     {!report.compatible && report.compatibilityMessage && (
                       <p className="mt-1 text-xs font-medium text-amber-800">
@@ -117,7 +120,7 @@ export function SavedReportsPanel({
 
                   <div className="grid grid-cols-4 gap-1 sm:flex">
                     <ReportAction
-                      label="Load"
+                      label={t('Load')}
                       icon={<Play aria-hidden="true" className="h-4 w-4" />}
                       disabled={disabled || !report.compatible}
                       onClick={() => onLoad(report)}
@@ -125,19 +128,19 @@ export function SavedReportsPanel({
                     {!readOnly && (
                       <>
                         <ReportAction
-                          label="Rename"
+                          label={t('Rename')}
                           icon={<Pencil aria-hidden="true" className="h-4 w-4" />}
                           disabled={disabled}
                           onClick={() => onRename(report)}
                         />
                         <ReportAction
-                          label="Duplicate"
+                          label={t('Duplicate')}
                           icon={<Copy aria-hidden="true" className="h-4 w-4" />}
                           disabled={disabled || !report.compatible}
                           onClick={() => onDuplicate(report)}
                         />
                         <ReportAction
-                          label="Delete"
+                          label={t('Delete')}
                           icon={<Trash2 aria-hidden="true" className="h-4 w-4" />}
                           disabled={disabled}
                           destructive
@@ -263,7 +266,7 @@ export function SavedReportNameDialog({
         </div>
 
         <label className="mt-5 block text-sm font-semibold text-slate-800" htmlFor="report-name">
-          Report name
+          {t('Report name')}
         </label>
         <input
           id="report-name"
@@ -291,7 +294,7 @@ export function SavedReportNameDialog({
             disabled={busy}
             className="min-h-11 rounded-md border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"
@@ -299,7 +302,7 @@ export function SavedReportNameDialog({
             disabled={busy || !value.trim()}
             className="min-h-11 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
           >
-            {busy ? 'Saving...' : submitLabel}
+            {busy ? t('Saving...') : submitLabel}
           </button>
         </div>
       </div>
@@ -345,11 +348,13 @@ export function SavedReportDeleteDialog({
           </span>
           <div>
             <h2 id="delete-saved-report-title" className="text-lg font-bold text-slate-950">
-              Delete saved report?
+              {t('Delete saved report?')}
             </h2>
             <p className="mt-1 text-sm leading-6 text-slate-600">
-              This permanently removes "{report.name}" and all {report.currentVersion} saved
-              {report.currentVersion === 1 ? ' version' : ' versions'}.
+              {t('This permanently removes "')}
+              {report.name}
+              {t('" and all')} {report.currentVersion} {t('saved')}
+              {report.currentVersion === 1 ? t(' version') : t(' versions')}.
             </p>
           </div>
         </div>
@@ -368,7 +373,7 @@ export function SavedReportDeleteDialog({
             disabled={busy}
             className="min-h-11 rounded-md border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
-            Keep report
+            {t('Keep report')}
           </button>
           <button
             type="button"
@@ -376,7 +381,7 @@ export function SavedReportDeleteDialog({
             disabled={busy}
             className="min-h-11 rounded-md bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
           >
-            {busy ? 'Deleting...' : 'Delete report'}
+            {busy ? t('Deleting...') : t('Delete report')}
           </button>
         </div>
       </div>
@@ -387,5 +392,5 @@ export function SavedReportDeleteDialog({
 function formatUpdatedAt(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'recently';
-  return new Intl.DateTimeFormat('en-NZ', { dateStyle: 'medium' }).format(date);
+  return dateFormatterForLanguage('en-NZ', { dateStyle: 'medium' }).format(date);
 }

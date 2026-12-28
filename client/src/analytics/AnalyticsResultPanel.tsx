@@ -1,3 +1,4 @@
+import { t, useLanguage, currentLanguage } from '../i18n';
 import {
   BarChart3,
   ChartNoAxesCombined,
@@ -95,8 +96,9 @@ const VIEW_SHORT_LABELS: Record<AnalyticsChartType, string> = {
 };
 
 export function AnalyticsResultPanel({ result }: { result: AnalyticsExecutionResult }) {
-  const options = useMemo(() => getVisualizationOptions(result), [result]);
-  const chartData = useMemo(() => buildAnalyticsChartData(result), [result]);
+  useLanguage();
+  const options = getVisualizationOptions(result);
+  const chartData = buildAnalyticsChartData(result);
   const series = result.chart.series;
   const seriesColors = useMemo(() => buildAnalyticsSeriesColors(series), [series]);
   const donutMetrics = useMemo(() => getDonutCompatibleMetrics(result), [result]);
@@ -111,7 +113,7 @@ export function AnalyticsResultPanel({ result }: { result: AnalyticsExecutionRes
   const requestedOption = options.find(({ type }) => type === result.chart.type);
   const fallbackMessage =
     view === 'table' && requestedOption && !requestedOption.compatible
-      ? `${requestedOption.label} is unavailable: ${requestedOption.reason} Showing the data table instead.`
+      ? `${requestedOption.label}${t(' is unavailable: ')}${requestedOption.reason}${t(' Showing the data table instead.')}`
       : null;
   const incompatibleSummary = options
     .filter(({ compatible }) => !compatible)
@@ -123,18 +125,20 @@ export function AnalyticsResultPanel({ result }: { result: AnalyticsExecutionRes
       <header className="border-b border-slate-200 px-4 py-4 sm:px-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-emerald-700">Analysis complete</p>
+            <p className="text-xs font-semibold text-emerald-700">{t('Analysis complete')}</p>
             <h3 className="mt-1 text-lg font-bold text-slate-950 [text-wrap:balance]">
               {result.title}
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-600">
-            <span>{result.meta.rowCount} rows</span>
+            <span>
+              {result.meta.rowCount} {t('rows')}
+            </span>
             <span aria-hidden="true">/</span>
             <span>{result.meta.durationMs} ms</span>
             {result.meta.truncated && (
               <span className="rounded bg-amber-100 px-2 py-1 font-semibold text-amber-800">
-                Showing {result.meta.rowCount} of {result.meta.totalRows}
+                {t('Showing')} {result.meta.rowCount} {t('of')} {result.meta.totalRows}
               </span>
             )}
           </div>
@@ -164,7 +168,7 @@ export function AnalyticsResultPanel({ result }: { result: AnalyticsExecutionRes
 
           {view === 'donut' && donutMetrics.length > 1 && (
             <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-700">
-              <span className="shrink-0">Donut metric</span>
+              <span className="shrink-0">{t('Donut metric')}</span>
               <select
                 value={donutMetric}
                 onChange={(event) => setDonutMetric(event.target.value as AnalyticsMetricId)}
@@ -174,7 +178,7 @@ export function AnalyticsResultPanel({ result }: { result: AnalyticsExecutionRes
                   .filter(({ key }) => donutMetrics.includes(key))
                   .map((item) => (
                     <option key={item.key} value={item.key}>
-                      {item.label}
+                      {t(item.label)}
                     </option>
                   ))}
               </select>
@@ -195,8 +199,8 @@ export function AnalyticsResultPanel({ result }: { result: AnalyticsExecutionRes
         <StatePanel
           minHeight="sm"
           className="m-4 sm:m-5"
-          title="No matching data"
-          message="Try a wider date range or remove a filter from the reviewed plan."
+          title={t('No matching data')}
+          message={t('Try a wider date range or remove a filter from the reviewed plan.')}
         />
       ) : (
         <div className="min-w-0 px-4 py-5 sm:px-5">
@@ -235,29 +239,29 @@ export function AnalyticsResultPanel({ result }: { result: AnalyticsExecutionRes
 function ReportMetadata({ result }: { result: AnalyticsExecutionResult }) {
   const metadata = [
     {
-      label: 'Period',
+      label: t('Period'),
       value: formatAnalyticsDateRange(result.plan.dateRange),
       icon: Clock3,
     },
     {
-      label: 'Grouped by',
+      label: t('Grouped by'),
       value: describeAnalyticsGrouping(result.plan.dimensions),
       icon: Database,
     },
     {
-      label: 'Filters',
+      label: t('Filters'),
       value: describeAnalyticsFilters(result.plan.filters),
       icon: ListFilter,
     },
     {
-      label: 'Sort',
+      label: t('Sort'),
       value: describeAnalyticsSort(result.plan.sort),
       icon: ChartNoAxesCombined,
     },
   ];
 
   return (
-    <div className="px-4 py-4 sm:px-5" aria-label="Report details">
+    <div className="px-4 py-4 sm:px-5" aria-label={t('Report details')}>
       <dl className="grid min-w-0 gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
         {metadata.map(({ icon: Icon, label, value }) => (
           <div key={label} className="min-w-0">
@@ -272,9 +276,10 @@ function ReportMetadata({ result }: { result: AnalyticsExecutionResult }) {
         ))}
       </dl>
       <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
-        Generated{' '}
+        {t('Generated')}{' '}
         {formatAnalyticsExecutionTime(result.meta.executedAt, result.plan.dateRange.timezone)} /{' '}
-        {timezoneLabel(result.plan.dateRange.timezone)} / Limit {result.plan.limit} rows
+        {t(timezoneLabel(result.plan.dateRange.timezone))} / {t('Limit')} {result.plan.limit}{' '}
+        {t('rows')}
       </p>
     </div>
   );
@@ -293,7 +298,7 @@ function VisualizationSwitch({
     <div
       className="grid min-h-11 w-full grid-cols-4 rounded-md bg-slate-200 p-1 lg:w-[23rem]"
       role="group"
-      aria-label="Report view"
+      aria-label={t('Report view')}
     >
       {options.map((option) => {
         const Icon = VIEW_ICONS[option.type];
@@ -303,11 +308,11 @@ function VisualizationSwitch({
           <button
             key={option.type}
             type="button"
-            aria-label={option.label}
+            aria-label={t(option.label)}
             aria-pressed={isActive}
             aria-disabled={!option.compatible}
             aria-describedby={!option.compatible ? 'analytics-view-restrictions' : undefined}
-            title={option.reason ?? option.label}
+            title={option.reason ?? t(option.label)}
             onClick={() => option.compatible && onChange(option.type)}
             className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded px-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
               !option.compatible
@@ -318,7 +323,9 @@ function VisualizationSwitch({
             }`}
           >
             <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{VIEW_SHORT_LABELS[option.type]}</span>
+            <span className="truncate">
+              {currentLanguage() === 'en' ? VIEW_SHORT_LABELS[option.type] : option.label}
+            </span>
           </button>
         );
       })}
@@ -338,7 +345,7 @@ function SeriesControls({
   visibleSeries: AnalyticsMetricId[];
 }) {
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Visible report series">
+    <div className="flex flex-wrap gap-2" role="group" aria-label={t('Visible report series')}>
       {series.map((item) => {
         const isVisible = visibleSeries.includes(item.key);
         const canShow = canShowMetricSeries(visibleSeries, item.key, series);
@@ -348,9 +355,11 @@ function SeriesControls({
             type="button"
             aria-pressed={isVisible}
             aria-disabled={!canShow}
-            aria-label={`${item.label} series`}
+            aria-label={`${t(item.label)}${t(' series')}`}
             title={
-              canShow ? item.label : 'Hide a series with a different unit before showing this one.'
+              canShow
+                ? t(item.label)
+                : t('Hide a series with a different unit before showing this one.')
             }
             onClick={() => canShow && onToggle(item.key)}
             className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
@@ -366,7 +375,7 @@ function SeriesControls({
               className="h-2.5 w-2.5 rounded-sm"
               style={{ backgroundColor: seriesColors[item.key] ?? '#64748b' }}
             />
-            {item.label}
+            {t(item.label)}
           </button>
         );
       })}
@@ -425,7 +434,7 @@ function CartesianAnalyticsChart({
     <div
       className="h-[280px] min-h-[280px] w-full sm:h-80 sm:min-h-80"
       role="img"
-      aria-label={`${kind === 'line' ? 'Line' : 'Bar'} chart for ${title}. Use Data table for exact values.`}
+      aria-label={`${kind === 'line' ? t('Line chart') : t('Bar chart')}${t(' for ')}${title}${t('. Use Data table for exact values.')}`}
     >
       <ResponsiveContainer width="100%" height="100%">
         {kind === 'line' ? (
@@ -439,7 +448,7 @@ function CartesianAnalyticsChart({
                 key={item.key}
                 type="monotone"
                 dataKey={item.key}
-                name={item.label}
+                name={t(item.label)}
                 yAxisId={item.unit}
                 stroke={seriesColors[item.key] ?? '#64748b'}
                 strokeWidth={2.5}
@@ -460,7 +469,7 @@ function CartesianAnalyticsChart({
               <Bar
                 key={item.key}
                 dataKey={item.key}
-                name={item.label}
+                name={t(item.label)}
                 yAxisId={item.unit}
                 fill={seriesColors[item.key] ?? '#64748b'}
                 radius={[3, 3, 0, 0]}
@@ -511,7 +520,7 @@ function AnalyticsDonutChart({
       <div
         className="h-[280px] min-h-[280px] w-full sm:h-80 sm:min-h-80"
         role="img"
-        aria-label={`Donut chart of ${series.label} for ${title}. Use Data table for exact values.`}
+        aria-label={`${t('Donut chart of ')}${t(series.label)}${t(' for ')}${title}${t('. Use Data table for exact values.')}`}
       >
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -543,7 +552,7 @@ function AnalyticsDonutChart({
       <div
         className="max-h-72 space-y-1 overflow-y-auto rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
         role="region"
-        aria-label={`${series.label} legend`}
+        aria-label={`${t(series.label)}${t(' legend')}`}
         tabIndex={0}
       >
         {donutData.map(({ name, value }, index) => (
@@ -580,7 +589,7 @@ function AnalyticsChartTooltip({
     return null;
   }
 
-  const category = payload[0]?.payload?.category ?? 'Result';
+  const category = payload[0]?.payload?.category ?? t('Result');
 
   return (
     <div className="min-w-44 rounded-md border border-slate-200 bg-white p-3 shadow-lg">
@@ -598,7 +607,7 @@ function AnalyticsChartTooltip({
                   className="h-2 w-2 rounded-sm"
                   style={{ backgroundColor: entry.color }}
                 />
-                {item.label}
+                {t(item.label)}
               </dt>
               <dd className="font-semibold tabular-nums text-slate-950">
                 {formatAnalyticsValue(
@@ -626,8 +635,8 @@ function DonutTooltip({
 
   return (
     <div className="min-w-40 rounded-md border border-slate-200 bg-white p-3 shadow-lg">
-      <p className="text-sm font-semibold text-slate-950">{String(entry.name ?? 'Result')}</p>
-      <p className="mt-1 text-xs text-slate-600">{series.label}</p>
+      <p className="text-sm font-semibold text-slate-950">{String(entry.name ?? t('Result'))}</p>
+      <p className="mt-1 text-xs text-slate-600">{t(series.label)}</p>
       <p className="mt-1 text-sm font-semibold tabular-nums text-slate-950">
         {formatAnalyticsValue(typeof entry.value === 'number' ? entry.value : null, series.unit)}
       </p>
@@ -645,7 +654,7 @@ function AnalyticsDataTable({
   return (
     <div
       role={visuallyHidden ? undefined : 'region'}
-      aria-label={visuallyHidden ? undefined : `Exact values for ${result.title}`}
+      aria-label={visuallyHidden ? undefined : `${t('Exact values for ')}${result.title}`}
       tabIndex={visuallyHidden ? undefined : 0}
       className={
         visuallyHidden
@@ -654,12 +663,14 @@ function AnalyticsDataTable({
       }
     >
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
-        <caption className="sr-only">Exact values for {result.title}</caption>
+        <caption className="sr-only">
+          {t('Exact values for')} {result.title}
+        </caption>
         <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold text-slate-600">
           <tr>
             {result.table.columns.map((column) => (
               <th key={column.key} scope="col" className="whitespace-nowrap px-3 py-3 sm:px-4">
-                {column.label}
+                {t(column.label)}
                 {column.unit ? <span className="font-normal"> ({column.unit})</span> : null}
               </th>
             ))}
@@ -702,7 +713,9 @@ function AnalyticsDataTable({
 function ChartValueEmptyState() {
   return (
     <div className="flex h-[280px] min-h-[280px] items-center justify-center rounded-md border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-600 sm:h-80 sm:min-h-80">
-      This result has no numeric values to chart. Open the data table to inspect missing values.
+      {t(
+        'This result has no numeric values to chart. Open the data table to inspect missing values.',
+      )}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { dateFormatterForLanguage } from '../i18n';
+import { t } from '../i18n';
 import {
   type InventoryInsights,
   type InventoryRiskGroupKey,
@@ -62,13 +64,13 @@ const numberFormatter = new Intl.NumberFormat('en-NZ', {
   minimumFractionDigits: 0,
 });
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
+const dateFormatter = dateFormatterForLanguage('en-US', {
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
 });
 
-const dateRangeFormatter = new Intl.DateTimeFormat('en-US', {
+const dateRangeFormatter = dateFormatterForLanguage('en-US', {
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
@@ -100,27 +102,27 @@ export function formatInventoryWindow(insights: InventoryInsights): string {
 }
 
 export function formatInventoryStock(value: number): string {
-  return `${numberFormatter.format(value)} on hand`;
+  return `${numberFormatter.format(value)}${t(' on hand')}`;
 }
 
 export function formatDailySalesRate(value: number): string {
-  return `${numberFormatter.format(value)}/day`;
+  return `${numberFormatter.format(value)}${t('/day')}`;
 }
 
 export function formatDaysOfStockLeft(value: number | null): string {
   if (value === null) {
-    return 'No recent sales pace';
+    return t('No recent sales pace');
   }
 
-  return `${numberFormatter.format(value)} days left`;
+  return `${numberFormatter.format(value)}${t(' days left')}`;
 }
 
 export function formatInventoryLastSoldAt(value: string | null): string {
   if (!value) {
-    return 'No recent sale';
+    return t('No recent sale');
   }
 
-  return `Last sold ${dateFormatter.format(createUtcDate(value))}`;
+  return `${t('Last sold ')}${dateFormatter.format(createUtcDate(value))}`;
 }
 
 export function getInventoryLabelClass(label: InventoryRiskLabel): string {

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useId, useState, type ReactNode } from 'react';
 
 type ConfirmDialogProps = {
@@ -61,7 +62,8 @@ export function ConfirmDialog({
           {requireText && (
             <div>
               <label htmlFor={`${id}-confirm`} className="block text-sm font-medium text-slate-700">
-                Type <span className="font-mono font-semibold">{requireText}</span> to confirm
+                {t('Type')} <span className="font-mono font-semibold">{requireText}</span>{' '}
+                {t('to confirm')}
               </label>
               <input
                 id={`${id}-confirm`}
@@ -86,7 +88,7 @@ export function ConfirmDialog({
             disabled={busy}
             className="min-h-11 rounded-md border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"

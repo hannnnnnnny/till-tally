@@ -1,3 +1,4 @@
+import { chooseLanguage } from '../i18n';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createElement } from 'react';
@@ -92,4 +93,24 @@ describe('AnalyticsResultPanel', () => {
     assert.match(markup, /12 rows or fewer/);
     assert.match(markup, /Showing the data table instead/);
   });
+});
+
+it('renders localized chart controls in static markup without translating response data', () => {
+  try {
+    for (const [code, line, revenue] of [
+      ['zh-CN', '折线图', '营收 系列'],
+      ['ko', '선 그래프', '매출 계열'],
+      ['ja', '折れ線グラフ', '売上高 系列'],
+    ]) {
+      chooseLanguage(code);
+      const result = createAnalyticsResult();
+      result.title = 'Revenue';
+      const markup = renderToStaticMarkup(createElement(AnalyticsResultPanel, { result }));
+      assert.ok(markup.includes(`aria-label="${line}"`));
+      assert.ok(markup.includes(`aria-label="${revenue}"`));
+      assert.match(markup, />Revenue<\/h3>/);
+    }
+  } finally {
+    chooseLanguage('en');
+  }
 });

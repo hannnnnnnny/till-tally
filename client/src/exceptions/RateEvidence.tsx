@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { usd } from './briefText';
 import { rateText, type RateComparison } from './rates';
 
@@ -19,7 +20,7 @@ export function RateEvidence({
   const scale = 100 / (maximum - minimum || 1);
   const zero = -minimum * scale;
   const margin = rates.kind === 'margin';
-  const label = margin ? 'Gross profit / net sales' : 'Recorded returns / shipped';
+  const label = margin ? t('Gross profit / net sales') : t('Recorded returns / shipped');
   const amount = (n: bigint) => (margin ? usd(n) : String(n));
   return (
     <div
@@ -30,7 +31,7 @@ export function RateEvidence({
       <div className="flex flex-wrap items-baseline justify-between gap-1 font-semibold">
         <span>{label}</span>
         <span>
-          <span className="sr-only">Change in percentage points </span>
+          <span className="sr-only">{t('Change in percentage points')} </span>
           {rateText(rates.change, true)}
         </span>
       </div>
@@ -63,8 +64,9 @@ export function RateEvidence({
       ))}
       {!margin && (
         <p className="mt-2 text-slate-600">
-          Returns count when recorded. They can come from earlier shipments, so the rate can exceed
-          100%.
+          {t(
+            'Returns count when recorded. They can come from earlier shipments, so the rate can exceed 100%.',
+          )}
         </p>
       )}
     </div>

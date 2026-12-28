@@ -1,3 +1,4 @@
+import { message, t } from '../i18n';
 import {
   type ChannelBreakdownItem,
   type ChannelBreakdownResult,
@@ -59,7 +60,11 @@ export function buildChannelMetricCards(result: ChannelBreakdownResult): Channel
     {
       label: 'Orders',
       value: formatChannelNumber(totals.orders),
-      helper: buildLeaderHelper(rows, 'orders', (value) => `${formatChannelNumber(value)} orders`),
+      helper: buildLeaderHelper(
+        rows,
+        'orders',
+        (value) => `${formatChannelNumber(value)}${t(' orders')}`,
+      ),
     },
     {
       label: 'Average Order Value',
@@ -77,7 +82,7 @@ export function buildChannelMetricCards(result: ChannelBreakdownResult): Channel
       helper: buildLeaderHelper(
         rows,
         'unitsSold',
-        (value) => `${formatChannelNumber(value)} units`,
+        (value) => `${formatChannelNumber(value)}${t(' units')}`,
       ),
     },
   ];
@@ -95,7 +100,7 @@ export function buildChannelTableRows(result: ChannelBreakdownResult): ChannelTa
 }
 
 export function getChannelLabel(channel: DashboardSalesChannel): string {
-  return CHANNEL_LABELS[channel];
+  return t(CHANNEL_LABELS[channel]);
 }
 
 export function getChannelColor(channel: DashboardSalesChannel): string {
@@ -149,10 +154,13 @@ function buildLeaderHelper(
   }, null);
 
   if (!leader) {
-    return 'No channel data yet';
+    return t('No channel data yet');
   }
 
-  return `${leader.label} leads with ${formatter(leader[metric])}`;
+  return message('{channel} leads with {amount}', {
+    channel: leader.label,
+    amount: formatter(leader[metric]),
+  });
 }
 
 function roundTo(value: number, decimalPlaces: number): number {

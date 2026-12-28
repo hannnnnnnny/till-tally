@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../auth/AuthContext';
@@ -24,9 +25,11 @@ export function WorkspacePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Workspace"
-        title="Business settings"
-        description="Create businesses and choose which workspace supplies data across TillTally."
+        eyebrow={t('Workspace')}
+        title={t('Business settings')}
+        description={t(
+          'Create businesses and choose which workspace supplies data across TillTally.',
+        )}
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
         <BusinessSetupForm />
@@ -64,7 +67,7 @@ function BusinessSetupForm() {
 
   async function onSubmit(values: BusinessFormValues) {
     if (!accessToken) {
-      setSubmitError('Missing authenticated session');
+      setSubmitError(t('Missing authenticated session'));
       return;
     }
 
@@ -80,7 +83,7 @@ function BusinessSetupForm() {
       });
 
       addBusiness(business);
-      setSuccessMessage(`${business.name} is ready`);
+      setSuccessMessage(`${business.name}${t(' is ready')}`);
       reset({
         name: '',
         industry: values.industry,
@@ -88,7 +91,7 @@ function BusinessSetupForm() {
         channels: values.channels,
       });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Something went wrong');
+      setSubmitError(error instanceof Error ? error.message : t('Something went wrong'));
     } finally {
       setIsSubmitting(false);
     }
@@ -96,7 +99,7 @@ function BusinessSetupForm() {
 
   return (
     <Surface>
-      <SectionHeader eyebrow="Workspace setup" title="Create a business" />
+      <SectionHeader eyebrow={t('Workspace setup')} title={t('Create a business')} />
 
       {submitError && (
         <InlineNotice tone="error" className="mt-5">
@@ -113,7 +116,7 @@ function BusinessSetupForm() {
       <form className="mt-6 space-y-5" onSubmit={handleSubmit(onSubmit)}>
         <div>
           <label htmlFor="business-name" className="block text-sm font-medium text-slate-700">
-            Business name
+            {t('Business name')}
           </label>
           <input
             id="business-name"
@@ -121,10 +124,10 @@ function BusinessSetupForm() {
             autoComplete="organization"
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
             {...register('name', {
-              required: 'Business name is required',
+              required: t('Business name is required'),
               maxLength: {
                 value: 160,
-                message: 'Business name must be 160 characters or less',
+                message: t('Business name must be 160 characters or less'),
               },
             })}
           />
@@ -134,7 +137,7 @@ function BusinessSetupForm() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="industry" className="block text-sm font-medium text-slate-700">
-              Industry
+              {t('Industry')}
             </label>
             <input
               id="industry"
@@ -144,7 +147,7 @@ function BusinessSetupForm() {
               {...register('industry', {
                 maxLength: {
                   value: 80,
-                  message: 'Industry must be 80 characters or less',
+                  message: t('Industry must be 80 characters or less'),
                 },
               })}
             />
@@ -155,7 +158,7 @@ function BusinessSetupForm() {
 
           <div>
             <label htmlFor="city" className="block text-sm font-medium text-slate-700">
-              City
+              {t('City')}
             </label>
             <input
               id="city"
@@ -165,7 +168,7 @@ function BusinessSetupForm() {
               {...register('city', {
                 maxLength: {
                   value: 80,
-                  message: 'City must be 80 characters or less',
+                  message: t('City must be 80 characters or less'),
                 },
               })}
             />
@@ -174,7 +177,7 @@ function BusinessSetupForm() {
         </div>
 
         <fieldset>
-          <legend className="text-sm font-medium text-slate-700">Sales channels</legend>
+          <legend className="text-sm font-medium text-slate-700">{t('Sales channels')}</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {CHANNEL_OPTIONS.map((channel) => (
               <label
@@ -186,10 +189,10 @@ function BusinessSetupForm() {
                   value={channel.value}
                   className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
                   {...register('channels', {
-                    validate: (value) => value.length > 0 || 'Select at least one sales channel',
+                    validate: (value) => value.length > 0 || t('Select at least one sales channel'),
                   })}
                 />
-                {channel.label}
+                {t(channel.label)}
               </label>
             ))}
           </div>
@@ -203,7 +206,7 @@ function BusinessSetupForm() {
           disabled={isSubmitting}
           className={getActionClassName('primary', 'w-full')}
         >
-          {isSubmitting ? 'Creating business...' : 'Create business'}
+          {isSubmitting ? t('Creating business...') : t('Create business')}
         </button>
       </form>
     </Surface>
@@ -222,14 +225,14 @@ function BusinessList() {
 
   return (
     <Surface>
-      <SectionHeader eyebrow="Workspaces" title="Your businesses" />
+      <SectionHeader eyebrow={t('Workspaces')} title={t('Your businesses')} />
 
       {isLoadingBusinesses && (
         <StatePanel
           tone="loading"
           className="mt-6"
           minHeight="sm"
-          message="Loading businesses..."
+          message={t('Loading businesses...')}
         />
       )}
 
@@ -240,7 +243,7 @@ function BusinessList() {
       )}
 
       {!isLoadingBusinesses && !businessError && businesses.length === 0 && (
-        <StatePanel className="mt-6" minHeight="sm" message="No businesses yet." />
+        <StatePanel className="mt-6" minHeight="sm" message={t('No businesses yet.')} />
       )}
 
       {businesses.length > 0 && (
@@ -260,11 +263,11 @@ function BusinessList() {
                     <h3 className="font-semibold text-slate-900">{business.name}</h3>
                     <p className="mt-1 text-sm text-slate-600">
                       {[business.industry, business.city].filter(Boolean).join(' / ') ||
-                        'Workspace'}
+                        t('Workspace')}
                     </p>
                   </div>
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                    {business.role}
+                    {t(business.role)}
                   </span>
                 </div>
                 {!isActiveBusiness && (
@@ -273,7 +276,7 @@ function BusinessList() {
                     onClick={() => setActiveBusinessId(business.id)}
                     className="mt-3 text-sm font-medium text-slate-900 underline-offset-4 hover:underline"
                   >
-                    Set active
+                    {t('Set active')}
                   </button>
                 )}
               </div>

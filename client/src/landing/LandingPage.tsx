@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -43,12 +44,12 @@ export function LandingPage() {
       ? '#preview'
       : '/auth';
   const primaryLabel = isAuthenticated
-    ? 'Open dashboard'
+    ? t('Open dashboard')
     : demoInfo
-      ? 'Try the live demo'
+      ? t('Try the live demo')
       : runtimeConfig.isStaticPreview
-        ? 'Explore the preview'
-        : 'Try demo login';
+        ? t('Explore the preview')
+        : t('Try demo login');
   const enterDemo =
     demoInfo && !isAuthenticated
       ? async () => {
@@ -81,7 +82,7 @@ export function LandingPage() {
       <section className="relative isolate flex min-h-[68dvh] items-center overflow-hidden bg-slate-50 px-4 pt-16 dark:bg-slate-950 sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-4xl py-20 text-center">
           <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">
-            Retail analytics for small businesses
+            {t('Retail analytics for small businesses')}
           </p>
 
           <h1 className="mt-5 text-5xl font-black leading-[0.98] text-slate-950 sm:text-6xl lg:text-7xl dark:text-white">
@@ -89,7 +90,9 @@ export function LandingPage() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-700 sm:text-lg dark:text-slate-200">
-            Turn messy sales CSVs into clear decisions for revenue, margin, products, and inventory.
+            {t(
+              'Turn messy sales CSVs into clear decisions for revenue, margin, products, and inventory.',
+            )}
           </p>
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -105,7 +108,7 @@ export function LandingPage() {
               href="#preview"
               className="inline-flex h-11 items-center justify-center rounded-md border border-slate-300 bg-white/80 px-5 text-sm font-semibold text-slate-900 transition hover:bg-white active:translate-y-px dark:border-slate-600 dark:bg-slate-900/75 dark:text-white dark:hover:bg-slate-900"
             >
-              View dashboard preview
+              {t('View dashboard preview')}
             </a>
           </div>
         </div>
@@ -129,16 +132,16 @@ export function LandingPage() {
             />
             <span className="font-semibold text-slate-900 dark:text-white">TillTally</span>
           </div>
-          <p>Retail analytics dashboard for CSV-first small retailers.</p>
-          <nav aria-label="Help and legal" className="flex gap-4">
+          <p>{t('Retail analytics dashboard for CSV-first small retailers.')}</p>
+          <nav aria-label={t('Help and legal')} className="flex gap-4">
             <Link to="/help" className="hover:text-slate-900 dark:hover:text-white">
-              Help
+              {t('Help')}
             </Link>
             <Link to="/privacy" className="hover:text-slate-900 dark:hover:text-white">
-              Privacy
+              {t('Privacy')}
             </Link>
             <Link to="/terms" className="hover:text-slate-900 dark:hover:text-white">
-              Terms
+              {t('Terms')}
             </Link>
           </nav>
         </div>
@@ -162,7 +165,7 @@ function LandingNav({
         <Link
           to="/"
           className="flex min-w-0 items-center gap-2 sm:gap-3"
-          aria-label="TillTally home"
+          aria-label={t('TillTally home')}
         >
           <img src={runtimeConfig.assetUrl('favicon.svg')} alt="" className="h-9 w-9 rounded-xl" />
           <span className="truncate text-base font-black text-slate-950 sm:text-lg dark:text-white">
@@ -170,7 +173,7 @@ function LandingNav({
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Landing">
+        <nav className="hidden items-center gap-6 md:flex" aria-label={t('Landing')}>
           {LANDING_NAV_ITEMS.map((item) => (
             <SectionAction
               key={item.href}
@@ -178,8 +181,8 @@ function LandingNav({
               className="text-sm font-medium text-slate-600 transition hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
             >
               {runtimeConfig.isStaticPreview && item.href === '#demo-login'
-                ? 'Deployment'
-                : item.label}
+                ? t('Deployment')
+                : t(item.label)}
             </SectionAction>
           ))}
         </nav>
@@ -205,11 +208,12 @@ function FeaturesSection() {
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
           <h2 className="text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">
-            From CSV upload to retail decisions.
+            {t('From CSV upload to retail decisions.')}
           </h2>
           <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
-            TillTally focuses on the store owner workflow: upload data, validate it, understand the
-            numbers, and act on inventory risk.
+            {t(
+              'TillTally focuses on the store owner workflow: upload data, validate it, understand the numbers, and act on inventory risk.',
+            )}
           </p>
         </div>
 
@@ -227,9 +231,11 @@ function FeaturesSection() {
                       : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950'
               }`}
             >
-              <h3 className="text-xl font-bold text-slate-950 dark:text-white">{feature.title}</h3>
+              <h3 className="text-xl font-bold text-slate-950 dark:text-white">
+                {t(feature.title)}
+              </h3>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {feature.body}
+                {t(feature.body)}
               </p>
             </article>
           ))}
@@ -245,11 +251,12 @@ function PreviewSection() {
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
           <h2 className="text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">
-            A dashboard built for retail operators.
+            {t('A dashboard built for retail operators.')}
           </h2>
           <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
-            The product view keeps the core operating questions visible: what sold, what made
-            margin, and what needs action next.
+            {t(
+              'The product view keeps the core operating questions visible: what sold, what made margin, and what needs action next.',
+            )}
           </p>
         </div>
 
@@ -270,11 +277,12 @@ function MethodsSection() {
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.75fr_1.25fr]">
         <div>
           <h2 className="text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">
-            Analytics that map to real store decisions.
+            {t('Analytics that map to real store decisions.')}
           </h2>
           <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
-            The backend services turn orders, products, costs, and stock levels into explainable
-            retail signals.
+            {t(
+              'The backend services turn orders, products, costs, and stock levels into explainable retail signals.',
+            )}
           </p>
         </div>
 
@@ -284,9 +292,11 @@ function MethodsSection() {
               key={method.title}
               className="rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900"
             >
-              <h3 className="text-lg font-bold text-slate-950 dark:text-white">{method.title}</h3>
+              <h3 className="text-lg font-bold text-slate-950 dark:text-white">
+                {t(method.title)}
+              </h3>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {method.body}
+                {t(method.body)}
               </p>
             </article>
           ))}
@@ -302,11 +312,12 @@ function StackSection() {
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
           <h2 className="text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">
-            Built like a real full-stack product.
+            {t('Built like a real full-stack product.')}
           </h2>
           <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
-            The stack shows practical engineering choices for auth, data isolation, imports,
-            analytics services, and local deployment.
+            {t(
+              'The stack shows practical engineering choices for auth, data isolation, imports, analytics services, and local deployment.',
+            )}
           </p>
         </div>
 
@@ -318,7 +329,7 @@ function StackSection() {
             >
               <p className="text-lg font-black text-blue-700 dark:text-blue-300">{item.name}</p>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {item.body}
+                {t(item.body)}
               </p>
             </article>
           ))}
@@ -339,12 +350,16 @@ function DemoLoginSection() {
       <div className="mx-auto grid max-w-7xl gap-8 rounded-lg border border-blue-200 bg-blue-50 p-6 dark:border-blue-900/70 dark:bg-blue-950/30 lg:grid-cols-[1fr_0.9fr] lg:p-8">
         <div>
           <h2 className="text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">
-            Demo data is ready to inspect.
+            {t('Demo data is ready to inspect.')}
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-slate-700 dark:text-slate-200">
             {isStaticPreview
-              ? 'This GitHub Pages build is a frontend preview. Authentication, imports, and live analytics are available in the full Docker deployment.'
-              : 'Seed data creates a demo owner and retail workspace so the dashboard can be reviewed without manual setup.'}
+              ? t(
+                  'This GitHub Pages build is a frontend preview. Authentication, imports, and live analytics are available in the full Docker deployment.',
+                )
+              : t(
+                  'Seed data creates a demo owner and retail workspace so the dashboard can be reviewed without manual setup.',
+                )}
           </p>
           {isStaticPreview ? (
             <a
@@ -353,14 +368,14 @@ function DemoLoginSection() {
               rel="noreferrer"
               className="mt-8 inline-flex h-11 items-center justify-center rounded-md bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 active:translate-y-px"
             >
-              View deployment guide
+              {t('View deployment guide')}
             </a>
           ) : (
             <Link
               to="/auth"
               className="mt-8 inline-flex h-11 items-center justify-center rounded-md bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 active:translate-y-px"
             >
-              Go to login
+              {t('Go to login')}
             </Link>
           )}
         </div>
@@ -369,19 +384,21 @@ function DemoLoginSection() {
           {isStaticPreview ? (
             <>
               <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                Static preview
+                {t('Static preview')}
               </p>
               <p className="mt-4 text-sm leading-6 text-slate-700 dark:text-slate-200">
-                No backend or customer data is connected to this public Pages build.
+                {t('No backend or customer data is connected to this public Pages build.')}
               </p>
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Demo login</p>
+              <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+                {t('Demo login')}
+              </p>
               <dl className="mt-4 space-y-4">
                 <div>
                   <dt className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Email
+                    {t('Email')}
                   </dt>
                   <dd className="mt-1 rounded-md bg-slate-100 px-3 py-2 font-mono text-sm text-slate-900 dark:bg-slate-900 dark:text-white">
                     {DEMO_LOGIN.email}
@@ -389,7 +406,7 @@ function DemoLoginSection() {
                 </div>
                 <div>
                   <dt className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Password
+                    {t('Password')}
                   </dt>
                   <dd className="mt-1 rounded-md bg-slate-100 px-3 py-2 font-mono text-sm text-slate-900 dark:bg-slate-900 dark:text-white">
                     {DEMO_LOGIN.password}
@@ -480,9 +497,11 @@ function HeroDashboardPreview() {
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className="rounded-md bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white">
-            OWNER
+            {t('OWNER')}
           </div>
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Sample data</p>
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {t('Sample data')}
+          </p>
         </div>
       </div>
 
@@ -495,7 +514,7 @@ function HeroDashboardPreview() {
                 className="rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950"
               >
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  {metric.label}
+                  {t(metric.label)}
                 </p>
                 <div className="mt-3 flex items-end justify-between gap-3">
                   <p className="text-xl font-black text-slate-950 sm:text-2xl dark:text-white">
@@ -511,8 +530,10 @@ function HeroDashboardPreview() {
 
           <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-bold text-slate-950 dark:text-white">Sales trend</p>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">30 days</p>
+              <p className="text-sm font-bold text-slate-950 dark:text-white">{t('Sales trend')}</p>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {t('30 days')}
+              </p>
             </div>
             <div className="mt-5 flex h-40 items-end gap-2">
               {[42, 58, 46, 72, 68, 88, 64, 96, 82, 108, 92, 118].map((height, index) => (
@@ -528,12 +549,14 @@ function HeroDashboardPreview() {
 
         <div className="space-y-4">
           <div className="rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-            <p className="text-sm font-bold text-slate-950 dark:text-white">Channel revenue</p>
+            <p className="text-sm font-bold text-slate-950 dark:text-white">
+              {t('Channel revenue')}
+            </p>
             <div className="mt-4 space-y-3">
               {CHANNELS.map((channel) => (
                 <div key={channel.label} className="flex items-center justify-between gap-3">
                   <span className="text-sm text-slate-600 dark:text-slate-300">
-                    {channel.label}
+                    {t(channel.label)}
                   </span>
                   <span className="font-mono text-sm font-semibold text-slate-950 dark:text-white">
                     {channel.value}
@@ -544,7 +567,9 @@ function HeroDashboardPreview() {
           </div>
 
           <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
-            <p className="text-sm font-bold text-slate-950 dark:text-white">Product signals</p>
+            <p className="text-sm font-bold text-slate-950 dark:text-white">
+              {t('Product signals')}
+            </p>
             <div className="mt-4 space-y-3">
               {PREVIEW_PRODUCTS.map((product) => (
                 <div

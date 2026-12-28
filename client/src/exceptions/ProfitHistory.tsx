@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { sourceLabel } from './weekly';
 import type { weeklyBrief } from './brief';
 import { historyLabel, usd } from './briefText';
@@ -15,40 +16,44 @@ export function ProfitHistory({ pair, selected }: { pair: Pair; selected: boolea
   return (
     <div className="mt-3 rounded-md bg-slate-50 p-2 text-slate-900">
       <p className="font-semibold">
-        {selected ? sku + ' · Gross profit by week' : historyLabel(history)}
+        {selected ? sku + t(' · Gross profit by week') : historyLabel(history)}
       </p>
       <div
         aria-hidden="true"
         className="mt-2 grid grid-cols-[1.2fr_1fr_1fr] gap-1 text-xs font-medium"
       >
-        <span>Week ending</span>
-        <span className="text-right">Gross profit</span>
-        <span className="text-right">Change</span>
+        <span>{t('Week ending')}</span>
+        <span className="text-right">{t('Gross profit')}</span>
+        <span className="text-right">{t('Change')}</span>
       </div>
-      <ol role="list" aria-label={sku + ' gross profit history'} className="text-xs tabular-nums">
+      <ol
+        role="list"
+        aria-label={sku + t(' gross profit history')}
+        className="text-xs tabular-nums"
+      >
         {history.points.map(({ source, profit, delta }) => (
           <li key={source.week} className="grid grid-cols-[1.2fr_1fr_1fr] gap-1 border-t py-1">
             <span>
-              <span className="sr-only">Week ending </span>
+              <span className="sr-only">{t('Week ending')} </span>
               <time dateTime={source.week}>{source.week}</time>
               <span className="block text-slate-600">
-                CSV row {source.row}
+                {t('CSV row')} {source.row}
                 <span className="block">{sourceLabel(source)}</span>
               </span>
             </span>
             <span className="text-right">
-              <span className="sr-only">Gross profit </span>
+              <span className="sr-only">{t('Gross profit')} </span>
               {usd(profit)}
             </span>
             <span className="text-right">
               {delta === null ? (
                 <>
                   <span aria-hidden="true">—</span>
-                  <span className="sr-only">Starting week</span>
+                  <span className="sr-only">{t('Starting week')}</span>
                 </>
               ) : (
                 <>
-                  <span className="sr-only">Change from prior week </span>
+                  <span className="sr-only">{t('Change from prior week')} </span>
                   {usd(delta, true)}
                 </>
               )}
@@ -75,7 +80,7 @@ export function ProfitBars({ pair }: { pair: Pair }) {
   return (
     <div
       role="img"
-      aria-label={sku + ' gross profit by week in USD: ' + description}
+      aria-label={sku + t(' gross profit by week in USD: ') + description}
       className="grid grid-cols-[minmax(0,auto)_minmax(15%,1fr)_minmax(0,auto)] items-center gap-x-3 gap-y-1 text-xs tabular-nums"
     >
       {history.points.map(({ source, profit }) => {

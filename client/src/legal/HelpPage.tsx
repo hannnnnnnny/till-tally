@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { legalConfig } from '../config/legal';
 import { PublicPageLayout } from './PublicPageLayout';
 
@@ -46,21 +47,23 @@ const FAQ: Array<{ question: string; answer: string }> = [
 
 export function HelpPage() {
   return (
-    <PublicPageLayout title="Help and FAQ">
+    <PublicPageLayout title={t('Help and FAQ')}>
       <p>
-        Can’t find what you need? Email{' '}
+        {t('Can’t find what you need? Email')}{' '}
         <a
           className="font-medium text-blue-700 underline"
           href={`mailto:${legalConfig.supportEmail}`}
         >
           {legalConfig.supportEmail}
         </a>
-        . If something failed, include the reference code shown with the error so we can find it.
+        {t(
+          '. If something failed, include the reference code shown with the error so we can find it.',
+        )}
       </p>
       {FAQ.map(({ question, answer }) => (
         <details key={question} className="rounded-md border border-slate-200 bg-white px-4 py-3">
-          <summary className="cursor-pointer font-semibold text-slate-950">{question}</summary>
-          <p className="mt-2 text-slate-700">{answer}</p>
+          <summary className="cursor-pointer font-semibold text-slate-950">{t(question)}</summary>
+          <p className="mt-2 text-slate-700">{t(answer)}</p>
         </details>
       ))}
     </PublicPageLayout>

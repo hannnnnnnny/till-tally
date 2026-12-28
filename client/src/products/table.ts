@@ -1,3 +1,5 @@
+import { dateFormatterForLanguage } from '../i18n';
+import { t } from '../i18n';
 import { type ProductLabel } from './types';
 import { createCurrencyFormatter } from '../lib/format';
 
@@ -22,7 +24,7 @@ const percentFormatter = new Intl.NumberFormat('en-NZ', {
   style: 'percent',
 });
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
+const dateFormatter = dateFormatterForLanguage('en-US', {
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
@@ -37,21 +39,21 @@ export function formatProductPercent(value: number): string {
 }
 
 export function formatProductStock(value: number): string {
-  return `${value} in stock`;
+  return `${value}${t(' in stock')}`;
 }
 
 export function formatProductLastSoldAt(value: string | null): string {
   if (!value) {
-    return 'No recent sales';
+    return t('No recent sales');
   }
 
   const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00.000Z` : value);
 
   if (Number.isNaN(date.getTime())) {
-    return 'Last sold date unavailable';
+    return t('Last sold date unavailable');
   }
 
-  return `Last sold ${dateFormatter.format(date)}`;
+  return `${t('Last sold ')}${dateFormatter.format(date)}`;
 }
 
 export function getProductLabelClass(label: ProductLabel): string {

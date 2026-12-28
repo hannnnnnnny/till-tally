@@ -1,3 +1,4 @@
+import { message, t } from '../i18n';
 import { type InventoryInsights } from '../inventory/types';
 import { type ProductPerformanceResult } from '../products/types';
 import { type ChannelBreakdownResult, type DashboardSummary } from './types';
@@ -91,38 +92,41 @@ export function buildDashboardDecisionSignals({
     {
       detail:
         lowStockCount > 0
-          ? `${formatProductCount(inventory.summary.stockoutRisk)} at immediate stockout risk.`
-          : 'No products are currently below the low-stock threshold.',
-      label: 'Restock attention',
+          ? `${formatProductCount(inventory.summary.stockoutRisk)}${t(' at immediate stockout risk.')}`
+          : t('No products are currently below the low-stock threshold.'),
+      label: t('Restock attention'),
       route: '/inventory',
       tone: lowStockCount > 0 ? 'warning' : 'positive',
       value:
         lowStockCount > 0
-          ? `${countFormatter.format(lowStockCount)} low-stock items`
-          : 'Stock levels healthy',
+          ? `${countFormatter.format(lowStockCount)}${t(' low-stock items')}`
+          : t('Stock levels healthy'),
     },
     {
       detail: topProduct
-        ? `${currencyFormatter.format(topProduct.revenue)} revenue · ${topProduct.unitsSold} units sold`
-        : 'Import product and order data to identify a leading product.',
-      label: 'Top product',
+        ? `${currencyFormatter.format(topProduct.revenue)}${t(' revenue · ')}${topProduct.unitsSold}${t(' units sold')}`
+        : t('Import product and order data to identify a leading product.'),
+      label: t('Top product'),
       route: '/products',
       tone: topProduct ? 'positive' : 'neutral',
-      value: topProduct?.name ?? 'No product sales yet',
+      value: topProduct?.name ?? t('No product sales yet'),
     },
     {
       detail: leadingChannel
-        ? `${countFormatter.format(leadingChannel.orders)} orders at ${currencyFormatter.format(leadingChannel.averageOrderValue)} AOV.`
-        : 'Import sales data to compare channel performance.',
-      label: 'Leading channel',
+        ? message('{orders} orders at {amount} AOV.', {
+            orders: countFormatter.format(leadingChannel.orders),
+            amount: currencyFormatter.format(leadingChannel.averageOrderValue),
+          })
+        : t('Import sales data to compare channel performance.'),
+      label: t('Leading channel'),
       route: '/channels',
       tone: 'neutral',
       value: leadingChannel
-        ? `${formatChannelLabel(leadingChannel.channel)} · ${formatRevenueShare(
+        ? `${t(formatChannelLabel(leadingChannel.channel))} · ${formatRevenueShare(
             leadingChannel.revenue,
             totalChannelRevenue || summary.kpis.totalSales,
-          )} of revenue`
-        : 'No channel sales yet',
+          )}${t(' of revenue')}`
+        : t('No channel sales yet'),
     },
   ];
 }
@@ -188,5 +192,5 @@ function formatDateOnly(value: Date): string {
 }
 
 function formatProductCount(count: number): string {
-  return count === 1 ? '1 product is' : `${count} products are`;
+  return count === 1 ? t('1 product is') : `${count}${t(' products are')}`;
 }

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { rateText } from './rates';
 import { sourceLabel } from './weekly';
 import { BusinessBridge } from './BusinessBridge';
@@ -72,7 +73,9 @@ function Metric({
               : 'text-2xl font-bold tracking-tight sm:text-4xl'
           }
         >
-          <span className="sr-only">{historical ? 'Viewed' : 'Latest'} week </span>
+          <span className="sr-only">
+            {historical ? t('Viewed') : t('Latest')} {t('week')}{' '}
+          </span>
           {usd(current)}
         </span>
         {delta !== undefined && (
@@ -83,8 +86,8 @@ function Metric({
             }
           >
             {delta !== null && delta !== 0n && <Arrow size={15} aria-hidden="true" />}
-            <span className="sr-only">Change from prior week </span>
-            {delta === null ? 'Cost missing' : usd(delta, true)}
+            <span className="sr-only">{t('Change from prior week')} </span>
+            {delta === null ? t('Cost missing') : usd(delta, true)}
           </span>
         )}
       </dd>
@@ -108,21 +111,21 @@ function StockPriority({
     <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
       <h3 className="flex flex-wrap items-center gap-2 font-semibold text-rose-800">
         <PackageOpen size={18} aria-hidden="true" />
-        Stock risk{' '}
+        {t('Stock risk')}{' '}
         <span className="ml-auto rounded bg-slate-100 px-2 py-1 text-xs text-slate-700">
           {item.sku}
         </span>
       </h3>
       <p className="text-lg font-semibold tracking-tight">
-        {historical ? 'Review delivery records' : 'Check the next delivery date'}
+        {historical ? t('Review delivery records') : t('Check the next delivery date')}
       </p>
       <div>
         <div className="mb-2 flex flex-wrap justify-between gap-1 text-sm text-slate-600">
           <span>
-            <strong className="text-slate-900">{coverDays(cover)}</strong> est. cover
+            <strong className="text-slate-900">{coverDays(cover)}</strong> {t('est. cover')}
           </span>
           <span>
-            <strong className="text-slate-900">{leadDays(lead)}</strong> lead time
+            <strong className="text-slate-900">{leadDays(lead)}</strong> {t('lead time')}
           </span>
         </div>
         <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-rose-500">
@@ -130,17 +133,17 @@ function StockPriority({
         </div>
         {shortfall && (
           <p className="mt-1 text-right font-medium text-rose-800 text-xs">
-            Est. {gapLabel(shortfall)} at this rate
+            {t('Est.')} {gapLabel(shortfall)} {t('at this rate')}
           </p>
         )}
       </div>
       <button
         type="button"
         className="mt-auto flex min-h-9 items-center gap-1 self-start text-sm font-semibold text-blue-700 hover:underline"
-        aria-label={'Stock evidence for ' + item.sku}
+        aria-label={t('Stock evidence for ') + item.sku}
         onClick={open}
       >
-        Stock evidence <ArrowRight aria-hidden="true" size={16} />
+        {t('Stock evidence')} <ArrowRight aria-hidden="true" size={16} />
       </button>
     </article>
   );
@@ -168,7 +171,7 @@ export function WeeklyBrief({
   const summary = summaryText(brief, latest, first.priorWeek, first.week, latestWeek);
   const businessAction = brief.business && (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-      <h3 className="font-semibold">Business follow-up</h3>
+      <h3 className="font-semibold">{t('Business follow-up')}</h3>
       <p>{check(brief.business)}</p>
       <BusinessBridge brief={brief} />
     </div>
@@ -176,24 +179,29 @@ export function WeeklyBrief({
   const matched = pairs.length > 0;
   const incomplete = brief.excluded.length > 0 || profit === null;
   return (
-    <section aria-label="Weekly Business Brief" className="space-y-3 sm:space-y-4">
+    <section aria-label={t('Weekly Business Brief')} className="space-y-3 sm:space-y-4">
       <header>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Weekly brief</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('Weekly brief')}</h1>
           <CopyBrief key={summary} text={summary} />
         </div>
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs sm:text-sm text-slate-600">
           <CalendarDays size={15} aria-hidden="true" />
           <span>
-            {historical ? 'Viewing' : 'Week ending'} <time dateTime={first.week}>{first.week}</time>
+            {historical ? t('Viewing') : t('Week ending')}{' '}
+            <time dateTime={first.week}>{first.week}</time>
           </span>
           {matched && (
             <span>
-              vs <time dateTime={first.priorWeek}>{first.priorWeek}</time>
+              {t('vs')} <time dateTime={first.priorWeek}>{first.priorWeek}</time>
             </span>
           )}
-          {historical && <strong>· Latest loaded {latestWeek}</strong>}
-          <span>· USD / UTC</span>
+          {historical && (
+            <strong>
+              {t('· Latest loaded')} {latestWeek}
+            </strong>
+          )}
+          <span>{t('· USD / UTC')}</span>
           <strong className="rounded bg-slate-200 px-1.5 text-slate-700">
             {comparisonBasis(brief, latest.count, historical)}
           </strong>
@@ -201,7 +209,7 @@ export function WeeklyBrief({
       </header>
       {(!matched || incomplete) && (
         <aside
-          aria-label="Comparison limits"
+          aria-label={t('Comparison limits')}
           className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950"
         >
           {!matched ? (
@@ -214,13 +222,17 @@ export function WeeklyBrief({
           ))}
           {brief.missingCosts.length > 0 && (
             <div className="text-sm">
-              <p className="font-semibold">Check net COGS in these CSV rows</p>
+              <p className="font-semibold">{t('Check net COGS in these CSV rows')}</p>
               <ul>
                 {brief.missingCosts.map((row) => (
                   <li key={row.sku + row.week}>
                     {row.sku} ·{' '}
-                    {row.week === first.week ? (historical ? 'Viewed' : 'Latest') : 'Earlier'}{' '}
-                    {row.week} · row {row.row} · {sourceLabel(row)}
+                    {row.week === first.week
+                      ? historical
+                        ? t('Viewed')
+                        : t('Latest')
+                      : t('Earlier')}{' '}
+                    {row.week} {t('· row')} {row.row} · {sourceLabel(row)}
                   </li>
                 ))}
               </ul>
@@ -229,27 +241,29 @@ export function WeeklyBrief({
         </aside>
       )}
       <dl
-        aria-label={matched && brief.excluded.length ? 'Matched SKUs only' : 'Viewed week totals'}
+        aria-label={
+          matched && brief.excluded.length ? t('Matched SKUs only') : t('Viewed week totals')
+        }
         className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.25rem),1fr))] gap-3 sm:gap-4"
       >
         <Metric
           historical={historical}
           icon={Wallet}
-          label="Net sales"
+          label={t('Net sales')}
           current={matched ? currentNet : latest.net}
           delta={matched ? net : undefined}
         />
         <Metric
           historical={historical}
           icon={Coins}
-          label="Gross profit"
+          label={t('Gross profit')}
           current={matched ? currentProfit : latest.profit}
           delta={matched ? profit : undefined}
         />
       </dl>
       {brief.reported && (
         <aside
-          aria-label="Reported week"
+          aria-label={t('Reported week')}
           className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs tabular-nums"
         >
           {reportedLine(brief, first.week)}
@@ -261,12 +275,12 @@ export function WeeklyBrief({
         </aside>
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate-600">
-        <p>Provisional · Refunds may relate to earlier sales.</p>
+        <p>{t('Provisional · Refunds may relate to earlier sales.')}</p>
         <ProfitMethod />
       </div>
       {(stock || lead || brief.business || returnCheck || brief.zeroCounts.length > 0) && (
         <section className="space-y-2 sm:space-y-3 sm:pt-1 text-sm">
-          <h2 className="text-lg font-semibold tracking-tight">Check first</h2>
+          <h2 className="text-lg font-semibold tracking-tight">{t('Check first')}</h2>
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             {stock && (
               <StockPriority
@@ -283,17 +297,17 @@ export function WeeklyBrief({
                 onClick={(event) => openEvidence(item.sku, event.currentTarget)}
               >
                 {countCheck(item.sku, item.week)}{' '}
-                <span className="underline">Check stock records</span>
+                <span className="underline">{t('Check stock records')}</span>
               </button>
             ))}
             {lead && breakdown && (
               <article className="flex flex-col gap-1.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
                 <h3
-                  aria-label="Product follow-up"
+                  aria-label={t('Product follow-up')}
                   className="flex flex-wrap items-center gap-2 font-semibold text-indigo-800"
                 >
                   <TrendingDown size={18} aria-hidden="true" />
-                  Product follow-up{' '}
+                  {t('Product follow-up')}{' '}
                   <span className="ml-auto rounded bg-slate-100 px-2 py-1 text-xs text-slate-700">
                     {lead.sku}
                   </span>
@@ -302,20 +316,22 @@ export function WeeklyBrief({
                   <p className="text-lg font-semibold tracking-tight">{checkTitle(breakdown)}</p>
                   <p className="flex justify-between gap-2 text-slate-600">
                     <span>
-                      Contribution to profit{breakdown.checks.length > 1 ? ' (each)' : ''}
+                      {t('Contribution to profit')}
+                      {breakdown.checks.length > 1 ? t(' (each)') : ''}
                     </span>
                     <strong className="text-slate-900">{usd(breakdown.lowest, true)}</strong>
                   </p>
                   <p className="flex justify-between gap-2 text-slate-600">
                     <span>
-                      <span className="sr-only">{lead.sku} </span>Gross profit change
+                      <span className="sr-only">{lead.sku} </span>
+                      {t('Gross profit change')}
                     </span>{' '}
                     <strong className="text-slate-900">{usd(lead.profit, true)}</strong>
                   </p>
                 </div>
                 {brief.equalLosses.length > 0 && (
                   <p className="text-xs font-semibold text-indigo-800">
-                    Same profit drop as {brief.equalLosses.join(', ')}
+                    {t('Same profit drop as')} {brief.equalLosses.join(', ')}
                   </p>
                 )}
                 <p className="text-xs text-slate-600">{historyLabel(lead.history)}</p>
@@ -341,10 +357,11 @@ export function WeeklyBrief({
                   <div
                     className="rounded-xl border border-slate-200 bg-white p-3 text-sm sm:p-4"
                     role="group"
-                    aria-label="Other stock risks"
+                    aria-label={t('Other stock risks')}
                   >
                     <strong>
-                      {otherRisks.length} more stock {otherRisks.length === 1 ? 'risk' : 'risks'}
+                      {otherRisks.length} {t('more stock')}{' '}
+                      {otherRisks.length === 1 ? t('risk') : t('risks')}
                     </strong>
                     {otherRisks.map((item) => {
                       const gap = item.findings.find((f) => f.shortfall)?.shortfall;
@@ -352,13 +369,15 @@ export function WeeklyBrief({
                         <button
                           type="button"
                           key={item.sku}
-                          aria-label={'Stock evidence for ' + item.sku}
+                          aria-label={t('Stock evidence for ') + item.sku}
                           onClick={(event) => openEvidence(item.sku, event.currentTarget)}
                           className="mt-1 flex w-full flex-wrap items-center justify-between gap-1 py-2 text-left font-semibold text-rose-800"
                         >
                           <span className="underline">{item.sku}</span>
                           {gap && (
-                            <span className="text-xs tabular-nums">Est. {gapLabel(gap)}</span>
+                            <span className="text-xs tabular-nums">
+                              {t('Est.')} {gapLabel(gap)}
+                            </span>
                           )}
                         </button>
                       );
@@ -371,7 +390,9 @@ export function WeeklyBrief({
                     onClick={(event) => openEvidence(returnCheck.sku, event.currentTarget)}
                     className="flex w-full items-center gap-x-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 sm:p-4 text-left text-sm font-semibold text-amber-950"
                   >
-                    <span>Check recorded returns · {returnCheck.sku}</span>
+                    <span>
+                      {t('Check recorded returns ·')} {returnCheck.sku}
+                    </span>
                     <span className="ml-auto shrink-0 tabular-nums">
                       {rateText(returnCheck.rates.change, true)}
                     </span>
@@ -383,7 +404,9 @@ export function WeeklyBrief({
           </div>
           {stock && lead && brief.business && (
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 rounded-xl border border-slate-200 bg-white px-4">
-              <h3 className="font-semibold">Business follow-up · {check(brief.business)}</h3>
+              <h3 className="font-semibold">
+                {t('Business follow-up ·')} {check(brief.business)}
+              </h3>
               <BusinessBridge brief={brief} />
             </div>
           )}
@@ -410,43 +433,43 @@ export function WeeklyBrief({
               <span>{checkTitle(loss.change)}</span>
               <strong className="tabular-nums text-amber-950">
                 {usd(loss.change.lowest)}
-                {loss.change.checks.length > 1 ? ' each' : ''}
+                {loss.change.checks.length > 1 ? t(' each') : ''}
               </strong>
             </span>
           </summary>
           <p className="mt-2">{contributions(loss.change)}</p>
           <p>{nextCheck(loss.change)}</p>
           <p>
-            {loss.pair.previous.week} · row {loss.pair.previous.row} → {loss.pair.current.week} ·
-            row {loss.pair.current.row}
+            {loss.pair.previous.week} {t('· row')} {loss.pair.previous.row} →{' '}
+            {loss.pair.current.week} {t('· row')} {loss.pair.current.row}
           </p>
         </details>
       ))}
       {matched && (
         <details className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <summary className="cursor-pointer font-semibold text-blue-700">
-            Compare SKUs and check the calculation
+            {t('Compare SKUs and check the calculation')}
           </summary>
           {!brief.business && <BusinessBridge brief={brief} />}
           {!incomplete && <p className="mt-3 font-semibold">{decision(brief)}</p>}
           <p className="mt-2">
-            Net sales {usd(previousNet)} → {usd(currentNet)} · Gross profit {usd(previousProfit)} →{' '}
-            {usd(currentProfit)}
+            {t('Net sales')} {usd(previousNet)} → {usd(currentNet)} {t('· Gross profit')}{' '}
+            {usd(previousProfit)} → {usd(currentProfit)}
           </p>
           <p className="my-3">
-            Weekly CSV rows, earlier → later. Ranked by{' '}
-            {profit === null ? 'net sales' : 'gross profit'} change, lowest first.
+            {t('Weekly CSV rows, earlier → later. Ranked by')}{' '}
+            {profit === null ? t('net sales') : t('gross profit')} {t('change, lowest first.')}
           </p>
           <table className="w-full table-fixed text-left tabular-nums [overflow-wrap:anywhere]">
             <thead>
               <tr>
                 <th scope="col">SKU</th>
-                <th scope="col">Net sales Δ</th>
-                <th scope="col">Gross profit Δ</th>
+                <th scope="col">{t('Net sales Δ')}</th>
+                <th scope="col">{t('Gross profit Δ')}</th>
               </tr>
             </thead>
             {pairs.map((p) => (
-              <tbody key={p.sku} aria-label={p.sku + ' weekly comparison'} className="border-t">
+              <tbody key={p.sku} aria-label={p.sku + t(' weekly comparison')} className="border-t">
                 <tr>
                   <th className="py-2" scope="row">
                     {p.sku}
@@ -458,16 +481,17 @@ export function WeeklyBrief({
                   <td colSpan={3} className="pb-3 text-slate-600">
                     {p === lead && breakdown && (
                       <p className="mb-1 font-medium text-slate-900">
-                        Gross profit contributions · {contributions(breakdown)}
+                        {t('Gross profit contributions ·')} {contributions(breakdown)}
                       </p>
                     )}
                     <p className="mb-1 font-medium text-slate-900">
-                      Net sales {usd(p.prior.net)} → {usd(p.now.net)} · Gross profit{' '}
+                      {t('Net sales')} {usd(p.prior.net)} → {usd(p.now.net)} {t('· Gross profit')}{' '}
                       {usd(p.prior.profit)} → {usd(p.now.profit)}
                     </p>
-                    Rows {p.previous.row} → {p.current.row} · Discounted sales {usd(p.prior.sales)}{' '}
-                    → {usd(p.now.sales)} · Refunds {usd(p.prior.refunds)} → {usd(p.now.refunds)} ·
-                    Net cost of goods {usd(p.prior.cost)} → {usd(p.now.cost)}
+                    {t('Rows')} {p.previous.row} → {p.current.row} {t('· Discounted sales')}{' '}
+                    {usd(p.prior.sales)} → {usd(p.now.sales)} {t('· Refunds')}{' '}
+                    {usd(p.prior.refunds)} → {usd(p.now.refunds)} {t('· Net cost of goods')}{' '}
+                    {usd(p.prior.cost)} → {usd(p.now.cost)}
                     <p className="text-xs">
                       {p.previous.week} · {sourceLabel(p.previous)} → {p.current.week} ·{' '}
                       {sourceLabel(p.current)}
@@ -480,10 +504,9 @@ export function WeeklyBrief({
           </table>
 
           <p className="mt-2">
-            Playbook v2 reviews gross profit declines of at least $1 and 10% of absolute prior gross
-            profit. With higher net sales, check the largest product loss. Otherwise, check business
-            totals. From zero profit, only the dollar threshold applies. A full comparison requires
-            all four SKUs and both weeks of costs.
+            {t(
+              'Playbook v2 reviews gross profit declines of at least $1 and 10% of absolute prior gross profit. With higher net sales, check the largest product loss. Otherwise, check business totals. From zero profit, only the dollar threshold applies. A full comparison requires all four SKUs and both weeks of costs.',
+            )}
           </p>
         </details>
       )}

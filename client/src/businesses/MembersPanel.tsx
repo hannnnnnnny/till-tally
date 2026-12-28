@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -17,7 +18,7 @@ type Load =
   | { status: 'ready'; data: Data };
 
 function message(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong';
+  return error instanceof Error ? error.message : t('Something went wrong');
 }
 
 export function MembersPanel() {
@@ -62,9 +63,14 @@ export function MembersPanel() {
 
   return (
     <Surface>
-      <SectionHeader eyebrow="Team" title="People in this workspace" />
+      <SectionHeader eyebrow={t('Team')} title={t('People in this workspace')} />
       {load.status === 'loading' && (
-        <StatePanel tone="loading" minHeight="sm" className="mt-5" message="Loading members..." />
+        <StatePanel
+          tone="loading"
+          minHeight="sm"
+          className="mt-5"
+          message={t('Loading members...')}
+        />
       )}
       {load.status === 'error' && (
         <StatePanel
@@ -72,7 +78,7 @@ export function MembersPanel() {
           minHeight="sm"
           className="mt-5"
           message={load.message}
-          action={{ label: 'Try again', onClick: () => void refresh() }}
+          action={{ label: t('Try again'), onClick: () => void refresh() }}
         />
       )}
       {actionError && (
@@ -117,10 +123,10 @@ export function MembersPanel() {
       )}
       {removing && (
         <ConfirmDialog
-          title={`Remove ${removing.name}?`}
-          description={`${removing.name} will lose access to ${activeBusiness.name} immediately. Their private saved reports in this workspace are deleted.`}
-          confirmLabel="Remove member"
-          busyLabel="Removing..."
+          title={`${t('Remove ')}${removing.name}?`}
+          description={`${removing.name}${t(' will lose access to ')}${activeBusiness.name}${t(' immediately. Their private saved reports in this workspace are deleted.')}`}
+          confirmLabel={t('Remove member')}
+          busyLabel={t('Removing...')}
           busy={busy}
           onCancel={() => setRemoving(null)}
           onConfirm={() =>

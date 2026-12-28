@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export type Ratio = { numerator: bigint; denominator: bigint };
 export type RateComparison = {
   kind: 'returns' | 'margin';
@@ -33,5 +34,5 @@ export function rateText({ numerator: n, denominator: d }: Ratio, points = false
     magnitude > 0n && hundredths === 0n
       ? '<0.01'
       : String(hundredths / 100n) + '.' + String(hundredths % 100n).padStart(2, '0');
-  return sign + value + (points ? ' pp' : '%');
+  return sign + value + (points ? t(' pp') : '%');
 }

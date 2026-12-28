@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { type ReactNode } from 'react';
 import { StatePanel } from '../ui/StatePanel';
 import { useAuth } from './AuthContext';
@@ -17,7 +18,7 @@ export function ProtectedRoute({ children, fallback }: ProtectedRouteProps) {
           tone="loading"
           minHeight="sm"
           className="w-full max-w-sm bg-white shadow-sm"
-          message="Loading session..."
+          message={t('Loading session...')}
         />
       </main>
     );

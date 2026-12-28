@@ -1,3 +1,4 @@
+import { t, errorText } from '../i18n';
 import { useRef, useState, type Ref } from 'react';
 import sample from '../../../sample-data/shopify/inventory-all-states.csv?raw';
 import { checkUpload } from './importLimits';
@@ -7,7 +8,7 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
   const [file, setFile] = useState<SnapshotFile | null>(null);
   const [location, setLocation] = useState('');
   const [date, setDate] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<null | { cause: unknown; fallback: string }>(null);
   const [rows, setRows] = useState<ReturnType<typeof selectSnapshot> | null>(null);
   const request = useRef(0),
     attempts = useRef<number[]>([]);
@@ -17,43 +18,44 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
     setFile(null);
     setLocation('');
     setDate('');
-    setError('');
+    setError(null);
     try {
       attempts.current = checkUpload(input, attempts.current);
       const data = await readSnapshot(input);
       if (id === request.current) setFile(data);
     } catch (e) {
-      if (id === request.current) setError(e instanceof Error ? e.message : 'Unable to read CSV.');
+      if (id === request.current) setError({ cause: e, fallback: 'Unable to read CSV.' });
     }
   }
   function preview() {
     if (!file) return;
     try {
       setRows(selectSnapshot(file, location, date));
-      setError('');
+      setError(null);
     } catch (e) {
       setRows(null);
-      setError(e instanceof Error ? e.message : 'Unable to preview counts.');
+      setError({ cause: e, fallback: 'Unable to preview counts.' });
     }
   }
   return (
     <section
-      aria-label="Shopify inventory preview"
+      aria-label={t('Shopify inventory preview')}
       className="space-y-3 rounded-xl border bg-white p-5"
     >
-      <h2 className="text-xl font-semibold">Shopify inventory preview</h2>
+      <h2 className="text-xl font-semibold">{t('Shopify inventory preview')}</h2>
       <p>
-        Compare counted stock with units available to sell at one location. Use the sample or choose
-        a synthetic Shopify All states CSV. This preview stays in this tab.
+        {t(
+          'Compare counted stock with units available to sell at one location. Use the sample or choose a synthetic Shopify All states CSV. This preview stays in this tab.',
+        )}
       </p>
       <button
         className="underline"
         onClick={() => void load(new File([sample], 'sample.csv', { type: 'text/csv' }))}
       >
-        Use sample inventory
+        {t('Use sample inventory')}
       </button>
       <label className="block">
-        Synthetic All states CSV
+        {t('Synthetic All states CSV')}
         <input
           className="block min-w-0 max-w-full"
           ref={inputRef}
@@ -69,24 +71,24 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
       {file && (
         <>
           <label className="block">
-            Inventory location{' '}
+            {t('Inventory location')}{' '}
             <select
               className="min-w-0 max-w-full"
               value={location}
               onChange={(e) => {
                 setLocation(e.target.value);
                 setRows(null);
-                setError('');
+                setError(null);
               }}
             >
-              <option value="">Choose a location</option>
+              <option value="">{t('Choose a location')}</option>
               {file.locations.map((l) => (
                 <option key={l}>{l}</option>
               ))}
             </select>
           </label>
           <label className="block">
-            Stock-count date{' '}
+            {t('Stock-count date')}{' '}
             <input
               className="min-w-0 max-w-full"
               type="date"
@@ -94,7 +96,7 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
               onChange={(e) => {
                 setDate(e.target.value);
                 setRows(null);
-                setError('');
+                setError(null);
               }}
             />
           </label>
@@ -103,11 +105,11 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
             disabled={!location || !date}
             onClick={preview}
           >
-            Preview counts
+            {t('Preview counts')}
           </button>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{errorText(error.cause, error.fallback)}</p>}
       {rows && (
         <table className="w-full text-left">
           <caption className="text-left font-semibold">
@@ -116,8 +118,8 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
           <thead>
             <tr>
               <th>SKU</th>
-              <th>On hand (current)</th>
-              <th>Available to sell</th>
+              <th>{t('On hand (current)')}</th>
+              <th>{t('Available to sell')}</th>
             </tr>
           </thead>
           <tbody>

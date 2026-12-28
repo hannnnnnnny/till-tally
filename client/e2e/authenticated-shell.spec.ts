@@ -150,3 +150,27 @@ async function expectNoHorizontalOverflow(page: Page) {
 
   expect(documentWidth.scroll).toBeLessThanOrEqual(documentWidth.client);
 }
+
+test('mobile product metrics and identifiers stay identical in all languages', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/products');
+  let baseline: string[] | undefined;
+  for (const [code, label, status] of [
+    ['en', 'Products', 'Reorder Soon'],
+    ['zh-CN', '商品', '尽快补货'],
+    ['ko', '상품', '재주문 임박'],
+    ['ja', '商品', '要再発注'],
+  ]) {
+    await page.evaluate((value) => localStorage.setItem('tilltally.language', value), code);
+    await page.reload();
+    const list = page.getByRole('list', { name: label });
+    await expect(list).toContainText('Premium Merino Travel Jacket');
+    await expect(list).toContainText('MERINO-JACKET-LONG-SKU-001');
+    await expect(list).toContainText(status);
+    const metrics = await list.locator('dd').allTextContents();
+    expect(metrics).toHaveLength(3);
+    baseline ??= metrics;
+    expect(metrics).toEqual(baseline);
+    await expectNoHorizontalOverflow(page);
+  }
+});

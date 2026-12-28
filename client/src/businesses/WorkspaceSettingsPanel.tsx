@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../auth/AuthContext';
@@ -40,11 +41,11 @@ export function WorkspaceSettingsPanel() {
     try {
       await updateWorkspaceSettings(accessToken, businessId, values);
       await reloadBusinesses();
-      setFeedback({ tone: 'success', message: 'Workspace settings saved.' });
+      setFeedback({ tone: 'success', message: t('Workspace settings saved.') });
     } catch (error) {
       setFeedback({
         tone: 'error',
-        message: error instanceof Error ? error.message : 'Could not save',
+        message: error instanceof Error ? error.message : t('Could not save'),
       });
     }
   }
@@ -52,9 +53,11 @@ export function WorkspaceSettingsPanel() {
   return (
     <Surface>
       <SectionHeader
-        eyebrow="Settings"
-        title="Workspace details"
-        description="Money is shown in this currency, and dates like “yesterday” follow this time zone."
+        eyebrow={t('Settings')}
+        title={t('Workspace details')}
+        description={t(
+          'Money is shown in this currency, and dates like “yesterday” follow this time zone.',
+        )}
       />
       <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit(onSubmit)} noValidate>
         {feedback && (
@@ -63,33 +66,33 @@ export function WorkspaceSettingsPanel() {
           </InlineNotice>
         )}
         <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
-          Workspace name
+          {t('Workspace name')}
           <input className={fieldClass} {...register('name', { required: true, maxLength: 160 })} />
         </label>
         <label className="block text-sm font-medium text-slate-700">
-          Industry
+          {t('Industry')}
           <input className={fieldClass} {...register('industry', { maxLength: 80 })} />
         </label>
         <label className="block text-sm font-medium text-slate-700">
-          City
+          {t('City')}
           <input className={fieldClass} {...register('city', { maxLength: 80 })} />
         </label>
         <label className="block text-sm font-medium text-slate-700">
-          Currency
+          {t('Currency')}
           <select className={fieldClass} {...register('currency')}>
             {WORKSPACE_CURRENCIES.map((currency) => (
               <option key={currency.value} value={currency.value}>
-                {currency.label}
+                {t(currency.label)}
               </option>
             ))}
           </select>
         </label>
         <label className="block text-sm font-medium text-slate-700">
-          Time zone
+          {t('Time zone')}
           <select className={fieldClass} {...register('timezone')}>
             {WORKSPACE_TIMEZONES.map((zone) => (
               <option key={zone.value} value={zone.value}>
-                {zone.label}
+                {t(zone.label)}
               </option>
             ))}
           </select>
@@ -100,7 +103,7 @@ export function WorkspaceSettingsPanel() {
             disabled={formState.isSubmitting}
             className="min-h-10 rounded-md bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:bg-slate-400"
           >
-            {formState.isSubmitting ? 'Saving...' : 'Save settings'}
+            {formState.isSubmitting ? t('Saving...') : t('Save settings')}
           </button>
         </div>
       </form>

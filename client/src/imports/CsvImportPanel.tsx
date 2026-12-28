@@ -1,3 +1,5 @@
+import { dateFormatterForLanguage } from '../i18n';
+import { t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useBusinesses } from '../businesses/BusinessContext';
 import { useCan } from '../businesses/permissions';
@@ -232,7 +234,7 @@ export function CsvImportPanel() {
           return;
         }
 
-        setPreviewError(error instanceof Error ? error.message : 'Unable to preview CSV');
+        setPreviewError(error instanceof Error ? error.message : t('Unable to preview CSV'));
       } finally {
         if (isActive) {
           setIsPreviewing(false);
@@ -281,7 +283,7 @@ export function CsvImportPanel() {
       setColumnMapping(applyImportMappingTemplate(matchingTemplate, csvPreview));
       setActiveTemplateId(matchingTemplate.id);
       setTemplateName(matchingTemplate.name);
-      setTemplateNotice(`Using saved template "${matchingTemplate.name}"`);
+      setTemplateNotice(`${t('Using saved template "')}${matchingTemplate.name}"`);
       return;
     }
 
@@ -322,7 +324,9 @@ export function CsvImportPanel() {
           return;
         }
 
-        setHistoryError(error instanceof Error ? error.message : 'Unable to load import history');
+        setHistoryError(
+          error instanceof Error ? error.message : t('Unable to load import history'),
+        );
       } finally {
         if (isActive) {
           setIsLoadingHistory(false);
@@ -351,13 +355,13 @@ export function CsvImportPanel() {
 
     if (!isCsvFile(file)) {
       setSelectedFile(null);
-      setUploadError('Choose a .csv file');
+      setUploadError(t('Choose a .csv file'));
       return;
     }
 
     if (file.size > MAX_CSV_FILE_SIZE_BYTES) {
       setSelectedFile(null);
-      setUploadError('CSV file must be 25 MB or smaller');
+      setUploadError(t('CSV file must be 25 MB or smaller'));
       return;
     }
 
@@ -366,17 +370,17 @@ export function CsvImportPanel() {
 
   async function handleUpload() {
     if (!activeBusinessHeaders) {
-      setUploadError('Select a business before importing data');
+      setUploadError(t('Select a business before importing data'));
       return;
     }
 
     if (!selectedFile) {
-      setUploadError('Choose a CSV file');
+      setUploadError(t('Choose a CSV file'));
       return;
     }
 
     if (isPreviewing) {
-      setUploadError('CSV preview is still loading');
+      setUploadError(t('CSV preview is still loading'));
       return;
     }
 
@@ -386,21 +390,23 @@ export function CsvImportPanel() {
     }
 
     if (!csvPreview) {
-      setUploadError('Preview the CSV before importing');
+      setUploadError(t('Preview the CSV before importing'));
       return;
     }
 
     if (csvPreview.detectedType === 'INVENTORY') {
       setUploadError(
-        'Inventory snapshot files can be previewed but not imported. Update stock levels with a products CSV that includes current_stock.',
+        t(
+          'Inventory snapshot files can be previewed but not imported. Update stock levels with a products CSV that includes current_stock.',
+        ),
       );
       return;
     }
 
     if (missingRequiredFields.length > 0) {
       setUploadError(
-        `Map required fields before importing: ${missingRequiredFields
-          .map((field) => field.label)
+        `${t('Map required fields before importing: ')}${missingRequiredFields
+          .map((field) => t(field.label))
           .join(', ')}`,
       );
       return;
@@ -408,7 +414,7 @@ export function CsvImportPanel() {
 
     if (preflightValidation && preflightValidation.failedRows > 0 && !skipInvalidRowsConfirmed) {
       setUploadError(
-        'Review failed rows before importing. Skip invalid rows or cancel the import.',
+        t('Review failed rows before importing. Skip invalid rows or cancel the import.'),
       );
       return;
     }
@@ -428,7 +434,7 @@ export function CsvImportPanel() {
       setJobs(history.data);
       setSelectedFile(null);
     } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Import failed');
+      setUploadError(error instanceof Error ? error.message : t('Import failed'));
     } finally {
       setIsUploading(false);
     }
@@ -447,7 +453,7 @@ export function CsvImportPanel() {
       setSelectedJobDetail(detail);
       setLatestResult(null);
     } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Unable to load import report');
+      setUploadError(error instanceof Error ? error.message : t('Unable to load import report'));
     } finally {
       setIsLoadingDetail(false);
     }
@@ -471,7 +477,7 @@ export function CsvImportPanel() {
     setActiveTemplateId(template.id);
     setIgnoredTemplateId(null);
     setTemplateName(template.name);
-    setTemplateNotice(`Using saved template "${template.name}"`);
+    setTemplateNotice(`${t('Using saved template "')}${template.name}"`);
     setUploadError(null);
   }
 
@@ -494,7 +500,7 @@ export function CsvImportPanel() {
     }
 
     if (missingRequiredFields.length > 0) {
-      setUploadError('Map required fields before saving a template');
+      setUploadError(t('Map required fields before saving a template'));
       return;
     }
 
@@ -513,8 +519,8 @@ export function CsvImportPanel() {
     setTemplateName(savedTemplate.name);
     setTemplateNotice(
       activeTemplateId
-        ? `Updated template "${savedTemplate.name}"`
-        : `Saved template "${savedTemplate.name}"`,
+        ? `${t('Updated template "')}${savedTemplate.name}"`
+        : `${t('Saved template "')}${savedTemplate.name}"`,
     );
     setUploadError(null);
   }
@@ -529,16 +535,16 @@ export function CsvImportPanel() {
     );
     setActiveTemplateId(null);
     setTemplateNotice(null);
-    setSuggestionNotice('Suggestions applied. Review mappings before importing.');
+    setSuggestionNotice(t('Suggestions applied. Review mappings before importing.'));
     setUploadError(null);
   }
 
   return (
     <Surface>
       <PageHeader
-        eyebrow="Data import"
-        title="CSV imports"
-        description={activeBusiness ? activeBusiness.name : 'Select a business to import data'}
+        eyebrow={t('Data import')}
+        title={t('CSV imports')}
+        description={activeBusiness ? activeBusiness.name : t('Select a business to import data')}
         actions={
           <div className="grid w-full grid-cols-2 rounded-md bg-slate-100 p-1 sm:w-56">
             {IMPORT_MODES.map((option) => (
@@ -550,7 +556,7 @@ export function CsvImportPanel() {
                   mode === option.value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
                 }`}
               >
-                {option.label}
+                {t(option.label)}
               </button>
             ))}
           </div>
@@ -559,28 +565,29 @@ export function CsvImportPanel() {
 
       {!activeBusinessHeaders && (
         <InlineNotice tone="warning" className="mt-5">
-          Create or select a business before importing CSV data.
+          {t('Create or select a business before importing CSV data.')}
         </InlineNotice>
       )}
 
       {activeBusinessHeaders && canImport && (
         <p className="mt-4 text-sm text-slate-600">
-          Not sure about the columns?{' '}
+          {t('Not sure about the columns?')}{' '}
           <button
             type="button"
             onClick={() => downloadTemplate(mode)}
             className="font-medium text-blue-700 underline-offset-2 hover:underline"
           >
-            Download the {mode === 'ORDERS' ? 'orders' : 'products'} template
+            {t('Download the')} {mode === 'ORDERS' ? t('orders') : t('Products')} {t('template')}
           </button>{' '}
-          and fill it in, or upload your own export and map the columns.
+          {t('and fill it in, or upload your own export and map the columns.')}
         </p>
       )}
 
       {activeBusinessHeaders && !canImport && (
         <InlineNotice tone="info" className="mt-5">
-          Only admins and the owner can import data into this workspace. You can still review import
-          history below.
+          {t(
+            'Only admins and the owner can import data into this workspace. You can still review import history below.',
+          )}
         </InlineNotice>
       )}
 
@@ -705,8 +712,8 @@ function CsvUploadBox({
   const hasTradeMeOrders = useMemo(() => {
     if (!csvPreview || mode !== 'ORDERS') return false;
     const { headers, dataRows } = csvPreview;
-    const tags = headers.indexOf('Tags');
-    if (tags < 0 || tags !== headers.lastIndexOf('Tags')) return false;
+    const tags = headers.indexOf(t('Tags'));
+    if (tags < 0 || tags !== headers.lastIndexOf(t('Tags'))) return false;
     if (!getShopifyExportMapping(headers, mode)?.order_number) return false;
     return dataRows.some((row) =>
       row[tags]?.split(',').some((tag) => tag.trim().toLowerCase() === 'trademe'),
@@ -751,9 +758,9 @@ function CsvUploadBox({
           CSV
         </span>
         <span className="mt-3 text-sm font-semibold text-slate-900">
-          {selectedFile ? selectedFile.name : 'Choose a CSV file'}
+          {selectedFile ? selectedFile.name : t('Choose a CSV file')}
         </span>
-        <span className="mt-1 text-sm text-slate-600">Orders or products, up to 25 MB</span>
+        <span className="mt-1 text-sm text-slate-600">{t('Orders or products, up to 25 MB')}</span>
         <input
           id="csv-file"
           type="file"
@@ -773,7 +780,7 @@ function CsvUploadBox({
 
       {isPreviewing && (
         <InlineNotice tone="loading" className="mt-3 bg-white">
-          Reading CSV preview...
+          {t('Reading CSV preview...')}
         </InlineNotice>
       )}
 
@@ -811,10 +818,9 @@ function CsvUploadBox({
 
       {hasTradeMeOrders && (
         <p className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-slate-900">
-          This Shopify file contains orders tagged trademe. A separate Trade Me export may include
-          the same sales. Before confirming, compare the Trade Me order number in Shopify Notes with
-          the marketplace receipt. Count each verified purchase once and set aside uncertain
-          matches. Separate purchases can have the same price.
+          {t(
+            'This Shopify file contains orders tagged trademe. A separate Trade Me export may include the same sales. Before confirming, compare the Trade Me order number in Shopify Notes with the marketplace receipt. Count each verified purchase once and set aside uncertain matches. Separate purchases can have the same price.',
+          )}
         </p>
       )}
 
@@ -830,7 +836,7 @@ function CsvUploadBox({
         onClick={onUpload}
         className="mt-4 w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-slate-400"
       >
-        {isUploading ? 'Importing...' : 'Confirm import'}
+        {isUploading ? t('Importing...') : t('Confirm import')}
       </button>
     </div>
   );
@@ -889,10 +895,10 @@ function CsvPreviewSummary({
     <section className="mt-4 rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">CSV preview</p>
+          <p className="text-sm font-medium text-slate-500">{t('CSV preview')}</p>
           <h3 className="mt-1 truncate text-base font-bold text-slate-900">{preview.fileName}</h3>
           <p className="mt-1 text-sm text-slate-600">
-            {preview.rowsTotal} rows / {formatFileSize(preview.fileSize)}
+            {preview.rowsTotal} {t('rows /')} {formatFileSize(preview.fileSize)}
           </p>
         </div>
         <span
@@ -915,7 +921,7 @@ function CsvPreviewSummary({
       )}
 
       <div className="mt-4">
-        <p className="text-xs font-medium uppercase text-slate-500">Headers</p>
+        <p className="text-xs font-medium uppercase text-slate-500">{t('Headers')}</p>
         <div className="mt-2 flex max-h-24 flex-wrap gap-2 overflow-auto pr-1">
           {preview.headers.map((header, index) => (
             <span
@@ -997,14 +1003,14 @@ function ImportTemplatePanel({
     <section className="mt-5 rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">Mapping template</p>
+          <p className="text-sm font-medium text-slate-500">{t('Mapping template')}</p>
           <h4 className="mt-1 text-base font-bold text-slate-900">
-            {activeTemplateId ? 'Saved mapping ready' : 'Save this mapping'}
+            {activeTemplateId ? t('Saved mapping ready') : t('Save this mapping')}
           </h4>
         </div>
         {suggestedTemplate && (
           <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-            Header match
+            {t('Header match')}
           </span>
         )}
       </div>
@@ -1013,8 +1019,8 @@ function ImportTemplatePanel({
         <div className="mt-3 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span>
-              {isUsingSuggestedTemplate ? 'Using' : 'Found'} "{suggestedTemplate.name}" / Updated{' '}
-              {formatDate(suggestedTemplate.updatedAt)}
+              {isUsingSuggestedTemplate ? t('Using') : t('Found')} "{suggestedTemplate.name}" /
+              {t('Updated')} {formatDate(suggestedTemplate.updatedAt)}
             </span>
             <div className="flex shrink-0 gap-2">
               {!isUsingSuggestedTemplate && (
@@ -1023,7 +1029,7 @@ function ImportTemplatePanel({
                   onClick={() => onUseTemplate(suggestedTemplate)}
                   className="rounded border border-blue-200 bg-white px-2.5 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
                 >
-                  Use
+                  {t('Use')}
                 </button>
               )}
               <button
@@ -1031,7 +1037,7 @@ function ImportTemplatePanel({
                 onClick={() => onIgnoreTemplate(suggestedTemplate)}
                 className="rounded border border-blue-200 bg-white px-2.5 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100"
               >
-                Ignore
+                {t('Ignore')}
               </button>
             </div>
           </div>
@@ -1046,7 +1052,7 @@ function ImportTemplatePanel({
 
       <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <label className="min-w-0">
-          <span className="text-sm font-medium text-slate-700">Template name</span>
+          <span className="text-sm font-medium text-slate-700">{t('Template name')}</span>
           <input
             type="text"
             value={templateName}
@@ -1060,13 +1066,13 @@ function ImportTemplatePanel({
           onClick={onSaveTemplate}
           className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-slate-400"
         >
-          {activeTemplateId ? 'Update template' : 'Save template'}
+          {activeTemplateId ? t('Update template') : t('Save template')}
         </button>
       </div>
 
       {missingRequiredFields.length > 0 && (
         <p className="mt-2 text-xs text-slate-500">
-          Complete required mappings before saving a template.
+          {t('Complete required mappings before saving a template.')}
         </p>
       )}
     </section>
@@ -1088,9 +1094,9 @@ function MappingSuggestionPanel({
     <section className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">Mapping suggestions</p>
+          <p className="text-sm font-medium text-slate-500">{t('Mapping suggestions')}</p>
           <h4 className="mt-1 text-base font-bold text-slate-900">
-            Header and sample-value matches
+            {t('Header and sample-value matches')}
           </h4>
         </div>
         <button
@@ -1099,7 +1105,7 @@ function MappingSuggestionPanel({
           onClick={onApplySuggestions}
           className="shrink-0 rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-slate-400"
         >
-          Apply suggestions
+          {t('Apply suggestions')}
         </button>
       </div>
 
@@ -1111,7 +1117,7 @@ function MappingSuggestionPanel({
 
       {suggestions.length === 0 ? (
         <div className="mt-3 rounded-md border border-dashed border-slate-300 bg-white px-3 py-3 text-sm text-slate-600">
-          No confident suggestions found.
+          {t('No confident suggestions found.')}
         </div>
       ) : (
         <div className="mt-4 grid gap-2">
@@ -1122,7 +1128,7 @@ function MappingSuggestionPanel({
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-slate-900">
-                  {suggestion.field.label}
+                  {t(suggestion.field.label)}
                 </p>
                 <p className="mt-0.5 truncate text-xs text-slate-500">{suggestion.field.key}</p>
               </div>
@@ -1179,17 +1185,20 @@ function ColumnMappingEditor({
     <section className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-500">Column mapping</p>
+          <p className="text-sm font-medium text-slate-500">{t('Column mapping')}</p>
           <h4 className="mt-1 text-base font-bold text-slate-900">
-            Map CSV columns to TillTally fields
+            {t('Map CSV columns to TillTally fields')}
           </h4>
         </div>
-        <span className="shrink-0 text-xs font-medium text-slate-500">{fields.length} fields</span>
+        <span className="shrink-0 text-xs font-medium text-slate-500">
+          {fields.length} {t('fields')}
+        </span>
       </div>
 
       {missingRequiredFields.length > 0 && (
         <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Required mappings missing: {missingRequiredFields.map((field) => field.label).join(', ')}
+          {t('Required mappings missing:')}{' '}
+          {missingRequiredFields.map((field) => t(field.label)).join(', ')}
         </div>
       )}
 
@@ -1206,13 +1215,13 @@ function ColumnMappingEditor({
             >
               <label htmlFor={`mapping-${field.key}`} className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-slate-900">
-                  {field.label}
+                  {t(field.label)}
                 </span>
                 <span className="mt-1 flex items-center gap-2 text-xs text-slate-500">
                   <span>{field.key}</span>
                   {field.required && (
                     <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
-                      Required
+                      {t('Required')}
                     </span>
                   )}
                 </span>
@@ -1224,7 +1233,7 @@ function ColumnMappingEditor({
                 onChange={(event) => updateMapping(field.key, event.target.value)}
                 className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
               >
-                <option value="">Not mapped</option>
+                <option value="">{t('Not mapped')}</option>
                 {preview.headers.map((header, index) => (
                   <option key={`${header}-${index}`} value={header}>
                     {header}
@@ -1251,22 +1260,26 @@ function MappedPreviewTable({ mapping, mode, preview }: MappedPreviewTableProps)
   return (
     <section className="mt-5">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <p className="text-xs font-medium uppercase text-slate-500">Mapped preview</p>
-        <span className="text-xs text-slate-500">{preview.previewRows.length} preview rows</span>
+        <p className="text-xs font-medium uppercase text-slate-500">{t('Mapped preview')}</p>
+        <span className="text-xs text-slate-500">
+          {preview.previewRows.length} {t('preview rows')}
+        </span>
       </div>
 
       <div className="overflow-hidden rounded-md border border-slate-200">
         {mappedFields.length === 0 ? (
           <div className="bg-slate-50 px-3 py-3 text-sm text-slate-600">
-            Map at least one field to preview transformed rows.
+            {t('Map at least one field to preview transformed rows.')}
           </div>
         ) : preview.previewRows.length === 0 ? (
-          <div className="bg-slate-50 px-3 py-3 text-sm text-slate-600">No data rows found.</div>
+          <div className="bg-slate-50 px-3 py-3 text-sm text-slate-600">
+            {t('No data rows found.')}
+          </div>
         ) : (
           <div
             className="max-h-72 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             role="region"
-            aria-label="Mapped preview rows"
+            aria-label={t('Mapped preview rows')}
             tabIndex={0}
           >
             <table className="min-w-max divide-y divide-slate-200 text-left text-xs">
@@ -1342,32 +1355,33 @@ function PreflightValidationPanel({
     <section className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">Row review</p>
+          <p className="text-sm font-medium text-slate-500">{t('Row review')}</p>
           <h4 className="mt-1 text-base font-bold text-slate-900">
-            Validate mapped rows before import
+            {t('Validate mapped rows before import')}
           </h4>
         </div>
         <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
-          {validation.rowsTotal} rows checked
+          {validation.rowsTotal} {t('rows checked')}
         </span>
       </div>
 
       <dl className="mt-4 grid grid-cols-3 gap-2">
-        <ImportMetric label="Valid" value={validation.validRows} />
-        <ImportMetric label="Warnings" value={validation.warningRows} />
-        <ImportMetric label="Failed" value={validation.failedRows} />
+        <ImportMetric label={t('Valid')} value={validation.validRows} />
+        <ImportMetric label={t('Warnings')} value={validation.warningRows} />
+        <ImportMetric label={t('Failed')} value={validation.failedRows} />
       </dl>
 
       {!hasFailedRows && !hasWarnings && (
         <div className="mt-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-          All mapped rows passed preflight validation.
+          {t('All mapped rows passed preflight validation.')}
         </div>
       )}
 
       {!hasFailedRows && hasWarnings && (
         <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Warning rows can still be imported. Server-side import history will keep final warning
-          details.
+          {t(
+            'Warning rows can still be imported. Server-side import history will keep final warning details.',
+          )}
         </div>
       )}
 
@@ -1380,8 +1394,8 @@ function PreflightValidationPanel({
           }`}
         >
           {isSkipConfirmed
-            ? `${validation.failedRows} failed rows approved to be skipped during import.`
-            : `${validation.failedRows} failed rows need a decision before import.`}
+            ? `${validation.failedRows}${t(' failed rows approved to be skipped during import.')}`
+            : `${validation.failedRows}${t(' failed rows need a decision before import.')}`}
         </div>
       )}
 
@@ -1390,23 +1404,23 @@ function PreflightValidationPanel({
           <div
             className="max-h-72 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             role="region"
-            aria-label="Row validation issues"
+            aria-label={t('Row validation issues')}
             tabIndex={0}
           >
             <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
               <thead className="sticky top-0 bg-slate-50">
                 <tr>
                   <th scope="col" className="w-20 px-3 py-2 font-semibold text-slate-600">
-                    Row
+                    {t('Row')}
                   </th>
                   <th scope="col" className="w-24 px-3 py-2 font-semibold text-slate-600">
-                    Status
+                    {t('Status')}
                   </th>
                   <th scope="col" className="w-36 px-3 py-2 font-semibold text-slate-600">
-                    Field
+                    {t('Field')}
                   </th>
                   <th scope="col" className="min-w-64 px-3 py-2 font-semibold text-slate-600">
-                    Issue
+                    {t('Issue')}
                   </th>
                 </tr>
               </thead>
@@ -1420,7 +1434,7 @@ function PreflightValidationPanel({
                           issue.severity,
                         )}`}
                       >
-                        {issue.severity === 'error' ? 'Failed' : 'Warning'}
+                        {issue.severity === 'error' ? t('Failed') : t('Warning')}
                       </span>
                     </td>
                     <td className="px-3 py-2 text-slate-600">{issue.column ?? 'row'}</td>
@@ -1432,7 +1446,8 @@ function PreflightValidationPanel({
           </div>
           {hiddenIssueCount > 0 && (
             <div className="border-t border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-              Showing first 50 issues. {hiddenIssueCount} more will be preserved in import history.
+              {t('Showing first 50 issues.')} {hiddenIssueCount}{' '}
+              {t('more will be preserved in import history.')}
             </div>
           )}
         </div>
@@ -1448,18 +1463,18 @@ function PreflightValidationPanel({
             onClick={onSkipInvalidRows}
             className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-slate-400"
           >
-            Skip invalid rows
+            {t('Skip invalid rows')}
           </button>
           <button
             type="button"
             onClick={onCancelImport}
             className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
-            Cancel import
+            {t('Cancel import')}
           </button>
           {validation.importableRows === 0 && (
             <p className="text-sm text-slate-500 sm:self-center">
-              No valid rows will be written if you continue.
+              {t('No valid rows will be written if you continue.')}
             </p>
           )}
         </div>
@@ -1477,12 +1492,12 @@ function ImportResultPanel({ data, isLoadingDetail }: ImportResultPanelProps) {
   if (isLoadingDetail) {
     return (
       <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <p className="text-sm font-medium text-slate-500">Import result</p>
+        <p className="text-sm font-medium text-slate-500">{t('Import result')}</p>
         <StatePanel
           tone="loading"
           className="mt-5"
           minHeight="sm"
-          message="Loading import report..."
+          message={t('Loading import report...')}
         />
       </section>
     );
@@ -1491,12 +1506,12 @@ function ImportResultPanel({ data, isLoadingDetail }: ImportResultPanelProps) {
   if (!data) {
     return (
       <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <p className="text-sm font-medium text-slate-500">Import result</p>
-        <h3 className="mt-1 text-xl font-bold text-slate-900">No import selected</h3>
+        <p className="text-sm font-medium text-slate-500">{t('Import result')}</p>
+        <h3 className="mt-1 text-xl font-bold text-slate-900">{t('No import selected')}</h3>
         <StatePanel
           className="mt-5"
           minHeight="sm"
-          message="Results and row-level issues will appear here."
+          message={t('Results and row-level issues will appear here.')}
         />
       </section>
     );
@@ -1508,7 +1523,7 @@ function ImportResultPanel({ data, isLoadingDetail }: ImportResultPanelProps) {
     <section className="rounded-lg border border-slate-200 bg-white p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">Import result</p>
+          <p className="text-sm font-medium text-slate-500">{t('Import result')}</p>
           <h3 className="mt-1 text-xl font-bold text-slate-900">
             {formatImportType(data.importType)}
           </h3>
@@ -1522,20 +1537,20 @@ function ImportResultPanel({ data, isLoadingDetail }: ImportResultPanelProps) {
       </div>
 
       <dl className="mt-5 grid grid-cols-3 gap-3">
-        <ImportMetric label="Rows" value={data.rowsTotal} />
-        <ImportMetric label="Imported" value={data.rowsImported} />
-        <ImportMetric label="Failed" value={data.rowsFailed} />
+        <ImportMetric label={t('Rows')} value={data.rowsTotal} />
+        <ImportMetric label={t('Imported')} value={data.rowsImported} />
+        <ImportMetric label={t('Failed')} value={data.rowsFailed} />
       </dl>
 
       <div className="mt-5">
         <div className="flex items-center justify-between">
-          <h4 className="text-sm font-semibold text-slate-900">Issues</h4>
+          <h4 className="text-sm font-semibold text-slate-900">{t('Issues')}</h4>
           <span className="text-sm text-slate-500">{issueCount}</span>
         </div>
 
         {issueCount === 0 ? (
           <InlineNotice tone="success" className="mt-3">
-            No row issues found.
+            {t('No row issues found.')}
           </InlineNotice>
         ) : (
           <div className="mt-3 max-h-72 space-y-2 overflow-auto pr-1">
@@ -1549,8 +1564,10 @@ function ImportResultPanel({ data, isLoadingDetail }: ImportResultPanelProps) {
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-2 font-medium">
-                  <span>{issue.severity === 'error' ? 'Error' : 'Warning'}</span>
-                  <span>Row {issue.row}</span>
+                  <span>{issue.severity === 'error' ? t('Error') : t('Warning')}</span>
+                  <span>
+                    {t('Row')} {issue.row}
+                  </span>
                   {issue.column && <span>{issue.column}</span>}
                 </div>
                 <p className="mt-1">{issue.message}</p>
@@ -1585,14 +1602,19 @@ function ImportHistory({ jobs, isLoading, error, selectedJobId, onJobSelect }: I
     <section className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-500">Import history</p>
-          <h3 className="mt-1 text-lg font-bold text-slate-900">Recent jobs</h3>
+          <p className="text-sm font-medium text-slate-500">{t('Import history')}</p>
+          <h3 className="mt-1 text-lg font-bold text-slate-900">{t('Recent jobs')}</h3>
         </div>
         <span className="text-sm text-slate-500">{jobs.length}</span>
       </div>
 
       {isLoading && (
-        <StatePanel tone="loading" className="mt-4" minHeight="sm" message="Loading history..." />
+        <StatePanel
+          tone="loading"
+          className="mt-4"
+          minHeight="sm"
+          message={t('Loading history...')}
+        />
       )}
 
       {error && (
@@ -1602,7 +1624,7 @@ function ImportHistory({ jobs, isLoading, error, selectedJobId, onJobSelect }: I
       )}
 
       {!isLoading && !error && jobs.length === 0 && (
-        <StatePanel className="mt-4" minHeight="sm" message="No imports yet." />
+        <StatePanel className="mt-4" minHeight="sm" message={t('No imports yet.')} />
       )}
 
       {jobs.length > 0 && (
@@ -1634,9 +1656,15 @@ function ImportHistory({ jobs, isLoading, error, selectedJobId, onJobSelect }: I
                 </span>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-xs text-slate-600">
-                <span>{job.rowsTotal} rows</span>
-                <span>{job.rowsImported} imported</span>
-                <span>{job.rowsFailed} failed</span>
+                <span>
+                  {job.rowsTotal} {t('rows')}
+                </span>
+                <span>
+                  {job.rowsImported} {t('imported')}
+                </span>
+                <span>
+                  {job.rowsFailed} {t('failed')}
+                </span>
               </div>
             </button>
           ))}
@@ -1663,7 +1691,7 @@ function formatFileSize(size: number): string {
 }
 
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return dateFormatterForLanguage(undefined, {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(value));
@@ -1671,9 +1699,9 @@ function formatDate(value: string): string {
 
 function formatImportType(value: ImportType): string {
   const labels: Record<ImportType, string> = {
-    ORDERS: 'Orders',
-    PRODUCTS: 'Products',
-    INVENTORY: 'Inventory',
+    ORDERS: t('Orders'),
+    PRODUCTS: t('Products'),
+    INVENTORY: t('Inventory'),
   };
 
   return labels[value];
@@ -1683,15 +1711,15 @@ function getDefaultTemplateName(mode: ImportMode, fileName: string): string {
   const fileBaseName = fileName.replace(/\.[^.]+$/, '').trim();
 
   if (!fileBaseName) {
-    return `${formatImportType(mode)} mapping`;
+    return `${formatImportType(mode)}${t(' mapping')}`;
   }
 
-  return `${formatImportType(mode)} mapping - ${fileBaseName}`;
+  return `${formatImportType(mode)}${t(' mapping - ')}${fileBaseName}`;
 }
 
 function formatDetectedImportType(value: CsvPreviewDetectedType): string {
   if (value === 'UNKNOWN') {
-    return 'Unknown';
+    return t('Unknown');
   }
 
   return formatImportType(value);
@@ -1699,11 +1727,11 @@ function formatDetectedImportType(value: CsvPreviewDetectedType): string {
 
 function formatStatus(value: ImportStatus): string {
   const labels: Record<ImportStatus, string> = {
-    PENDING: 'Pending',
-    PROCESSING: 'Processing',
-    COMPLETED: 'Completed',
-    COMPLETED_WITH_WARNINGS: 'Warnings',
-    FAILED: 'Failed',
+    PENDING: t('Pending'),
+    PROCESSING: t('Processing'),
+    COMPLETED: t('Completed'),
+    COMPLETED_WITH_WARNINGS: t('Warnings'),
+    FAILED: t('Failed'),
   };
 
   return labels[value];
@@ -1747,9 +1775,9 @@ function getConfidenceClass(confidence: CsvPreview['confidence']): string {
 
 function formatSuggestionConfidence(confidence: MappingSuggestion['confidence']): string {
   const labels: Record<MappingSuggestion['confidence'], string> = {
-    high: 'High',
-    medium: 'Medium',
-    low: 'Low',
+    high: t('High'),
+    medium: t('Medium'),
+    low: t('Low'),
   };
 
   return labels[confidence];
@@ -1773,21 +1801,21 @@ function getPreviewNotice(
 ): { message: string; tone: 'neutral' | 'warning' } | null {
   if (detectedType === 'UNKNOWN') {
     return {
-      message: `No confident import type match. This will import as ${formatImportType(mode)}.`,
+      message: `${t('No confident import type match. This will import as ')}${formatImportType(mode)}.`,
       tone: 'neutral',
     };
   }
 
   if (detectedType === 'INVENTORY') {
     return {
-      message: 'Inventory CSV detected. Snapshot files can be previewed but not imported.',
+      message: t('Inventory CSV detected. Snapshot files can be previewed but not imported.'),
       tone: 'warning',
     };
   }
 
   if (detectedType !== mode) {
     return {
-      message: `Detected ${formatImportType(detectedType)}. This will import as ${formatImportType(
+      message: `${t('Detected ')}${formatImportType(detectedType)}${t('. This will import as ')}${formatImportType(
         mode,
       )}.`,
       tone: 'warning',

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   createContext,
   type ReactNode,
@@ -100,7 +101,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        setError(loadError instanceof Error ? loadError.message : 'Something went wrong');
+        setError(loadError instanceof Error ? loadError.message : t('Something went wrong'));
         setStatus('error');
       }
     }

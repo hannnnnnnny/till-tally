@@ -147,3 +147,58 @@ test('confirms a new email from the emailed link', async ({ page }) => {
   await expect(page.getByText('Done! You now sign in with new@example.com.')).toBeVisible();
   await expect(page).not.toHaveURL(/token=/);
 });
+test('keyboard language changes keep profile edits and survive browser navigation', async ({
+  page,
+}) => {
+  await mockAccountApi(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/settings');
+  await page.evaluate(() => localStorage.setItem('tilltally.language', 'constructor'));
+  await page.reload();
+  const picker = page.getByRole('combobox', { name: 'Language', exact: true });
+  await expect(picker).toHaveValue('en');
+  await page.locator('#profile-name').fill('Revenue');
+  await picker.press('ArrowDown');
+  for (const [code, label, heading, products] of [
+    ['zh-CN', '语言', '账户设置', '商品'],
+    ['ko', '언어', '계정 설정', '상품'],
+    ['ja', '言語', 'アカウント設定', '商品'],
+    ['en', 'Language', 'Account settings', 'Products'],
+  ]) {
+    const select = page.getByRole('combobox', { name: label, exact: true });
+    await expect(select).toHaveValue(code);
+    await expect(page.getByText(heading, { exact: true })).toBeVisible();
+    await expect(page.locator('#profile-name')).toHaveValue('Revenue');
+    await expect(page.getByRole('link', { name: products, exact: true })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await select.press(code === 'ja' ? 'Home' : 'ArrowDown');
+  }
+  await page.getByRole('link', { name: '商品', exact: true }).click();
+  await page.goBack();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  await page.reload();
+  await expect(page.getByText('账户设置', { exact: true })).toBeVisible();
+});
+
+test('existing validation, document title and language survive a new tab without changing account data', async ({
+  page,
+  context,
+}) => {
+  await mockAccountApi(page);
+  await page.goto('/settings');
+  await page.locator('#profile-name').fill(' ');
+  await page.getByRole('button', { name: 'Save name' }).click();
+  await expect(page.getByText('Enter your name')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('ja');
+  await expect(page.getByText('名前を入力')).toBeVisible();
+  await expect(page).toHaveTitle('TillTally - 小売経営分析');
+  await expect(page.locator('#profile-name')).toHaveValue(' ');
+  const second = await context.newPage();
+  await mockAccountApi(second);
+  await second.goto('/settings');
+  await expect(second.getByRole('combobox', { name: '言語', exact: true })).toHaveValue('ja');
+  await expect(second.locator('#profile-name')).toHaveValue('Demo Owner');
+  await second.getByRole('combobox', { name: '言語', exact: true }).selectOption('ko');
+  await expect(page.getByText('이름 입력')).toBeVisible();
+  await expect(page.locator('#profile-name')).toHaveValue(' ');
+});

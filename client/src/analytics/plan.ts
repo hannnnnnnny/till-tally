@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   type AnalyticsChartType,
   type AnalyticsDimensionId,
@@ -86,27 +87,29 @@ export function validateAnalyticsPlan(plan: AnalyticsPlan): string[] {
   const errors: string[] = [];
 
   if (plan.metrics.length === 0) {
-    errors.push('Select at least one metric.');
+    errors.push(t('Select at least one metric.'));
   } else if (plan.metrics.length > 3) {
-    errors.push('Select up to three metrics.');
+    errors.push(t('Select up to three metrics.'));
   }
 
   if (new Set(plan.metrics).size !== plan.metrics.length) {
-    errors.push('Selected metrics must be unique.');
+    errors.push(t('Selected metrics must be unique.'));
   }
 
   if (plan.dimensions.length > 2) {
-    errors.push('Select up to two groupings.');
+    errors.push(t('Select up to two groupings.'));
   }
 
   if (new Set(plan.dimensions).size !== plan.dimensions.length) {
-    errors.push('Selected groupings must be unique.');
+    errors.push(t('Selected groupings must be unique.'));
   }
 
   for (const dimension of plan.dimensions) {
     for (const metric of plan.metrics) {
       if (!METRIC_DIMENSIONS[metric].includes(dimension)) {
-        errors.push(`${getDimensionLabel(dimension)} cannot group ${getMetricLabel(metric)}.`);
+        errors.push(
+          `${getDimensionLabel(dimension)}${t(' cannot group ')}${getMetricLabel(metric)}.`,
+        );
       }
     }
   }
@@ -114,12 +117,12 @@ export function validateAnalyticsPlan(plan: AnalyticsPlan): string[] {
   validateDateRange(plan, errors);
 
   if (!Number.isInteger(plan.limit) || plan.limit < 1 || plan.limit > 100) {
-    errors.push('Row limit must be a whole number between 1 and 100.');
+    errors.push(t('Row limit must be a whole number between 1 and 100.'));
   }
 
   for (const sort of plan.sort) {
     if (![...plan.metrics, ...plan.dimensions].includes(sort.field)) {
-      errors.push('Sort field must remain in the selected result.');
+      errors.push(t('Sort field must remain in the selected result.'));
     }
   }
 
@@ -127,7 +130,7 @@ export function validateAnalyticsPlan(plan: AnalyticsPlan): string[] {
     plan.filters.some(({ field }) => field === 'channel') &&
     plan.metrics.some((metric) => INVENTORY_METRICS.has(metric))
   ) {
-    errors.push('Channel filters cannot be used with inventory metrics.');
+    errors.push(t('Channel filters cannot be used with inventory metrics.'));
   }
 
   validateChart(plan, errors);
@@ -135,18 +138,20 @@ export function validateAnalyticsPlan(plan: AnalyticsPlan): string[] {
 }
 
 export function getMetricLabel(metric: AnalyticsMetricId): string {
-  return ANALYTICS_METRIC_OPTIONS.find(({ value }) => value === metric)?.label ?? metric;
+  return t(ANALYTICS_METRIC_OPTIONS.find(({ value }) => value === metric)?.label ?? metric);
 }
 
 export function getDimensionLabel(dimension: AnalyticsDimensionId): string {
-  return ANALYTICS_DIMENSION_OPTIONS.find(({ value }) => value === dimension)?.label ?? dimension;
+  return t(
+    ANALYTICS_DIMENSION_OPTIONS.find(({ value }) => value === dimension)?.label ?? dimension,
+  );
 }
 
 export function getAnalyticsFieldLabel(field: AnalyticsMetricId | AnalyticsDimensionId): string {
-  return (
+  return t(
     ANALYTICS_METRIC_OPTIONS.find(({ value }) => value === field)?.label ??
-    ANALYTICS_DIMENSION_OPTIONS.find(({ value }) => value === field)?.label ??
-    field
+      ANALYTICS_DIMENSION_OPTIONS.find(({ value }) => value === field)?.label ??
+      field,
   );
 }
 
@@ -159,11 +164,11 @@ function validateDateRange(plan: AnalyticsPlan, errors: string[]): void {
   const to = parseDateOnly(plan.dateRange.to);
 
   if (from === null) {
-    errors.push('Choose a valid start date.');
+    errors.push(t('Choose a valid start date.'));
   }
 
   if (to === null) {
-    errors.push('Choose a valid end date.');
+    errors.push(t('Choose a valid end date.'));
   }
 
   if (from === null || to === null) {
@@ -171,13 +176,13 @@ function validateDateRange(plan: AnalyticsPlan, errors: string[]): void {
   }
 
   if (to < from) {
-    errors.push('The end date must be on or after the start date.');
+    errors.push(t('The end date must be on or after the start date.'));
     return;
   }
 
   const inclusiveDays = Math.floor((to - from) / 86_400_000) + 1;
   if (inclusiveDays > 366) {
-    errors.push('Date range cannot exceed 366 days.');
+    errors.push(t('Date range cannot exceed 366 days.'));
   }
 }
 
@@ -188,18 +193,18 @@ function validateChart(plan: AnalyticsPlan, errors: string[]): void {
     plan.chart.type === 'line' &&
     (plan.dimensions.length !== 1 || dimension === undefined || !isTemporalDimension(dimension))
   ) {
-    errors.push('Line charts require one time grouping.');
+    errors.push(t('Line charts require one time grouping.'));
   }
 
   if (plan.chart.type === 'bar' && plan.dimensions.length !== 1) {
-    errors.push('Bar charts require one grouping.');
+    errors.push(t('Bar charts require one grouping.'));
   }
 
   if (
     plan.chart.type === 'donut' &&
     (plan.dimensions.length !== 1 || dimension === undefined || isTemporalDimension(dimension))
   ) {
-    errors.push('Donut charts require one category grouping.');
+    errors.push(t('Donut charts require one category grouping.'));
   }
 }
 

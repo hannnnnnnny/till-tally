@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useBusinesses } from '../businesses/BusinessContext';
 import {
@@ -58,7 +59,7 @@ export function ChannelsPage() {
         }
 
         setChannelData(null);
-        setError(loadError instanceof Error ? loadError.message : 'Unable to load channels');
+        setError(loadError instanceof Error ? loadError.message : t('Unable to load channels'));
         setStatus('error');
       }
     }
@@ -85,12 +86,12 @@ export function ChannelsPage() {
     <div className="space-y-6">
       <Surface tone="plain">
         <PageHeader
-          eyebrow="Channels"
-          title="Channel analysis"
+          eyebrow={t('Channels')}
+          title={t('Channel analysis')}
           description={
             activeBusiness
-              ? `${activeBusiness.name} sales channel performance`
-              : 'Select a business to compare sales channels'
+              ? `${activeBusiness.name}${t(' sales channel performance')}`
+              : t('Select a business to compare sales channels')
           }
           actions={
             activeBusinessHeaders && (
@@ -100,7 +101,7 @@ export function ChannelsPage() {
                 disabled={isLoading}
                 className={getActionClassName('secondary', 'w-full sm:w-auto')}
               >
-                {isLoading ? 'Refreshing...' : 'Refresh'}
+                {isLoading ? t('Refreshing...') : t('Refresh')}
               </button>
             )
           }
@@ -109,7 +110,7 @@ export function ChannelsPage() {
         {businessStatus !== 'loading' && !activeBusinessHeaders && (
           <StatePanel
             className="mt-6"
-            message="Create or select a business to view channel analysis."
+            message={t('Create or select a business to view channel analysis.')}
           />
         )}
 
@@ -118,11 +119,11 @@ export function ChannelsPage() {
             tone="error"
             className="mt-6"
             action={{
-              label: 'Retry',
+              label: t('Retry'),
               onClick: () => setReloadKey((currentKey) => currentKey + 1),
             }}
           >
-            {error ?? 'Unable to load channels'}
+            {error ?? t('Unable to load channels')}
           </InlineNotice>
         )}
 
@@ -141,7 +142,7 @@ export function ChannelsPage() {
       {activeBusinessHeaders && (
         <section className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <Surface>
-            <SectionHeader eyebrow="Revenue mix" title="Revenue by channel" />
+            <SectionHeader eyebrow={t('Revenue mix')} title={t('Revenue by channel')} />
             <ChannelChartState
               error={error}
               hasChannels={hasChannels}
@@ -155,7 +156,7 @@ export function ChannelsPage() {
           </Surface>
 
           <Surface>
-            <SectionHeader eyebrow="Ranking" title="Channel leaderboard" />
+            <SectionHeader eyebrow={t('Ranking')} title={t('Channel leaderboard')} />
             <ChannelLeaderboardState
               error={error}
               hasChannels={hasChannels}
@@ -174,7 +175,7 @@ export function ChannelsPage() {
 
       {activeBusinessHeaders && (
         <Surface className="hidden md:block">
-          <SectionHeader eyebrow="Details" title="Channel performance table" />
+          <SectionHeader eyebrow={t('Details')} title={t('Channel performance table')} />
 
           <ChannelTableState
             error={error}
@@ -193,9 +194,9 @@ export function ChannelsPage() {
 function ChannelMetricCard({ card }: { card: ChannelMetricCard }) {
   return (
     <div className={getPanelClassName('metric')}>
-      <dt className="text-sm font-medium text-slate-500">{card.label}</dt>
+      <dt className="text-sm font-medium text-slate-500">{t(card.label)}</dt>
       <dd className="mt-2 text-2xl font-bold text-slate-950">{card.value}</dd>
-      <dd className="mt-1 text-xs font-medium text-slate-500">{card.helper}</dd>
+      <dd className="mt-1 text-xs font-medium text-slate-500">{t(card.helper)}</dd>
     </div>
   );
 }
@@ -212,7 +213,10 @@ function ChannelLeaderboardRow({ row }: { row: ChannelTableRow }) {
             />
             <h4 className="truncate text-base font-bold text-slate-950">{row.label}</h4>
           </div>
-          <p className="mt-1 text-sm text-slate-500">{row.revenueShare}% revenue share</p>
+          <p className="mt-1 text-sm text-slate-500">
+            {row.revenueShare}
+            {t('% revenue share')}
+          </p>
         </div>
         <p className="shrink-0 text-right text-base font-bold text-slate-950">
           {formatChannelCurrency(row.revenue)}
@@ -220,10 +224,10 @@ function ChannelLeaderboardRow({ row }: { row: ChannelTableRow }) {
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <ChannelMiniMetric label="Orders" value={formatChannelNumber(row.orders)} />
+        <ChannelMiniMetric label={t('Orders')} value={formatChannelNumber(row.orders)} />
         <ChannelMiniMetric label="AOV" value={formatChannelCurrency(row.averageOrderValue)} />
-        <ChannelMiniMetric label="Margin" value={formatChannelPercent(row.grossMarginPct)} />
-        <ChannelMiniMetric label="Units" value={formatChannelNumber(row.unitsSold)} />
+        <ChannelMiniMetric label={t('Margin')} value={formatChannelPercent(row.grossMarginPct)} />
+        <ChannelMiniMetric label={t('Units')} value={formatChannelNumber(row.unitsSold)} />
       </dl>
     </article>
   );
@@ -245,11 +249,13 @@ function ChannelTable({ rows }: { rows: ChannelTableRow[] }) {
         <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
           <thead className="bg-slate-50">
             <tr>
-              {['Channel', 'Revenue', 'Orders', 'AOV', 'Gross margin', 'Units'].map((column) => (
-                <th key={column} scope="col" className="px-4 py-3 font-semibold text-slate-600">
-                  {column}
-                </th>
-              ))}
+              {[t('Channel'), t('Revenue'), t('Orders'), 'AOV', t('Gross margin'), t('Units')].map(
+                (column) => (
+                  <th key={column} scope="col" className="px-4 py-3 font-semibold text-slate-600">
+                    {column}
+                  </th>
+                ),
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -263,7 +269,10 @@ function ChannelTable({ rows }: { rows: ChannelTableRow[] }) {
                     />
                     {row.label}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{row.revenueShare}% revenue share</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {row.revenueShare}
+                    {t('% revenue share')}
+                  </p>
                 </td>
                 <td className="px-4 py-4 font-semibold text-slate-950">
                   {formatChannelCurrency(row.revenue)}
@@ -304,13 +313,17 @@ function ChannelChartState({
 
   if (status === 'error') {
     return (
-      <StatePanel tone="error" className="mt-5" message={error ?? 'Unable to load channel chart'} />
+      <StatePanel
+        tone="error"
+        className="mt-5"
+        message={error ?? t('Unable to load channel chart')}
+      />
     );
   }
 
   if (!hasChannels) {
     return (
-      <StatePanel className="mt-5" message="No channel revenue found for this business yet." />
+      <StatePanel className="mt-5" message={t('No channel revenue found for this business yet.')} />
     );
   }
 
@@ -336,12 +349,12 @@ function ChannelLeaderboardState({
 
   if (status === 'error') {
     return (
-      <StatePanel tone="error" className="mt-5" message={error ?? 'Unable to load channels'} />
+      <StatePanel tone="error" className="mt-5" message={error ?? t('Unable to load channels')} />
     );
   }
 
   if (!hasChannels) {
-    return <StatePanel className="mt-5" message="No channel rows to compare yet." />;
+    return <StatePanel className="mt-5" message={t('No channel rows to compare yet.')} />;
   }
 
   return children;
@@ -366,12 +379,18 @@ function ChannelTableState({
 
   if (status === 'error') {
     return (
-      <StatePanel tone="error" className="mt-5" message={error ?? 'Unable to load channel table'} />
+      <StatePanel
+        tone="error"
+        className="mt-5"
+        message={error ?? t('Unable to load channel table')}
+      />
     );
   }
 
   if (!hasChannels) {
-    return <StatePanel className="mt-5" message="No channel performance data available yet." />;
+    return (
+      <StatePanel className="mt-5" message={t('No channel performance data available yet.')} />
+    );
   }
 
   return children;
