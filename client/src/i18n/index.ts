@@ -27,7 +27,10 @@ export function useLanguage() {
 }
 function applyLanguage(next: Language) {
   language = next;
-  if (typeof document !== 'undefined') document.documentElement.lang = next;
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = next;
+    document.title = t('TillTally - Retail Business Analytics');
+  }
   listeners.forEach((listener) => listener());
 }
 export function chooseLanguage(value: string) {
@@ -47,10 +50,11 @@ if (typeof window !== 'undefined') {
 }
 
 export function t(key: string) {
-  if (language === 'en') return key;
+  const locale = language;
+  if (locale === 'en') return key;
   const id = key.trim();
   const row = messages.get(id);
-  return row ? key.replace(id, () => row[language as Exclude<Language, 'en'>]) : key;
+  return row ? key.replace(id, () => row[locale]) : key;
 }
 
 // Resolve the language at format time, including for module-level formatters.

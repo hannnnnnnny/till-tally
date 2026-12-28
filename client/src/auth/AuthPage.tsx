@@ -92,7 +92,7 @@ export function AuthPage() {
 
         {submitError && (
           <InlineNotice tone="error" className="mb-4">
-            {submitError}
+            {t(submitError)}
           </InlineNotice>
         )}
 

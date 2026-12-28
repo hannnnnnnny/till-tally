@@ -18,10 +18,10 @@ const inputClass =
 const primaryButton =
   'min-h-10 rounded-md bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400';
 
-type Feedback = { tone: 'success' | 'error'; message: string } | null;
+type Feedback = { tone: 'success' | 'error'; message: () => string } | null;
 
 function toMessage(error: unknown): string {
-  return error instanceof Error ? t(error.message) : t('Something went wrong');
+  return error instanceof Error ? error.message : 'Something went wrong';
 }
 
 type FieldProps = {
@@ -47,7 +47,7 @@ function Field({ id, label, error, hint, children }: FieldProps) {
       )}
       {error && (
         <p id={`${id}-error`} className="mt-1 text-sm text-red-700">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>
@@ -73,9 +73,9 @@ export function ProfileSection({
       const saved = await updateProfileName(accessToken, name.trim());
       onSaved(saved);
       updateUser({ name: saved.name });
-      setFeedback({ tone: 'success', message: t('Your name was updated.') });
+      setFeedback({ tone: 'success', message: () => t('Your name was updated.') });
     } catch (error) {
-      setFeedback({ tone: 'error', message: toMessage(error) });
+      setFeedback({ tone: 'error', message: () => t(toMessage(error)) });
     }
   }
 
@@ -83,7 +83,7 @@ export function ProfileSection({
     <Surface>
       <SectionHeader eyebrow={t('Profile')} title={t('Your name')} />
       <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
-        {feedback && <InlineNotice tone={feedback.tone}>{feedback.message}</InlineNotice>}
+        {feedback && <InlineNotice tone={feedback.tone}>{feedback.message()}</InlineNotice>}
         <Field id="profile-name" label={t('Name')} error={formState.errors.name?.message}>
           {(describedBy) => (
             <input
@@ -93,8 +93,8 @@ export function ProfileSection({
               aria-invalid={formState.errors.name ? true : undefined}
               className={inputClass}
               {...register('name', {
-                validate: (value) => value.trim().length > 0 || t('Enter your name'),
-                maxLength: { value: 120, message: t('Use 120 characters or fewer') },
+                validate: (value) => value.trim().length > 0 || 'Enter your name',
+                maxLength: { value: 120, message: 'Use 120 characters or fewer' },
               })}
             />
           )}
@@ -132,10 +132,11 @@ export function EmailSection({
       reset();
       setFeedback({
         tone: 'success',
-        message: `${t('We sent a confirmation link to ')}${pendingEmail}${t('. Your current email keeps working until you confirm.')}`,
+        message: () =>
+          `${t('We sent a confirmation link to ')}${pendingEmail}${t('. Your current email keeps working until you confirm.')}`,
       });
     } catch (error) {
-      setFeedback({ tone: 'error', message: toMessage(error) });
+      setFeedback({ tone: 'error', message: () => t(toMessage(error)) });
     }
   }
 
@@ -152,7 +153,7 @@ export function EmailSection({
         </InlineNotice>
       )}
       <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
-        {feedback && <InlineNotice tone={feedback.tone}>{feedback.message}</InlineNotice>}
+        {feedback && <InlineNotice tone={feedback.tone}>{feedback.message()}</InlineNotice>}
         <Field id="new-email" label={t('New email')} error={formState.errors.newEmail?.message}>
           {(describedBy) => (
             <input
@@ -163,8 +164,8 @@ export function EmailSection({
               aria-invalid={formState.errors.newEmail ? true : undefined}
               className={inputClass}
               {...register('newEmail', {
-                required: t('Enter the new email'),
-                pattern: { value: /^\S+@\S+\.\S+$/, message: t('Enter a valid email') },
+                required: 'Enter the new email',
+                pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email' },
               })}
             />
           )}
@@ -182,7 +183,7 @@ export function EmailSection({
               aria-describedby={describedBy}
               aria-invalid={formState.errors.currentPassword ? true : undefined}
               className={inputClass}
-              {...register('currentPassword', { required: t('Enter your current password') })}
+              {...register('currentPassword', { required: 'Enter your current password' })}
             />
           )}
         </Field>
@@ -210,10 +211,11 @@ export function PasswordSection({ email }: { email: string }) {
       reset();
       setFeedback({
         tone: 'success',
-        message: `${t('Password changed. Other devices were signed out and we emailed ')}${email}.`,
+        message: () =>
+          `${t('Password changed. Other devices were signed out and we emailed ')}${email}.`,
       });
     } catch (error) {
-      setFeedback({ tone: 'error', message: toMessage(error) });
+      setFeedback({ tone: 'error', message: () => t(toMessage(error)) });
     }
   }
 
@@ -231,14 +233,14 @@ export function PasswordSection({ email }: { email: string }) {
       aria-invalid={errors[name] ? true : undefined}
       className={inputClass}
       {...register(name, {
-        required: t('This field is required'),
+        required: 'This field is required',
         ...(name === 'newPassword'
-          ? { minLength: { value: 10, message: t('Use at least 10 characters') } }
+          ? { minLength: { value: 10, message: 'Use at least 10 characters' } }
           : {}),
         ...(name === 'confirmPassword'
           ? {
               validate: (value: string) =>
-                value === getValues('newPassword') || t('Passwords do not match'),
+                value === getValues('newPassword') || 'Passwords do not match',
             }
           : {}),
       })}
@@ -249,7 +251,7 @@ export function PasswordSection({ email }: { email: string }) {
     <Surface>
       <SectionHeader eyebrow={t('Security')} title={t('Password')} />
       <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
-        {feedback && <InlineNotice tone={feedback.tone}>{feedback.message}</InlineNotice>}
+        {feedback && <InlineNotice tone={feedback.tone}>{feedback.message()}</InlineNotice>}
         <Field
           id="current-password"
           label={t('Current password')}
@@ -315,7 +317,7 @@ export function SessionsSection() {
       />
       {error && (
         <InlineNotice tone="error" className="mt-4">
-          {error}
+          {t(error)}
         </InlineNotice>
       )}
       {!confirming ? (

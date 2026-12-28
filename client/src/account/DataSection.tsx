@@ -24,7 +24,7 @@ export function DataSection() {
       await downloadWithAuth('/api/account/export', accessToken, 'tilltally-my-data.json');
     } catch (downloadFailure) {
       setDownloadError(
-        downloadFailure instanceof Error ? downloadFailure.message : t('Download failed'),
+        downloadFailure instanceof Error ? downloadFailure.message : 'Download failed',
       );
     }
   }
@@ -38,9 +38,7 @@ export function DataSection() {
       endLocalSession(t('Your account has been deleted.'));
       navigate('/auth', { replace: true });
     } catch (deleteError) {
-      setError(
-        deleteError instanceof Error ? deleteError.message : t('Could not delete the account'),
-      );
+      setError(deleteError instanceof Error ? deleteError.message : 'Could not delete the account');
       setBusy(false);
     }
   }
@@ -54,7 +52,7 @@ export function DataSection() {
       />
       {downloadError && (
         <InlineNotice tone="error" className="mt-4">
-          {downloadError}
+          {t(downloadError)}
         </InlineNotice>
       )}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -98,7 +96,7 @@ export function DataSection() {
           confirmLabel={t('Delete my account')}
           busyLabel={t('Deleting...')}
           busy={busy}
-          error={error}
+          error={error && t(error)}
           onCancel={() => setDialogOpen(false)}
           onConfirm={() => void confirmDeletion()}
         >

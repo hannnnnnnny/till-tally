@@ -267,7 +267,7 @@ function BusinessList() {
                     </p>
                   </div>
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                    {business.role}
+                    {t(business.role)}
                   </span>
                 </div>
                 {!isActiveBusiness && (

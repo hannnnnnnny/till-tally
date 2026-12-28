@@ -85,12 +85,15 @@ const monthYearFormatter = dateFormatterForLanguage('en-NZ', {
   year: 'numeric',
   timeZone: 'UTC',
 });
-const executionTimeFormatters = new Map<AnalyticsTimezone, Intl.DateTimeFormat>();
+const executionTimeFormatters = new Map<
+  AnalyticsTimezone,
+  ReturnType<typeof dateFormatterForLanguage>
+>();
 
-function executionTimeFormatter(timezone: AnalyticsTimezone): Intl.DateTimeFormat {
+function executionTimeFormatter(timezone: AnalyticsTimezone) {
   let formatter = executionTimeFormatters.get(timezone);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat('en-NZ', {
+    formatter = dateFormatterForLanguage('en-NZ', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

@@ -179,3 +179,26 @@ test('keyboard language changes keep profile edits and survive browser navigatio
   await page.reload();
   await expect(page.getByText('账户设置', { exact: true })).toBeVisible();
 });
+
+test('existing validation, document title and language survive a new tab without changing account data', async ({
+  page,
+  context,
+}) => {
+  await mockAccountApi(page);
+  await page.goto('/settings');
+  await page.locator('#profile-name').fill(' ');
+  await page.getByRole('button', { name: 'Save name' }).click();
+  await expect(page.getByText('Enter your name')).toBeVisible();
+  await page.getByLabel('Language', { exact: true }).selectOption('ja');
+  await expect(page.getByText('名前を入力')).toBeVisible();
+  await expect(page).toHaveTitle('TillTally - 小売経営分析');
+  await expect(page.locator('#profile-name')).toHaveValue(' ');
+  const second = await context.newPage();
+  await mockAccountApi(second);
+  await second.goto('/settings');
+  await expect(second.getByLabel('言語', { exact: true })).toHaveValue('ja');
+  await expect(second.locator('#profile-name')).toHaveValue('Demo Owner');
+  await second.getByLabel('言語', { exact: true }).selectOption('ko');
+  await expect(page.getByText('이름 입력')).toBeVisible();
+  await expect(page.locator('#profile-name')).toHaveValue(' ');
+});

@@ -1,5 +1,5 @@
 import { LanguagePicker } from '../i18n/LanguagePicker';
-import { useLanguage, t, errorText, LocalizedError } from '../i18n';
+import { currentLanguage, useLanguage, t, errorText, LocalizedError } from '../i18n';
 import { NextSample } from './NextSample';
 import { CorrectionImpact, CorrectionProducts } from './CorrectionImpact';
 import { WeekSources } from './WeekSources';
@@ -26,6 +26,30 @@ import {
   type WeeklyRow,
 } from './weekly';
 
+// Keep the original column names and values for mapping and re-import.
+const fieldLabels: Record<WeeklyField, string> = {
+  sku: 'SKU identifier',
+  week_end: 'Week ending',
+  shipped: 'Units shipped',
+  returned: 'Units returned',
+  sales: 'Discounted sales (USD)',
+  refunds: 'Refunds (USD)',
+  cogs: 'Net COGS (USD)',
+  on_hand: 'Measured stock (units)',
+  snapshot_date: 'Snapshot date',
+  lead_days: 'Supplier lead (days)',
+};
+const correctionFields = {
+  stock: 'on_hand',
+  snapshot: 'snapshot_date',
+  lead: 'lead_days',
+} as const;
+function fieldName(field: WeeklyField | keyof typeof correctionFields) {
+  if (currentLanguage() === 'en' || field === 'sku') return field;
+  const key =
+    field === 'stock' || field === 'snapshot' || field === 'lead' ? correctionFields[field] : field;
+  return t(fieldLabels[key]) + ' (' + field + ')';
+}
 const defaultMapping = Object.fromEntries(fields.map((k) => [k, k]));
 const samples = ['2026-06-07', '2026-06-14', '2026-06-21'];
 const sampleUrl = (day: string) => runtimeConfig.assetUrl('samples/week-' + day + '.csv');
@@ -333,7 +357,7 @@ export function WeeklyDemo() {
                       className="py-1 font-semibold underline"
                       onClick={() => problem.field && selects.current[problem.field]?.focus()}
                     >
-                      {t('Review')} {problem.field} {t('mapping')}
+                      {t('Review')} {fieldName(problem.field)} {t('mapping')}
                     </button>
                   ) : (
                     <button
@@ -349,7 +373,7 @@ export function WeeklyDemo() {
               <div className="grid gap-2 sm:grid-cols-2">
                 {fields.map((field) => (
                   <label key={field}>
-                    {field}{' '}
+                    {fieldName(field)}{' '}
                     <select
                       ref={(node) => {
                         selects.current[field] = node;
@@ -444,8 +468,8 @@ export function WeeklyDemo() {
                 <ul className="space-y-1">
                   {replacement.changes.map((change) => (
                     <li key={change.sku + change.key}>
-                      {change.sku} · {change.key} {t('· saved line')} {change.savedLine} (
-                      {change.before ?? t('Unavailable')}
+                      {change.sku} · {fieldName(change.key)} {t('· saved line')} {change.savedLine}{' '}
+                      ({change.before ?? t('Unavailable')}
                       {t(') → incoming line')} {change.line} ({change.after ?? t('Unavailable')})
                     </li>
                   ))}
@@ -470,7 +494,7 @@ export function WeeklyDemo() {
               className="mr-4 font-semibold text-blue-700 underline"
               onClick={() => notice.field && selects.current[notice.field]?.focus()}
             >
-              {t('Review')} {notice.field} {t('mapping')}
+              {t('Review')} {fieldName(notice.field)} {t('mapping')}
             </button>
           )}
           {notice?.retry && (

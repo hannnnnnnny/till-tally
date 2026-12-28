@@ -30,7 +30,7 @@ export function SettingsPage() {
     } catch (error) {
       setLoad({
         status: 'error',
-        message: error instanceof Error ? error.message : t('Unable to load'),
+        message: error instanceof Error ? error.message : 'Unable to load',
       });
     }
   }, []);

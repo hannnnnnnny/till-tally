@@ -183,7 +183,7 @@ function UndoCorrections({
   onUndoAll: () => void;
 }) {
   const [isConfirming, setIsConfirming] = useState(false);
-  const rowLabel = `${correctedRowCount} corrected ${correctedRowCount === 1 ? 'row' : 'rows'}`;
+  const rowLabel = `${correctedRowCount} ${t('corrected')} ${correctedRowCount === 1 ? t('row') : t('rows')}`;
 
   if (!isConfirming) {
     return (

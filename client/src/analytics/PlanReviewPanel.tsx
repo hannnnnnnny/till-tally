@@ -276,13 +276,13 @@ function formatFilter(field: string, operator: string, value: string | number | 
     .replace(/([A-Z])/g, ' $1')
     .replace(/^./, (character) => character.toUpperCase());
   const operatorLabel: Record<string, string> = {
-    contains: 'contains',
-    eq: 'equals',
+    contains: t('contains'),
+    eq: t('equals'),
     gte: t('at least'),
     in: t('is one of'),
     lte: t('at most'),
-    notIn: 'excludes',
+    notIn: t('excludes'),
   };
   const displayValue = Array.isArray(value) ? value.join(', ') : String(value);
-  return `${fieldLabel} ${operatorLabel[operator] ?? operator} ${displayValue}`;
+  return `${t(fieldLabel)} ${operatorLabel[operator] ?? operator} ${displayValue}`;
 }

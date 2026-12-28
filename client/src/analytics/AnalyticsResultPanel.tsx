@@ -277,7 +277,8 @@ function ReportMetadata({ result }: { result: AnalyticsExecutionResult }) {
       <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
         {t('Generated')}{' '}
         {formatAnalyticsExecutionTime(result.meta.executedAt, result.plan.dateRange.timezone)} /{' '}
-        {timezoneLabel(result.plan.dateRange.timezone)} / Limit {result.plan.limit} {t('rows')}
+        {t(timezoneLabel(result.plan.dateRange.timezone))} / {t('Limit')} {result.plan.limit}{' '}
+        {t('rows')}
       </p>
     </div>
   );

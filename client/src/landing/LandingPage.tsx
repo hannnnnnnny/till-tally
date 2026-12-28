@@ -497,7 +497,7 @@ function HeroDashboardPreview() {
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className="rounded-md bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white">
-            OWNER
+            {t('OWNER')}
           </div>
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             {t('Sample data')}

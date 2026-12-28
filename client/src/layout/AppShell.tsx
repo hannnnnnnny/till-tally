@@ -193,7 +193,7 @@ export function AppShell() {
                   <span className="truncate">{getBusinessContext(activeBusiness)}</span>
                   {activeBusiness && (
                     <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                      {activeBusiness.role}
+                      {t(activeBusiness.role)}
                     </span>
                   )}
                 </div>

@@ -5151,4 +5151,22 @@ export const messages = new Map<string, Translation>([
       ja: '{channel}が首位 · {amount}',
     },
   ],
+  [
+    'TillTally - Retail Business Analytics',
+    {
+      'zh-CN': 'TillTally - 零售经营分析',
+      ko: 'TillTally - 소매 경영 분석',
+      ja: 'TillTally - 小売経営分析',
+    },
+  ],
+  ['Limit', { 'zh-CN': '上限', ko: '최대', ja: '上限' }],
+  ['equals', { 'zh-CN': '等于', ko: '같음', ja: '等しい' }],
+  ['excludes', { 'zh-CN': '不包括', ko: '제외', ja: '除外' }],
+  ['OWNER', { 'zh-CN': '所有者', ko: '소유자', ja: '所有者' }],
+  ['ADMIN', { 'zh-CN': '管理员', ko: '관리자', ja: '管理者' }],
+  ['ANALYST', { 'zh-CN': '分析师', ko: '분석가', ja: '分析担当者' }],
+  ['VIEWER', { 'zh-CN': '查看者', ko: '열람자', ja: '閲覧者' }],
+  ['Supplier lead time', { 'zh-CN': '供应商交货期', ko: '공급사 납기', ja: '仕入先の納期' }],
+  ['Snapshot date', { 'zh-CN': '快照日期', ko: '재고 기준일', ja: '在庫基準日' }],
+  ['SKU identifier', { 'zh-CN': '商品编码', ko: '상품 코드', ja: '商品コード' }],
 ]);

@@ -1020,7 +1020,7 @@ function ImportTemplatePanel({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span>
               {isUsingSuggestedTemplate ? t('Using') : t('Found')} "{suggestedTemplate.name}" /
-              Updated {formatDate(suggestedTemplate.updatedAt)}
+              {t('Updated')} {formatDate(suggestedTemplate.updatedAt)}
             </span>
             <div className="flex shrink-0 gap-2">
               {!isUsingSuggestedTemplate && (
