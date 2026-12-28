@@ -93,7 +93,7 @@ function InviteDetails({ preview, signedInEmail, accepting, ...actions }: Invite
   if (preview.status !== 'valid') {
     return (
       <div className="space-y-4">
-        <InlineNotice tone="warning">{UNAVAILABLE[preview.status]}</InlineNotice>
+        <InlineNotice tone="warning">{t(UNAVAILABLE[preview.status])}</InlineNotice>
         <Link to="/dashboard" className={authLinkClass}>
           {t('Go to TillTally')}
         </Link>

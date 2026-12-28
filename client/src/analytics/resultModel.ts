@@ -417,7 +417,7 @@ export function formatAnalyticsDimensionValue(
 }
 
 function describeFilter(filter: AnalyticsFilter): string {
-  const label = FILTER_FIELD_LABELS[filter.field] ?? humanizeIdentifier(filter.field);
+  const label = t(FILTER_FIELD_LABELS[filter.field] ?? humanizeIdentifier(filter.field));
   const values = (Array.isArray(filter.value) ? filter.value : [filter.value]).map((value) =>
     humanizeValue(String(value)),
   );

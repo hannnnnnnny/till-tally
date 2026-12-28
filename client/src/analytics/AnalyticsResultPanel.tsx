@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { t, useLanguage, currentLanguage } from '../i18n';
 import {
   BarChart3,
   ChartNoAxesCombined,
@@ -96,8 +96,9 @@ const VIEW_SHORT_LABELS: Record<AnalyticsChartType, string> = {
 };
 
 export function AnalyticsResultPanel({ result }: { result: AnalyticsExecutionResult }) {
-  const options = useMemo(() => getVisualizationOptions(result), [result]);
-  const chartData = useMemo(() => buildAnalyticsChartData(result), [result]);
+  useLanguage();
+  const options = getVisualizationOptions(result);
+  const chartData = buildAnalyticsChartData(result);
   const series = result.chart.series;
   const seriesColors = useMemo(() => buildAnalyticsSeriesColors(series), [series]);
   const donutMetrics = useMemo(() => getDonutCompatibleMetrics(result), [result]);
@@ -322,7 +323,9 @@ function VisualizationSwitch({
             }`}
           >
             <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{VIEW_SHORT_LABELS[option.type]}</span>
+            <span className="truncate">
+              {currentLanguage() === 'en' ? VIEW_SHORT_LABELS[option.type] : option.label}
+            </span>
           </button>
         );
       })}
@@ -352,10 +355,10 @@ function SeriesControls({
             type="button"
             aria-pressed={isVisible}
             aria-disabled={!canShow}
-            aria-label={`${item.label}${t(' series')}`}
+            aria-label={`${t(item.label)}${t(' series')}`}
             title={
               canShow
-                ? item.label
+                ? t(item.label)
                 : t('Hide a series with a different unit before showing this one.')
             }
             onClick={() => canShow && onToggle(item.key)}
@@ -431,7 +434,7 @@ function CartesianAnalyticsChart({
     <div
       className="h-[280px] min-h-[280px] w-full sm:h-80 sm:min-h-80"
       role="img"
-      aria-label={`${kind === 'line' ? t('Line') : t('Bar')}${t(' chart for ')}${title}${t('. Use Data table for exact values.')}`}
+      aria-label={`${kind === 'line' ? t('Line chart') : t('Bar chart')}${t(' for ')}${title}${t('. Use Data table for exact values.')}`}
     >
       <ResponsiveContainer width="100%" height="100%">
         {kind === 'line' ? (
@@ -517,7 +520,7 @@ function AnalyticsDonutChart({
       <div
         className="h-[280px] min-h-[280px] w-full sm:h-80 sm:min-h-80"
         role="img"
-        aria-label={`${t('Donut chart of ')}${series.label} for ${title}${t('. Use Data table for exact values.')}`}
+        aria-label={`${t('Donut chart of ')}${t(series.label)}${t(' for ')}${title}${t('. Use Data table for exact values.')}`}
       >
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -549,7 +552,7 @@ function AnalyticsDonutChart({
       <div
         className="max-h-72 space-y-1 overflow-y-auto rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
         role="region"
-        aria-label={`${series.label}${t(' legend')}`}
+        aria-label={`${t(series.label)}${t(' legend')}`}
         tabIndex={0}
       >
         {donutData.map(({ name, value }, index) => (
@@ -633,7 +636,7 @@ function DonutTooltip({
   return (
     <div className="min-w-40 rounded-md border border-slate-200 bg-white p-3 shadow-lg">
       <p className="text-sm font-semibold text-slate-950">{String(entry.name ?? t('Result'))}</p>
-      <p className="mt-1 text-xs text-slate-600">{series.label}</p>
+      <p className="mt-1 text-xs text-slate-600">{t(series.label)}</p>
       <p className="mt-1 text-sm font-semibold tabular-nums text-slate-950">
         {formatAnalyticsValue(typeof entry.value === 'number' ? entry.value : null, series.unit)}
       </p>
