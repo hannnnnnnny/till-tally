@@ -221,26 +221,6 @@ export function WeeklyBrief({
           </strong>
         </p>
       </header>
-      <details
-        key={first.week + lossCount}
-        open={losses.length > 0}
-        className="rounded-xl border border-slate-200 bg-white px-4 text-sm"
-      >
-        <summary className="cursor-pointer py-3 font-semibold">
-          {title} {losses.length > 0 && <span className="text-rose-800"> · {lossCount}</span>}
-        </summary>
-        <ul className="divide-y divide-slate-100">
-          {snapshot.map((item) => (
-            <li key={item.sku} className="py-2">
-              <strong className={item.action ? 'text-rose-800' : 'text-slate-900'}>
-                {item.result}
-              </strong>
-              <p className="text-slate-600">{item.evidence}</p>
-              {item.action && <p>{item.action}</p>}
-            </li>
-          ))}
-        </ul>
-      </details>
       {(!matched || incomplete) && (
         <aside
           aria-label={t('Comparison limits')}
@@ -446,6 +426,26 @@ export function WeeklyBrief({
           )}
         </section>
       )}
+      <details
+        key={first.week + lossCount}
+        open={losses.length > 0}
+        className="rounded-xl border border-slate-200 bg-white px-4 text-sm"
+      >
+        <summary className="cursor-pointer py-3 font-semibold">
+          {title} {losses.length > 0 && <span className="text-rose-800"> · {lossCount}</span>}
+        </summary>
+        <ul className="divide-y divide-slate-100">
+          {snapshot.map((item) => (
+            <li key={item.sku} className="py-2">
+              <strong className={item.action ? 'text-rose-800' : 'text-slate-900'}>
+                {item.result}
+              </strong>
+              <p className="text-slate-600">{item.evidence}</p>
+              {item.action && <p>{item.action}</p>}
+            </li>
+          ))}
+        </ul>
+      </details>
       {brief.marginChecks.map((warning) => (
         <button
           key={warning.sku}
