@@ -1,3 +1,4 @@
+import { marginSnapshot } from './marginSnapshot';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { currentTotals, weeklyBrief, weekTotals } from './brief';
@@ -512,4 +513,18 @@ test('a margin drop survives rising dollars and red stock priority', () => {
   assert.match(handoff(rows), /Check gross margin · STOCK · −10.00 pp/);
   rows[0].cogs = null;
   assert.doesNotMatch(handoff(rows), /Check gross margin/);
+});
+
+test('reported losses include unpaired rows and never infer missing weeks or costs', () => {
+  const only = period('2026-06-14', { sales: 0, refunds: 1.01, cogs: 0 })[0];
+  const rows = marginSnapshot(assess([...prior.slice(1), only]));
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].profit, -101n);
+  assert.match(rows[0].result, /Gross margin Unavailable/);
+  assert.match(rows[0].action ?? '', /refund dates/);
+  for (const cogs of [null, 0]) {
+    const [item] = marginSnapshot(assess([{ ...only, refunds: 0, cogs }]));
+    assert.equal(item.profit, cogs === null ? null : 0n);
+    assert.equal(item.action, null);
+  }
 });

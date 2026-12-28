@@ -1984,3 +1984,44 @@ for (const [code, language, settings, brief, action, invalid, apply, cost] of [
     },
   );
 }
+
+test('reported margins expose improving losses without a comparison alert', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#/exceptions');
+  const snapshot = page.locator('details').filter({ hasText: 'Reported SKU margins' });
+  await snapshot.locator('summary').click();
+  await expect(snapshot.getByRole('listitem')).toHaveCount(4);
+  const csv = (await readFile(sample, 'utf8'))
+    .replace(',140,', ',300,')
+    .replace(',164,', ',,')
+    .replace(',280,0,165,', ',280,280,165,');
+  for (const data of [
+    csv,
+    csv.replaceAll('2026-06-21', '2026-06-28').replace(',300,', ',280.01,'),
+  ]) {
+    await upload(page, data);
+    await page.getByRole('button', { name: 'Apply weekly import' }).click();
+    await expect(snapshot).toContainText('SKUs with gross losses · 2');
+  }
+  const items = snapshot.getByRole('listitem');
+  await expect(items.first()).toContainText(
+    'RETURNS · Gross profit −$165.00 · Gross margin Unavailable',
+  );
+  await expect(items.first()).toContainText('Check refund dates');
+  await expect(items.nth(1)).toContainText('CONTROL · Gross profit −$0.01 · Gross margin −<0.01%');
+  await expect(items.nth(1)).toContainText('row 5');
+  await expect(items.last()).toContainText('UNKNOWN · Gross profit Unavailable');
+  await page.getByRole('button', { name: 'Copy weekly summary' }).click();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain('CONTROL · Gross profit −$0.01');
+  expect(text).toContain('Check discounts');
+  await page.getByLabel('Review week ending').selectOption('2026-06-21');
+  await expect(items.nth(1)).toContainText('CONTROL · Gross profit −$20.00');
+  await expect(items.nth(1)).toContainText('$300.00');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+});
