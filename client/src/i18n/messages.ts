@@ -2,6 +2,30 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  [
+    'Reported SKU margins',
+    { 'zh-CN': '已上报 SKU 的毛利', ko: '보고된 SKU별 매출총이익', ja: '報告済みSKU別の粗利益' },
+  ],
+  [
+    'SKUs with gross losses',
+    { 'zh-CN': '毛利为负的 SKU 数', ko: '매출총손실 발생 SKU 수', ja: '粗利益が赤字のSKU数' },
+  ],
+  [
+    'Check refund dates and cost reversals before changing prices.',
+    {
+      'zh-CN': '调价前先核对退款日期和成本冲回记录。',
+      ko: '가격을 변경하기 전에 환불 날짜와 원가 환입 내역을 확인하세요.',
+      ja: '価格変更の前に返金日と原価の戻し入れを確認してください。',
+    },
+  ],
+  [
+    'Check discounts and recorded costs against selling prices.',
+    {
+      'zh-CN': '对照售价核查折扣和已记录的成本。',
+      ko: '판매가와 할인액 및 기록된 원가를 대조하세요.',
+      ja: '販売価格と割引額、記録された原価を照合してください。',
+    },
+  ],
   ['Language', { 'zh-CN': '语言', ko: '언어', ja: '言語' }],
   ['Settings', { 'zh-CN': '设置', ko: '설정', ja: '設定' }],
   [

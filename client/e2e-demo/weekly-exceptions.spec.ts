@@ -1884,7 +1884,7 @@ test('a dated zero with unknown lead time has a record check but no invented gap
   await expect(page.getByRole('button', { name: 'Back to weekly brief' })).toHaveCount(0);
 });
 
-for (const [code, language, settings, brief, action, invalid, apply, cost] of [
+for (const [code, language, settings, brief, action, invalid, apply, cost, margins] of [
   [
     'en',
     'Language',
@@ -1894,6 +1894,7 @@ for (const [code, language, settings, brief, action, invalid, apply, cost] of [
     'Incompatible currency on line',
     'Apply weekly import',
     'Check net COGS in these CSV rows',
+    'Reported SKU margins',
   ],
   [
     'zh-CN',
@@ -1904,6 +1905,7 @@ for (const [code, language, settings, brief, action, invalid, apply, cost] of [
     '币种不兼容',
     '应用每周导入',
     '核对以下 CSV 行的净销货成本',
+    '已上报 SKU 的毛利',
   ],
   [
     'ko',
@@ -1914,6 +1916,7 @@ for (const [code, language, settings, brief, action, invalid, apply, cost] of [
     '지원하지 않는 통화',
     '주간 데이터 반영',
     '다음 CSV 행의 순매출원가 확인',
+    '보고된 SKU별 매출총이익',
   ],
   [
     'ja',
@@ -1924,6 +1927,7 @@ for (const [code, language, settings, brief, action, invalid, apply, cost] of [
     '未対応の通貨',
     '週次データを反映',
     '次のCSV行の純売上原価を確認',
+    '報告済みSKU別の粗利益',
   ],
 ]) {
   test(
@@ -1955,6 +1959,13 @@ for (const [code, language, settings, brief, action, invalid, apply, cost] of [
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('lang', code);
       await expect(picker).toHaveValue(code);
+      const reported = page.locator('details').filter({ hasText: margins });
+      await reported.locator('summary').press('Enter');
+      await expect(reported.getByRole('listitem')).toHaveCount(4);
+      await expect(reported.getByRole('listitem').first()).toContainText('50.00%');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        320,
+      );
       const input = page.locator('input[type=file]').first();
       await expect(input).toBeEnabled();
       const selectFile = (text: string) =>
@@ -1984,3 +1995,44 @@ for (const [code, language, settings, brief, action, invalid, apply, cost] of [
     },
   );
 }
+
+test('reported margins expose improving losses without a comparison alert', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#/exceptions');
+  const snapshot = page.locator('details').filter({ hasText: 'Reported SKU margins' });
+  await snapshot.locator('summary').click();
+  await expect(snapshot.getByRole('listitem')).toHaveCount(4);
+  const csv = (await readFile(sample, 'utf8'))
+    .replace(',140,', ',300,')
+    .replace(',164,', ',,')
+    .replace(',280,0,165,', ',280,280,165,');
+  for (const data of [
+    csv,
+    csv.replaceAll('2026-06-21', '2026-06-28').replace(',300,', ',280.01,'),
+  ]) {
+    await upload(page, data);
+    await page.getByRole('button', { name: 'Apply weekly import' }).click();
+    await expect(snapshot).toContainText('SKUs with gross losses · 2');
+  }
+  const items = snapshot.getByRole('listitem');
+  await expect(items.first()).toContainText(
+    'RETURNS · Gross profit −$165.00 · Gross margin Unavailable',
+  );
+  await expect(items.first()).toContainText('Check refund dates');
+  await expect(items.nth(1)).toContainText('CONTROL · Gross profit −$0.01 · Gross margin −<0.01%');
+  await expect(items.nth(1)).toContainText('row 5');
+  await expect(items.last()).toContainText('UNKNOWN · Gross profit Unavailable');
+  await page.getByRole('button', { name: 'Copy weekly summary' }).click();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain('CONTROL · Gross profit −$0.01');
+  expect(text).toContain('Check discounts');
+  await page.getByLabel('Review week ending').selectOption('2026-06-21');
+  await expect(items.nth(1)).toContainText('CONTROL · Gross profit −$20.00');
+  await expect(items.nth(1)).toContainText('$300.00');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+});

@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { marginSnapshot } from './marginSnapshot';
 import { rateText } from './rates';
 import { sourceLabel } from './weekly';
 import { BusinessBridge } from './BusinessBridge';
@@ -168,7 +169,20 @@ export function WeeklyBrief({
   const lead = brief.followUp;
   const { returnCheck } = brief;
   const latest = currentTotals(assessments);
-  const summary = summaryText(brief, latest, first.priorWeek, first.week, latestWeek);
+  const snapshot = marginSnapshot(assessments);
+  const losses = snapshot.filter((item) => item.action);
+  const title = t('Reported SKU margins') + ' · ' + first.week;
+  const lossCount = t('SKUs with gross losses') + ' · ' + losses.length;
+  const summary = [
+    summaryText(brief, latest, first.priorWeek, first.week, latestWeek),
+    ...(losses.length
+      ? [
+          title,
+          lossCount,
+          ...losses.map((item) => [item.result, item.evidence, item.action].join(' · ')),
+        ]
+      : []),
+  ].join('\n');
   const businessAction = brief.business && (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 className="font-semibold">{t('Business follow-up')}</h3>
@@ -412,6 +426,26 @@ export function WeeklyBrief({
           )}
         </section>
       )}
+      <details
+        key={first.week + lossCount}
+        open={losses.length > 0}
+        className="rounded-xl border border-slate-200 bg-white px-4 text-sm"
+      >
+        <summary className="cursor-pointer py-3 font-semibold">
+          {title} {losses.length > 0 && <span className="text-rose-800"> · {lossCount}</span>}
+        </summary>
+        <ul className="divide-y divide-slate-100">
+          {snapshot.map((item) => (
+            <li key={item.sku} className="py-2">
+              <strong className={item.action ? 'text-rose-800' : 'text-slate-900'}>
+                {item.result}
+              </strong>
+              <p className="text-slate-600">{item.evidence}</p>
+              {item.action && <p>{item.action}</p>}
+            </li>
+          ))}
+        </ul>
+      </details>
       {brief.marginChecks.map((warning) => (
         <button
           key={warning.sku}
