@@ -3,6 +3,34 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Review returns and refunds',
+    { 'zh-CN': '核对退货与退款', ko: '반품 및 환불 확인', ja: '返品と返金の確認' },
+  ],
+  [
+    'Only one total is positive for each SKU below. Weekly totals cannot match orders or show why.',
+    {
+      'zh-CN': '以下 SKU 本周仅退货件数或退款金额大于零。周汇总无法匹配订单或确定原因。',
+      ko: '아래 SKU는 이번 주 반품 수량과 환불액 중 하나만 0보다 큽니다. 주간 합계만으로는 주문을 연결하거나 원인을 알 수 없습니다.',
+      ja: '以下のSKUは、この週の返品数と返金額の片方だけが正の値です。週別の集計だけでは注文の照合や原因の特定はできません。',
+    },
+  ],
+  [
+    'Check exchange records and refund dates.',
+    {
+      'zh-CN': '核对换货记录和退款日期。',
+      ko: '교환 내역과 환불일을 확인하세요.',
+      ja: '交換記録と返金日を確認してください。',
+    },
+  ],
+  [
+    'Check price adjustments and return dates.',
+    {
+      'zh-CN': '核对调价记录和退货日期。',
+      ko: '가격 조정 내역과 반품일을 확인하세요.',
+      ja: '価格調整の記録と返品日を確認してください。',
+    },
+  ],
+  [
     'Reported SKU margins',
     { 'zh-CN': '已上报 SKU 的毛利', ko: '보고된 SKU별 매출총이익', ja: '報告済みSKU別の粗利益' },
   ],

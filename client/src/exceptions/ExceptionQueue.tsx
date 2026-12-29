@@ -1,3 +1,4 @@
+import { ReturnReview } from './ReturnReview';
 import { currentLanguage, t } from '../i18n';
 import { rateText } from './rates';
 import { coverDays, leadDays } from './briefText';
@@ -112,6 +113,7 @@ function WeeklyReview({
   return (
     <>
       <WeeklyBrief latestWeek={latestWeek} assessments={assessments} openEvidence={openEvidence} />
+      <ReturnReview assessments={assessments} />
       <section aria-label={t('Prioritized exceptions')} className="space-y-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">
           <h2 className="text-lg font-semibold tracking-tight text-slate-900">{t('Exceptions')}</h2>
