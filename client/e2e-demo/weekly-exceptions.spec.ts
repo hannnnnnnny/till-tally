@@ -2036,3 +2036,54 @@ test('reported margins expose improving losses without a comparison alert', asyn
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBeTruthy();
 });
+
+test('review one-sided returns and refunds outside the alert queue across languages, weeks and corrections', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/#/exceptions');
+  const review = page.getByRole('region', { name: 'Review returns and refunds' });
+  await expect(review).toHaveCount(0);
+  const csv = await readFile(sample, 'utf8');
+  await submitWeekly(
+    page,
+    csv
+      .replace('28,0,280,0,140', '28,0,280,0.01,140')
+      .replace('28,0,280,0,165', '28,1,280,0,165')
+      .replace('28,0,280,0,164', '28,1,280,5,164'),
+  );
+  const queue = page.getByRole('region', { name: 'Prioritized exceptions' });
+  await expect(queue.getByRole('button')).toHaveCount(1);
+  await expect(queue).toContainText('UNKNOWN');
+  await expect(review.getByRole('listitem')).toHaveCount(2);
+  await expect(review).toContainText('2026-06-21');
+  await expect(review).toContainText('CONTROL · Units returned 0 · Refunds (USD) $0.01');
+  await expect(review).toContainText('Session import · CSV row 5');
+  await expect(review).toContainText('RETURNS · Units returned 1 · Refunds (USD) $0.00');
+  await expect(review).toContainText('Session import · CSV row 3');
+  await page.locator('header summary').press('Enter');
+  const picker = page.locator('header details select');
+  for (const [code, title, price, exchange] of [
+    ['zh-CN', '核对退货与退款', '核对调价记录', '核对换货记录'],
+    ['ko', '반품 및 환불 확인', '가격 조정 내역', '교환 내역'],
+    ['ja', '返品と返金の確認', '価格調整の記録', '交換記録'],
+    ['en', 'Review returns and refunds', 'Check price adjustments', 'Check exchange records'],
+  ]) {
+    await picker.selectOption(code);
+    const localized = page.getByRole('region', { name: title });
+    for (const value of [price, exchange, 'CONTROL', '$0.01', 'RETURNS', '$0.00'])
+      await expect(localized).toContainText(value);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+  }
+  await page.locator('header summary').press('Enter');
+  await submitWeekly(page, csv.replaceAll('06-21', '06-28'));
+  await expect(review).toHaveCount(0);
+  await page.getByLabel('Review week ending').selectOption('2026-06-21');
+  await expect(review).toContainText('$0.01');
+  await submitWeekly(page, csv);
+  await expect(review).toContainText('$0.01');
+  await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
+  await expect(review).toHaveCount(0);
+});
