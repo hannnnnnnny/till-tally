@@ -28,3 +28,14 @@ Workbook SHA256 `43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676
 | 2011-10-09 to 2011-12-04 | 151321 | 20630 | 1437781 | 37729 | 2653900.13 | 7334 | 297 |
 
 Pass positive units and cancellation magnitudes as proxies into assess directly, bypassing the synthetic USD catalog and UI. Compare with Python fractions for adjacent weeks with at least 20 positive units each and a rise of at least ten percentage points. Compare amounts with integer pence. Zero mismatches in both splits including insufficient coverage, unknown profit, margin and stock. Cancellation is not verified return or refund, invoicing does not establish shipping, and absent rows remain unknown. This checks arithmetic and eligibility only. No predictive labels, training, COGS, on-hand, lead times or evidence of business impact. Validate loss behavior separately with synthetic USD cases.
+
+## Weekly return reconciliation against 5aa26a0
+
+- P1 • [hostilearth, 2023-09-07](https://community.shopify.com/t/how-can-i-manage-post-order-discounts-and-returns-without-distorting-data/248590) reports issuing partial refunds for missed discount codes, making physical returns harder to interpret. Check adjustments and return dates when refunds are positive but returned units are zero.
+- P1 • [mattsirkin, 2024-03-03](https://community.shopify.com/t/anyone-else-notice-that-the-new-returns-system-breaks-all-of-shopify-sales-data/301853/1) reports checking sales after exchanges or credit without cash refunds and contacting support. Check exchange records and refund dates when units are positive but refunds are zero.
+
+These original posts describe distinct reconciliation directions. Neither measures time lost or establishes current platform behavior. Both checks use required fields. Before the change, the guest demo showed neither product in Exceptions in the following example. A reviewer had to look up returned units separately from the SKU margin summary. Show both values, source row and next check together without opening another report.
+
+Import the June 21 sample at /#/exceptions after changing CONTROL refunds to 0.01 and RETURNS returned units to 1. Expect only those two rows (5 and 3) in the review. The priority queue still shows only UNKNOWN. Check all four languages at 320px, move to a clean week, revisit June 21 and confirm a replacement with the original sample. The review should clear only after confirmation. See the one-sided returns test in client/e2e-demo/weekly-exceptions.spec.ts.
+
+This screen cannot establish an error, order identity, payout, reason or timing. Both positive totals can hide unrelated events. No estimated refund, revised profit, rate change or new alert follows from this check.
