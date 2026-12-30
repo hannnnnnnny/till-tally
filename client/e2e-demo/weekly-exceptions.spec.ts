@@ -2096,8 +2096,8 @@ test('one preview identifies two invalid rows and the corrected file imports onc
   await upload(page, csv.replace('28,0', '-1,0').replace(',165,', ',bad,'));
   const preview = page.locator('#weekly-inspection');
   await expect(preview).toContainText('Row errors (2)');
-  await expect(preview).toContainText('shipped on row 2');
-  await expect(preview).toContainText('cogs on row 3');
+  await expect(preview).toContainText('STOCK · Check shipped on row 2');
+  await expect(preview).toContainText('RETURNS · Check cogs on row 3');
   const apply = page.getByRole('button', { name: 'Apply weekly import' });
   await apply.press('Enter');
   const feedback = page.locator('#weekly-feedback');

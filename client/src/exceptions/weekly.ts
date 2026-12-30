@@ -176,7 +176,12 @@ export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
       incoming.push(readRow(values, preview.sourceLines[i]));
     } catch (error) {
       if (!(error instanceof WeeklyFieldError)) throw error;
-      problems.push(error);
+      // A quoted newline can put the physical line far from the spreadsheet row.
+      // Only show identifiers from the synthetic catalog, never arbitrary cell text.
+      const sku = catalog.find((code) => code === values.sku);
+      problems.push(
+        sku ? new WeeklyFieldError(error.field, () => sku + ' · ' + error.render()) : error,
+      );
     }
   });
   if (problems.length === 1) throw problems[0];

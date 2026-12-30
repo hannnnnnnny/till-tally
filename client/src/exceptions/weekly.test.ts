@@ -166,7 +166,7 @@ test('weekly preflight lists one field issue per bad record with physical lines 
   assert.equal(check.plan, undefined);
   assert.match(
     check.description,
-    /Row errors \(2\).*\nCheck cogs on row 4.*\nCheck shipped on row 5/,
+    /Row errors \(2\).*\nRETURNS · Check cogs on row 4.*\nSTOCK · Check shipped on row 5/,
   );
   assert.doesNotMatch(check.description, /private-value|returned/);
   assert.equal(saved.length, 2);
@@ -177,4 +177,20 @@ test('weekly preflight counts all invalid rows and limits visible diagnostics', 
   assert.match(check.description, /Row errors \(1000\).*10 rows/);
   assert.equal(check.description.split('\n').length, 11);
   assert.match(check.description, /shipped on row 11\./);
+});
+
+test('only a recognized mapped SKU identifies a bad row after a multiline record', () => {
+  const csv = weeklyPreview(
+    [
+      header.replace('sku', 'item') + ',sku',
+      stock + ',"two\nlines"',
+      returns.replace('166', '-1') + ',CONTROL',
+    ].join('\n'),
+  );
+  const check = inspectWeek([], csv, { ...mapping, sku: 'item' }, []);
+  assert.match(check.description, /RETURNS · Check cogs on row 4/);
+  assert.doesNotMatch(check.description, /CONTROL/);
+  const unknown = inspectWeek([], preview(stock.replace('STOCK', 'private-id')), mapping, []);
+  assert.doesNotMatch(unknown.description, /private-id/);
+  assert.match(unknown.description, /Unknown synthetic SKU on row 2/);
 });
