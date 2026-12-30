@@ -2087,3 +2087,25 @@ test('review one-sided returns and refunds outside the alert queue across langua
   await page.getByRole('button', { name: 'Confirm replacement for 2026-06-21' }).press('Enter');
   await expect(review).toHaveCount(0);
 });
+
+test('one preview identifies two invalid rows and the corrected file imports once', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const csv = await readFile(sample, 'utf8');
+  await upload(page, csv.replace('28,0', '-1,0').replace(',165,', ',bad,'));
+  const preview = page.locator('#weekly-inspection');
+  await expect(preview).toContainText('Row errors (2)');
+  await expect(preview).toContainText('shipped on row 2');
+  await expect(preview).toContainText('cogs on row 3');
+  const apply = page.getByRole('button', { name: 'Apply weekly import' });
+  await apply.press('Enter');
+  const feedback = page.locator('#weekly-feedback');
+  await expect(feedback).toBeFocused();
+  await expect(feedback).toContainText('cogs on row 3');
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+  await upload(page, csv);
+  await expect(preview).toContainText('Ready to add');
+  await apply.click();
+  await expect(page.getByText('12 matched weekly rows')).toBeVisible();
+});

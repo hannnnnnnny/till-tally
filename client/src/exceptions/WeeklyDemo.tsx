@@ -339,7 +339,7 @@ export function WeeklyDemo() {
                   id="weekly-inspection"
                   aria-live="polite"
                   className={
-                    'rounded-lg p-3 font-medium ' +
+                    'whitespace-pre-line rounded-lg p-3 font-medium ' +
                     (inspection.plan ? 'bg-blue-50 text-blue-950' : 'bg-amber-50 text-amber-950')
                   }
                 >
@@ -483,7 +483,7 @@ export function WeeklyDemo() {
               id="weekly-feedback"
               ref={feedback}
               tabIndex={-1}
-              className="rounded border p-3 text-sm focus:outline-2"
+              className="whitespace-pre-line rounded border p-3 text-sm focus:outline-2"
             >
               {notice.text()}
             </p>
