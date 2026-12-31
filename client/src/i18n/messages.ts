@@ -3,6 +3,18 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'All requested quantities covered',
+    {
+      'zh-CN': '上报数量满足全部需求',
+      ko: '요청 수량 모두 충족',
+      ja: '全商品の希望数を満たします',
+    },
+  ],
+  [
+    'Review locations and shortfalls',
+    { 'zh-CN': '核对地点与缺口', ko: '지점 및 부족 수량 확인', ja: '拠点と不足数を確認' },
+  ],
+  [
     'No location reports enough for all items.',
     {
       'zh-CN': '没有地点的上报库存能满足全部商品需求。',

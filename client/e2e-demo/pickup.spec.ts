@@ -95,3 +95,33 @@ test('one exported location can check pickup without pooling, adding incoming, o
     await expect(panel).not.toContainText('Reported totals for 1 locations');
   }
 });
+
+test('an item available elsewhere cannot cover a split pickup and source lines follow the requested items', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  await panel.locator('input[type=file]').setInputFiles('sample-data/shopify/pickup-together.csv');
+  await panel.getByLabel('Inventory location').selectOption('Demo A');
+  await panel.getByLabel('Stock-count date').fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).click();
+  for (const sku of ['STOCK', 'CONTROL']) {
+    await panel.getByText('Compare locations · ' + sku).press('Enter');
+    await panel.getByLabel('Pickup quantity at one location · ' + sku).fill('1');
+  }
+  await panel.getByText('Check items together').press('Enter');
+  const sites = panel.getByRole('list', { name: 'Review locations and shortfalls' });
+  await expect(panel).toContainText('No location reports enough for all items.');
+  await expect(sites.locator('li').first()).toContainText('CONTROL · Requested units 1');
+  await expect(sites.locator('li').first()).toContainText('Available to sell 0 · CSV Line 3');
+  await expect(sites.locator('li').last()).toContainText('Available to sell 0 · CSV Line 4');
+  await expect(sites.getByText('Short by 1')).toHaveCount(2);
+  await panel.getByLabel('STOCK · Requested units').fill('');
+  await panel.getByLabel('RETURNS · Requested units').fill('2');
+  await expect(sites.locator('li').last()).toContainText('All requested quantities covered');
+  await expect(sites.locator('li').first()).toContainText('No row for this SKU');
+  await panel.getByRole('button', { name: 'Clear requested quantities' }).click();
+  await expect(sites).toHaveCount(0);
+  await expect(panel.getByLabel('Pickup quantity at one location · CONTROL')).toHaveValue('');
+  await expect(page.getByText('8 matched weekly rows', { exact: true })).toBeVisible();
+});

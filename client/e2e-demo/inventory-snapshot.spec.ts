@@ -191,7 +191,7 @@ test('negative locations come first even under a positive total and incomplete f
     await panel.getByRole('button', { name: 'Preview counts' }).click();
     await panel.getByText('Compare locations · STOCK').click();
   };
-  const details = panel.locator('details');
+  const details = panel.locator('details').filter({ hasText: 'Compare locations · STOCK' });
   await preview('STOCK,North,4,-3');
   await expect(details).toContainText('On hand (current) · 424 / Available to sell · 2');
   await expect(details.locator('li').first()).toContainText('North');

@@ -1,5 +1,5 @@
 import { useState, useId, useMemo } from 'react';
-import { t } from '../i18n';
+import { t, message } from '../i18n';
 import { checkBasket, listedSkus, type Requests } from './basket';
 import { requestedUnits } from './pickup';
 import type { SnapshotFile } from './inventorySnapshot';
@@ -62,7 +62,11 @@ export function PickupBasket({ file, date, requests, setRequests }: Props) {
                   <>
                     <p>
                       {t('Locations with enough reported units')} ·{' '}
-                      {matches.map((s) => s.location).join(' / ')}
+                      {matches
+                        .slice(0, 3)
+                        .map((s) => s.location)
+                        .join(' / ')}
+                      {matches.length > 3 ? ' +' + (matches.length - 3) : ''}
                     </p>
                     <p>{t('Confirm current stock and pickup eligibility with the location.')}</p>
                   </>
@@ -72,6 +76,46 @@ export function PickupBasket({ file, date, requests, setRequests }: Props) {
                   t('No location reports enough for all items.')
                 ))}
           </div>
+          {result.kind === 'checked' && (
+            <ul className="mt-2 space-y-2" aria-label={t('Review locations and shortfalls')}>
+              {result.sites.map((site) => (
+                <li key={site.location} className="rounded bg-slate-50 p-2">
+                  <strong>{site.location}</strong>
+                  {site.covered && <p>{t('All requested quantities covered')}</p>}
+                  {site.lines.map(({ sku, units, row, gap }) => (
+                    <div className="mt-1 border-t pt-1" key={sku}>
+                      <p>
+                        {sku} · {t('Requested units')} {units}
+                      </p>
+                      {row.kind === 'count' ? (
+                        <>
+                          <p>
+                            {t('Available to sell')} {row.counts.available} · CSV {t('Line')}{' '}
+                            {row.counts.line}
+                          </p>
+                          {gap === null ? (
+                            <p className="text-amber-900">{t('Verify counts first')}</p>
+                          ) : (
+                            gap > 0 && (
+                              <p className="font-semibold text-amber-900">
+                                {message('Short by {gap}', { gap })}
+                              </p>
+                            )
+                          )}
+                        </>
+                      ) : (
+                        <p className="text-amber-900">
+                          {row.kind === 'missing'
+                            ? t('No row for this SKU. Check the export scope.')
+                            : row.error.render()}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </details>
