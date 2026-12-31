@@ -1,5 +1,5 @@
 import { requestedUnits, pickupGap, closestCounts } from './pickup';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { t, message } from '../i18n';
 import { compareLocations, locationTotals } from './compareLocations';
 import type { SnapshotFile } from './inventorySnapshot';
@@ -9,6 +9,7 @@ function negative(row: ReturnType<typeof compareLocations>[number]) {
 }
 type Props = { file: SnapshotFile; date: string; location: string; sku: string };
 export function LocationComparison({ file, date, location, sku }: Props) {
+  const resultId = useId();
   const [expanded, setExpanded] = useState(false);
   const [request, setRequest] = useState('');
   const rows = useMemo(() => {
@@ -57,12 +58,13 @@ export function LocationComparison({ file, date, location, sku }: Props) {
             <input
               className="block w-full rounded border border-slate-400 bg-white p-2 text-base"
               inputMode="numeric"
+              aria-describedby={resultId}
               aria-invalid={units === 'invalid'}
               value={request}
               onChange={(e) => setRequest(e.target.value)}
             />
           </label>
-          <div aria-live="polite" className="my-1">
+          <div id={resultId} aria-live="polite" className="my-1">
             {units === 'invalid'
               ? t('Enter a positive whole number up to 9007199254740991.')
               : typeof units === 'number' &&

@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test';
+
+const file = 'sample-data/shopify/pickup-check.csv';
+for (const [lang, compare, show, quantity, gap, matches] of [
+  [
+    'en',
+    'Compare locations',
+    'Preview counts',
+    'Pickup quantity at one location',
+    'Smallest verified gap',
+    'Locations with enough reported units',
+  ],
+  ['zh-CN', '对比各地点', '预览盘点数', '单店自提数量', '已核实的最小缺口', '上报数量足够的地点'],
+  [
+    'ko',
+    '지점별 비교',
+    '실사 수량 미리보기',
+    '한 지점에서 수령할 수량',
+    '확인된 최소 부족 수량',
+    '보고된 수량이 충분한 지점',
+  ],
+  [
+    'ja',
+    '拠点別に比較',
+    '棚卸数を確認',
+    '1拠点での受取希望数',
+    '確認できた最小の不足数',
+    '報告数が希望数を満たす拠点',
+  ],
+]) {
+  test(
+    'single-site pickup check keeps requested units and feedback accessible in ' + lang,
+    async ({ page }) => {
+      await page.addInitScript((value) => localStorage.setItem('tilltally.language', value), lang);
+      await page.goto('/#/exceptions');
+      await page.locator('input[type=file]').nth(1).setInputFiles(file);
+      const site = page
+        .locator('select')
+        .filter({ has: page.locator('option', { hasText: 'Demo A' }) });
+      await site.selectOption('Demo A');
+      await page.locator('input[type=date]').first().fill('2026-06-14');
+      const preview = page.getByRole('button', { name: show, exact: true });
+      await preview.press('Enter');
+      const open = page.getByText(compare + ' · STOCK', { exact: true });
+      await open.press('Enter');
+      const field = page.getByRole('textbox', { name: quantity + ' · STOCK' });
+      await expect(field).toBeVisible();
+      await page.keyboard.press('Tab');
+      await expect(field).toBeFocused();
+      await field.fill('9');
+      await expect(field).toHaveAccessibleDescription(new RegExp(gap + ' · 1 — Demo A'));
+      await field.fill('8');
+      await expect(field).toHaveAccessibleDescription(new RegExp(matches + ' — Demo A'));
+      await field.fill('1.5');
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(field).toHaveAccessibleDescription(/9007199254740991/);
+      await expect(page.getByText(matches, { exact: false })).toHaveCount(0);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      ).toBeTruthy();
+      await site.selectOption('Demo B');
+      await preview.press('Enter');
+      await open.press('Enter');
+      await expect(field).toHaveValue('');
+    },
+  );
+}
