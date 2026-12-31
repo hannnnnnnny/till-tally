@@ -1,4 +1,4 @@
-import { t, LocalizedError } from '../i18n';
+import { t, message, LocalizedError } from '../i18n';
 import type { ColumnMapping } from '../imports/preview';
 
 import type { WeeklyPreview } from './weeklyCsv';
@@ -166,12 +166,39 @@ export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
     );
   const indices = fields.map((field) => preview.headers.indexOf(mapping[field]));
   validateCurrency(preview);
-  const seen = new Map<string, number>();
-  const incoming = preview.dataRows.map((cells, i) => {
+  const incoming: WeeklyRow[] = [];
+  const problems: WeeklyFieldError[] = [];
+  preview.dataRows.forEach((cells, i) => {
     const values = Object.fromEntries(
       fields.map((field, j) => [field, cells[indices[j]] ?? '']),
     ) as Record<(typeof fields)[number], string>;
-    const row = readRow(values, preview.sourceLines[i]);
+    try {
+      incoming.push(readRow(values, preview.sourceLines[i]));
+    } catch (error) {
+      if (!(error instanceof WeeklyFieldError)) throw error;
+      // A quoted newline can put the physical line far from the spreadsheet row.
+      // Only show identifiers from the synthetic catalog, never arbitrary cell text.
+      const sku = catalog.find((code) => code === values.sku);
+      problems.push(
+        sku ? new WeeklyFieldError(error.field, () => sku + ' · ' + error.render()) : error,
+      );
+    }
+  });
+  if (problems.length === 1) throw problems[0];
+  if (problems.length) {
+    const shown = problems.slice(0, 10);
+    throw new WeeklyFieldError(problems[0].field, () =>
+      [
+        message('Row errors ({count}). Showing the first issue on each of {shown} rows.', {
+          count: problems.length,
+          shown: shown.length,
+        }),
+        ...shown.map((problem) => problem.render()),
+      ].join('\n'),
+    );
+  }
+  const seen = new Map<string, number>();
+  for (const row of incoming) {
     const key = row.week + '/' + row.sku;
     const first = seen.get(key);
     if (first !== undefined)
@@ -188,8 +215,7 @@ export function readWeek(preview: WeeklyPreview, mapping: ColumnMapping) {
           t('. Keep one row for this SKU and week.'),
       );
     seen.set(key, row.row);
-    return row;
-  });
+  }
   if (new Set(incoming.map((r) => r.week)).size !== 1)
     throw new WeeklyFieldError('week_end', () => t('Import one week per file.'));
   return incoming;

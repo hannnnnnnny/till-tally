@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Row errors ({count}). Showing the first issue on each of {shown} rows.',
+    {
+      'zh-CN': '共 {count} 行有误。以下列出前 {shown} 行各自的首个问题。',
+      ko: '오류가 있는 행은 총 {count}개입니다. 앞의 {shown}개 행에서 각각 첫 번째 문제를 표시합니다.',
+      ja: 'エラーのある行は計 {count} 行です。先頭の {shown} 行について、各行の最初の問題を表示します。',
+    },
+  ],
+  [
     'Review returns and refunds',
     { 'zh-CN': '核对退货与退款', ko: '반품 및 환불 확인', ja: '返品と返金の確認' },
   ],
