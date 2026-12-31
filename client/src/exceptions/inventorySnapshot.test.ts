@@ -18,3 +18,23 @@ test('inventory counts keep physical source lines after blank and quoted lines',
     /UTF-8/,
   );
 });
+
+const states = header + ',Committed (not editable),Unavailable (not editable)';
+test('optional allocations respect selected location and distinguish zero from missing', async () => {
+  const rows = await north(
+    states + '\nSTOCK,North,8,5,2,1\nCONTROL,North,1,1,0,\nSTOCK,South,2,1,wrong,1',
+  );
+  assert.deepEqual(
+    rows.map((r) => [r.committed, r.unavailable]),
+    [
+      [2, 1],
+      [0, null],
+    ],
+  );
+  assert.equal((await north(header + '\nSTOCK,North,8,5'))[0].committed, null);
+  await assert.rejects(
+    north(states + ',Committed (not editable)\nSTOCK,North,8,5,2,1,2'),
+    /exactly one Committed/,
+  );
+  await assert.rejects(north(states + '\nSTOCK,North,8,5,2,-1'), /Unavailable .*line 2/);
+});

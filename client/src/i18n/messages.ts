@@ -3,6 +3,16 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Check {column} on CSV line {line}. Use a nonnegative whole number or leave blank.',
+    {
+      'zh-CN': '请核对 CSV 第 {line} 行的 {column}。请填非负整数或留空。',
+      ko: 'CSV {line}행의 {column}을 확인하세요. 음이 아닌 정수를 입력하거나 비워 두세요.',
+      ja: 'CSVの{line}行目の{column}を確認してください。0以上の整数を入力するか空欄にしてください。',
+    },
+  ],
+  ['Unavailable units', { 'zh-CN': '不可售数量', ko: '판매 불가 수량', ja: '販売不可' }],
+  ['Committed units', { 'zh-CN': '已分配数量', ko: '배정 수량', ja: '引当済み' }],
+  [
     'On hand − available',
     { 'zh-CN': '在手 − 可售', ko: '보유 − 판매 가능', ja: '手持 − 販売可能' },
   ],

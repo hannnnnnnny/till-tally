@@ -26,6 +26,12 @@ export function StockChecks({ rows }: { rows: Counts }) {
               <p>
                 {t('On hand − available')} · {String(BigInt(row.onHand) - BigInt(row.available))}
               </p>
+              <p>
+                {t('Committed units')} · {row.committed ?? t('Unknown')}
+              </p>
+              <p>
+                {t('Unavailable units')} · {row.unavailable ?? t('Unknown')}
+              </p>
             </li>
           );
         })}

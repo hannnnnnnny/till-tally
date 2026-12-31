@@ -1,4 +1,4 @@
-import { t, LocalizedError } from '../i18n';
+import { t, message, LocalizedError } from '../i18n';
 import { weeklyPreview } from './weeklyCsv';
 import { catalog } from './weekly';
 
@@ -27,6 +27,17 @@ export async function readSnapshot(file: File) {
       );
     return index;
   });
+  function optional(name: string) {
+    if (!csv.headers.includes(name)) return -1;
+    const index = uniqueColumn(csv.headers, name);
+    if (index < 0)
+      throw new LocalizedError(
+        () => t('Expected exactly one ') + name + t(' column in the All states CSV.'),
+      );
+    return index;
+  }
+  const committed = optional('Committed (not editable)');
+  const unavailable = optional('Unavailable (not editable)');
   const locations = new Map<string, string>();
   const rows = csv.dataRows.map((cells, i) => {
     const place = cells[location];
@@ -44,6 +55,8 @@ export async function readSnapshot(file: File) {
       location: place,
       onHand: cells[onHand],
       available: cells[available],
+      committed: cells[committed],
+      unavailable: cells[unavailable],
     };
   });
   return { locations: [...locations.values()], rows };
@@ -66,6 +79,17 @@ export function selectSnapshot(file: SnapshotFile, location: string, date: strin
       );
     return Number(raw);
   }
+  function optionalUnits(raw: string | undefined, column: string, line: number) {
+    if (!raw) return null;
+    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)))
+      throw new LocalizedError(() =>
+        message(
+          'Check {column} on CSV line {line}. Use a nonnegative whole number or leave blank.',
+          { column, line },
+        ),
+      );
+    return Number(raw);
+  }
   return file.rows
     .filter((r) => r.location === location)
     .map((r) => {
@@ -77,6 +101,8 @@ export function selectSnapshot(file: SnapshotFile, location: string, date: strin
       seen.add(r.sku);
       return {
         sku: r.sku,
+        committed: optionalUnits(r.committed, 'Committed (not editable)', r.line),
+        unavailable: optionalUnits(r.unavailable, 'Unavailable (not editable)', r.line),
         line: r.line,
         onHand: units(r.onHand, t('on-hand'), r.line),
         available: units(r.available, t('available'), r.line),
