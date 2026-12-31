@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readSnapshot } from './inventorySnapshot';
 import { compareLocations } from './compareLocations';
-import { requestedUnits, pickupGap } from './pickup';
+import { requestedUnits, pickupGap, closestCounts } from './pickup';
 
 async function compare(body: string) {
   const header =
@@ -46,4 +46,10 @@ test('do not promise from impossible or ambiguous counts, even with a positive t
     rows.map((row) => pickupGap(row, 1)),
     [null, 0, null, null, null, null, null, 1],
   );
+});
+
+test('retain ties without treating an unverified location as the best option', () => {
+  assert.equal(closestCounts([null, null]), null);
+  assert.deepEqual(closestCounts([null, 1, 6, 1]), { gap: 1, indices: [1, 3] });
+  assert.deepEqual(closestCounts([null, 0, 3, 0]), { gap: 0, indices: [1, 3] });
 });

@@ -1,4 +1,4 @@
-import { requestedUnits, pickupGap } from './pickup';
+import { requestedUnits, pickupGap, closestCounts } from './pickup';
 import { useMemo, useState } from 'react';
 import { t, message } from '../i18n';
 import { compareLocations, locationTotals } from './compareLocations';
@@ -21,6 +21,7 @@ export function LocationComparison({ file, date, location, sku }: Props) {
   const units = requestedUnits(request);
   const gaps = typeof units === 'number' ? rows.map((row) => pickupGap(row, units)) : [];
 
+  const closest = closestCounts(gaps);
   return (
     <details
       className="mt-3 break-words border-t pt-2"
@@ -70,6 +71,19 @@ export function LocationComparison({ file, date, location, sku }: Props) {
                   : gaps.includes(null)
                     ? t('No confirmed match. Check incomplete or inconsistent counts.')
                     : t('No single location in this file has enough available units.'))}
+            {closest && (
+              <p className="mt-1 font-medium">
+                {closest.gap === 0
+                  ? t('Locations with enough reported units')
+                  : t('Smallest verified gap') + ' · ' + closest.gap}{' '}
+                —{' '}
+                {closest.indices
+                  .slice(0, 3)
+                  .map((i) => rows[i].location)
+                  .join(' / ')}
+                {closest.indices.length > 3 ? ' +' + (closest.indices.length - 3) : ''}
+              </p>
+            )}
           </div>
           <ul className="divide-y">
             {rows.map((row, i) => (

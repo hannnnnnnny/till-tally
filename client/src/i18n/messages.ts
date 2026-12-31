@@ -3,6 +3,18 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Smallest verified gap',
+    { 'zh-CN': '已核实的最小缺口', ko: '확인된 최소 부족 수량', ja: '確認できた最小の不足数' },
+  ],
+  [
+    'Locations with enough reported units',
+    {
+      'zh-CN': '上报数量足够的地点',
+      ko: '보고된 수량이 충분한 지점',
+      ja: '報告数が希望数を満たす拠点',
+    },
+  ],
+  [
     'No confirmed match. Check incomplete or inconsistent counts.',
     {
       'zh-CN': '尚无可确认的地点。请核对缺失或不一致的数量。',

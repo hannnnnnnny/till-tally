@@ -21,3 +21,11 @@ export function pickupGap(row: LocationCount, units: number) {
     return null;
   return Math.max(0, units - available);
 }
+
+// Keep ties. The export provides no distance, priority or transfer eligibility.
+export function closestCounts(gaps: (number | null)[]) {
+  const valid = gaps.filter((gap): gap is number => gap !== null);
+  if (!valid.length) return null;
+  const gap = Math.min(...valid);
+  return { gap, indices: gaps.flatMap((value, index) => (value === gap ? [index] : [])) };
+}
