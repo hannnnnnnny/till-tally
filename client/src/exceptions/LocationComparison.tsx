@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { requestedUnits, pickupGap } from './pickup';
+import { useMemo, useState } from 'react';
 import { t, message } from '../i18n';
 import { compareLocations, locationTotals } from './compareLocations';
 import type { SnapshotFile } from './inventorySnapshot';
@@ -9,10 +10,17 @@ function negative(row: ReturnType<typeof compareLocations>[number]) {
 type Props = { file: SnapshotFile; date: string; location: string; sku: string };
 export function LocationComparison({ file, date, location, sku }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const [request, setRequest] = useState('');
+  const rows = useMemo(() => {
+    const rows = expanded ? compareLocations(file, date, sku) : [];
+    rows.sort((a, b) => Number(negative(b)) - Number(negative(a)));
+    return rows;
+  }, [expanded, file, date, sku]);
   if (file.locations.length < 2) return null;
-  const rows = expanded ? compareLocations(file, date, sku) : [];
-  rows.sort((a, b) => Number(negative(b)) - Number(negative(a)));
   const totals = locationTotals(rows);
+  const units = requestedUnits(request);
+  const gaps = typeof units === 'number' ? rows.map((row) => pickupGap(row, units)) : [];
+
   return (
     <details
       className="mt-3 break-words border-t pt-2"
@@ -43,11 +51,40 @@ export function LocationComparison({ file, date, location, sku }: Props) {
               {t('No total. Check missing or invalid locations below.')}
             </p>
           )}
+          <label className="mt-3 block font-semibold">
+            {t('Pickup quantity at one location')} · {sku}
+            <input
+              className="block w-full rounded border border-slate-400 bg-white p-2 text-base"
+              inputMode="numeric"
+              aria-invalid={units === 'invalid'}
+              value={request}
+              onChange={(e) => setRequest(e.target.value)}
+            />
+          </label>
+          <div aria-live="polite" className="my-1">
+            {units === 'invalid'
+              ? t('Enter a positive whole number up to 9007199254740991.')
+              : typeof units === 'number' &&
+                (gaps.includes(0)
+                  ? t('Confirm current stock and pickup eligibility with the location.')
+                  : gaps.includes(null)
+                    ? t('No confirmed match. Check incomplete or inconsistent counts.')
+                    : t('No single location in this file has enough available units.'))}
+          </div>
           <ul className="divide-y">
-            {rows.map((row) => (
+            {rows.map((row, i) => (
               <li key={row.location} className="py-2">
                 <strong>{row.location}</strong>
                 {row.location === location && <> · {t('Selected location')}</>}
+                {typeof units === 'number' && (
+                  <p className="font-semibold">
+                    {gaps[i] === null
+                      ? t('Verify counts first')
+                      : gaps[i] === 0
+                        ? t('Enough reported available units')
+                        : message('Short by {gap}', { gap: gaps[i] ?? '' })}
+                  </p>
+                )}
                 {negative(row) && (
                   <p className="font-semibold text-amber-900">
                     {t(
