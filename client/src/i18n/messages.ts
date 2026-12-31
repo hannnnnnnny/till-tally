@@ -3,6 +3,23 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Check open orders before reordering. This count cannot confirm all orders.',
+    {
+      'zh-CN': '补货前请核对未结订单。此数量无法确认所有订单。',
+      ko: '재주문 전에 미결 주문을 확인하세요. 이 수량으로 모든 주문을 확인할 수 없습니다.',
+      ja: '再発注前に未完了の注文を確認してください。この数量だけでは全注文を確認できません。',
+    },
+  ],
+  [
+    'Confirm the arrival date and receipt before counting these as available.',
+    {
+      'zh-CN': '先核实到货日期及收货情况，再计入可售数量。',
+      ko: '도착일과 입고 여부를 확인한 후 판매 가능 수량에 포함하세요.',
+      ja: '到着日と入荷を確認してから販売可能数に含めてください。',
+    },
+  ],
+  ['Incoming units', { 'zh-CN': '在途数量', ko: '입고 예정 수량', ja: '入荷予定数' }],
+  [
     'Available + committed + unavailable',
     {
       'zh-CN': '可售 + 已分配 + 不可售',

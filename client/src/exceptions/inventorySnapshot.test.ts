@@ -51,3 +51,20 @@ test('reconciliation uses signed availability, exact sums and no inferred compon
     { sum: 9007199254740993n, difference: -9007199254740993n },
   ]);
 });
+
+test('incoming is independent of balance, available and edit targets', async () => {
+  const fields = states + ',Incoming (not editable),On hand (new)';
+  const rows = await north(
+    fields + '\nSTOCK,North,8,5,2,1,10,99\nRETURNS,North,8,5,2,1,0,\nCONTROL,North,8,5,2,1,,',
+  );
+  assert.deepEqual(
+    rows.map((r) => r.incoming),
+    [10, 0, null],
+  );
+  for (const row of rows) {
+    assert.equal(row.onHand, 8);
+    assert.equal(row.available, 5);
+    assert.equal(stockBalance(row)?.difference, 0n);
+  }
+  await assert.rejects(north(fields + '\nSTOCK,North,8,5,2,1,1.5,'), /Incoming .*line 2/);
+});

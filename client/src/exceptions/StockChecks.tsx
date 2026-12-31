@@ -53,6 +53,14 @@ export function StockChecks({ rows }: { rows: Counts }) {
               ) : (
                 <p>{t('Include committed and unavailable counts to check the balance.')}</p>
               )}
+              <p className="mt-2 font-medium">
+                {t('Incoming units')} · {row.incoming ?? t('Unknown')}
+              </p>
+              <p>
+                {row.incoming
+                  ? t('Confirm the arrival date and receipt before counting these as available.')
+                  : t('Check open orders before reordering. This count cannot confirm all orders.')}
+              </p>
             </li>
           );
         })}

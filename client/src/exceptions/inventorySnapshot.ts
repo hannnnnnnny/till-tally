@@ -36,6 +36,7 @@ export async function readSnapshot(file: File) {
       );
     return index;
   }
+  const incoming = optional('Incoming (not editable)');
   const committed = optional('Committed (not editable)');
   const unavailable = optional('Unavailable (not editable)');
   const locations = new Map<string, string>();
@@ -55,6 +56,7 @@ export async function readSnapshot(file: File) {
       location: place,
       onHand: cells[onHand],
       available: cells[available],
+      incoming: cells[incoming],
       committed: cells[committed],
       unavailable: cells[unavailable],
     };
@@ -101,6 +103,7 @@ export function selectSnapshot(file: SnapshotFile, location: string, date: strin
       seen.add(r.sku);
       return {
         sku: r.sku,
+        incoming: optionalUnits(r.incoming, 'Incoming (not editable)', r.line),
         committed: optionalUnits(r.committed, 'Committed (not editable)', r.line),
         unavailable: optionalUnits(r.unavailable, 'Unavailable (not editable)', r.line),
         line: r.line,
