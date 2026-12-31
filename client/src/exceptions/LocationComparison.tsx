@@ -17,7 +17,7 @@ export function LocationComparison({ file, date, location, sku }: Props) {
     rows.sort((a, b) => Number(negative(b)) - Number(negative(a)));
     return rows;
   }, [expanded, file, date, sku]);
-  if (file.locations.length < 2) return null;
+  const single = file.locations.length === 1;
   const totals = locationTotals(rows);
   const units = requestedUnits(request);
   const gaps = typeof units === 'number' ? rows.map((row) => pickupGap(row, units)) : [];
@@ -29,30 +29,31 @@ export function LocationComparison({ file, date, location, sku }: Props) {
       onToggle={(e) => setExpanded(e.currentTarget.open)}
     >
       <summary className="cursor-pointer font-semibold text-blue-800">
-        {t('Compare locations')} · {sku}
+        {single ? t('Check pickup quantity') : t('Compare locations')} · {sku}
       </summary>
       {expanded && (
         <>
           <p>
             {t('Count date entered for this file')} · {date}
           </p>
-          {totals ? (
-            <div className="my-2 rounded bg-white p-2">
-              <p>
-                {message('Reported totals for {count} locations in this file', {
-                  count: rows.length,
-                })}
+          {!single &&
+            (totals ? (
+              <div className="my-2 rounded bg-white p-2">
+                <p>
+                  {message('Reported totals for {count} locations in this file', {
+                    count: rows.length,
+                  })}
+                </p>
+                <strong>
+                  {t('On hand (current)')} · {String(totals.onHand)} / {t('Available to sell')} ·{' '}
+                  {String(totals.available)}
+                </strong>
+              </div>
+            ) : (
+              <p className="text-amber-900">
+                {t('No total. Check missing or invalid locations below.')}
               </p>
-              <strong>
-                {t('On hand (current)')} · {String(totals.onHand)} / {t('Available to sell')} ·{' '}
-                {String(totals.available)}
-              </strong>
-            </div>
-          ) : (
-            <p className="text-amber-900">
-              {t('No total. Check missing or invalid locations below.')}
-            </p>
-          )}
+            ))}
           <label className="mt-3 block font-semibold">
             {t('Pickup quantity at one location')} · {sku}
             <input

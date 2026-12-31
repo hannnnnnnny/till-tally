@@ -2,6 +2,7 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  ['Check pickup quantity', { 'zh-CN': '核对自提数量', ko: '수령 수량 확인', ja: '受取数を確認' }],
   [
     'Smallest verified gap',
     { 'zh-CN': '已核实的最小缺口', ko: '확인된 최소 부족 수량', ja: '確認できた最小の不足数' },

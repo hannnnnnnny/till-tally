@@ -65,3 +65,34 @@ for (const [lang, compare, show, quantity, gap, matches] of [
     },
   );
 }
+
+test('one exported location can check pickup without pooling, adding incoming, or accepting an imbalance', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  const header =
+    'SKU,Location,On hand (current),Available (not editable),Committed (not editable),Unavailable (not editable),Incoming (not editable)\n';
+  for (const held of [3, 4]) {
+    await panel
+      .locator('input[type=file]')
+      .setInputFiles({
+        name: 'one.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(header + 'STOCK,North,12,8,' + held + ',1,20'),
+      });
+    await panel.getByLabel('Inventory location').selectOption('North');
+    await panel.getByLabel('Stock-count date').fill('2026-06-14');
+    await panel.getByRole('button', { name: 'Preview counts' }).click();
+    await panel.getByText('Check pickup quantity · STOCK').click();
+    const field = panel.getByRole('textbox');
+    await expect(field).toHaveValue('');
+    await field.fill('9');
+    await expect(panel).toContainText(held === 3 ? 'Short by 1' : 'Verify counts first');
+    await field.fill('8');
+    await expect(panel).toContainText(
+      held === 3 ? 'Enough reported available units' : 'No confirmed match',
+    );
+    await expect(panel).not.toContainText('Reported totals for 1 locations');
+  }
+});
