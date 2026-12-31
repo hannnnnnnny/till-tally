@@ -104,6 +104,15 @@ for (const [language, sample, show, committed, incoming, matched] of [
     await expect(panel).toContainText('5 + 2 + 1 = 8');
     await expect(panel).toContainText(matched);
     await expect(panel).toContainText(incoming + ' · 10');
+    const comparison = {
+      en: 'Compare locations',
+      'zh-CN': '对比各地点',
+      ko: '지점별 비교',
+      ja: '拠点別に比較',
+    }[language];
+    await panel.getByText(comparison + ' · STOCK').press('Enter');
+    await expect(panel.locator('details')).toContainText('Demo South');
+    await expect(panel.locator('details')).toContainText('· 10 /');
     await place.selectOption('Demo South');
     await expect(panel).not.toContainText(incoming + ' · 10');
     await preview.press('Enter');
@@ -193,4 +202,29 @@ test('negative locations come first even under a positive total and incomplete f
   await expect(details).toContainText('Duplicate SKU');
   await expect(details).not.toContainText('424');
   await expect(panel.getByRole('table')).toHaveAccessibleName('South · 2026-06-14');
+});
+
+test('a malformed weekly handoff replaces old results only when explicitly opened', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  await panel.getByRole('button', { name: 'Use sample inventory' }).click();
+  await panel.locator('select').selectOption('Demo North');
+  await panel.locator('input[type=date]').fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).click();
+  const weekly = page.getByLabel('Choose a synthetic or sanitized weekly CSV');
+  await weekly.setInputFiles({
+    name: 'broken.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('SKU,Location,On hand (current),Available (not editable)\nSTOCK,,8,5'),
+  });
+  const open = page.getByRole('button', { name: 'Open Shopify inventory preview' });
+  await expect(open).toBeVisible();
+  await expect(panel.getByRole('table')).toBeVisible();
+  await open.press('Enter');
+  await expect(panel.getByRole('table')).toHaveCount(0);
+  await expect(panel.getByRole('alert')).toContainText('Missing location on row 2');
+  await expect(panel.locator('input[type=file]')).toBeFocused();
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
 });
