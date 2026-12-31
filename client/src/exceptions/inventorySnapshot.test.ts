@@ -68,3 +68,11 @@ test('incoming is independent of balance, available and edit targets', async () 
   }
   await assert.rejects(north(fields + '\nSTOCK,North,8,5,2,1,1.5,'), /Incoming .*line 2/);
 });
+
+test('inventory header and shape errors name the right source without accepting partial rows', async () => {
+  await assert.rejects(read('\n,,,\nSTOCK,North,8,5'), /Missing inventory CSV headers on line 2/);
+  await assert.rejects(
+    read(header + '\nSTOCK,North,8,5\n\nRETURNS,North,4'),
+    /Line 4 has 3 columns/,
+  );
+});

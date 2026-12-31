@@ -1,5 +1,5 @@
 import { t, message, LocalizedError } from '../i18n';
-import { weeklyPreview } from './weeklyCsv';
+import { parseGuestCsv } from './weeklyCsv';
 import { catalog } from './weekly';
 
 const columns = ['SKU', 'Location', 'On hand (current)', 'Available (not editable)'] as const;
@@ -18,23 +18,18 @@ export async function readSnapshot(file: File) {
   } catch {
     throw new LocalizedError(() => t('Invalid text encoding. Export the inventory CSV as UTF-8.'));
   }
-  const csv = weeklyPreview(text);
-  const [sku, location, onHand, available] = columns.map((name) => {
+  const csv = parseGuestCsv(text, 'inventory');
+  function column(name: string) {
     const index = uniqueColumn(csv.headers, name);
     if (index < 0)
       throw new LocalizedError(
         () => t('Expected exactly one ') + name + t(' column in the All states CSV.'),
       );
     return index;
-  });
+  }
+  const [sku, location, onHand, available] = columns.map(column);
   function optional(name: string) {
-    if (!csv.headers.includes(name)) return -1;
-    const index = uniqueColumn(csv.headers, name);
-    if (index < 0)
-      throw new LocalizedError(
-        () => t('Expected exactly one ') + name + t(' column in the All states CSV.'),
-      );
-    return index;
+    return csv.headers.includes(name) ? column(name) : -1;
   }
   const incoming = optional('Incoming (not editable)');
   const committed = optional('Committed (not editable)');

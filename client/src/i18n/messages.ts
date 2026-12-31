@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Missing inventory CSV headers on line',
+    {
+      'zh-CN': '库存 CSV 缺少表头，行号',
+      ko: '재고 CSV 헤더 누락 · 행',
+      ja: '在庫CSVのヘッダーなし · 行',
+    },
+  ],
+  [
     'Check open orders before reordering. This count cannot confirm all orders.',
     {
       'zh-CN': '补货前请核对未结订单。此数量无法确认所有订单。',
