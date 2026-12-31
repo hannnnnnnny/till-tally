@@ -99,7 +99,7 @@ export function WeeklyDemo() {
     else if (notice) feedback.current?.focus();
   }, [notice, replacement]);
   const weeklyInput = useRef<HTMLInputElement>(null);
-  const inventoryInput = useRef<HTMLInputElement>(null);
+  const inventoryHandoff = useRef<((csv: WeeklyPreview) => void) | null>(null);
   const isStockFile =
     preview &&
     hasSnapshotHeaders(preview.headers) &&
@@ -320,14 +320,22 @@ export function WeeklyDemo() {
             <div className="space-y-2 rounded-md border p-3">
               <p role="status">
                 {t(
-                  'This Shopify All states file contains stock counts for a point in time. To compare counts, open the inventory preview and choose this file there. For weekly metrics, use',
+                  'This Shopify All states file contains stock counts for a point in time. Open this file in the inventory preview to replace the previous preview. For weekly metrics, use',
                 )}{' '}
                 <a className="underline" href={sampleUrl(samples[2])} download>
                   {t('the synthetic weekly template')}
                 </a>
                 .
               </p>
-              <button className="underline" onClick={() => inventoryInput.current?.focus()}>
+              <button
+                className="underline"
+                onClick={() => {
+                  if (preview && inventoryHandoff.current) {
+                    inventoryHandoff.current(preview);
+                    setPreview(null);
+                  }
+                }}
+              >
                 {t('Open Shopify inventory preview')}
               </button>
             </div>
@@ -507,7 +515,7 @@ export function WeeklyDemo() {
             </button>
           )}
         </section>
-        <InventorySnapshotPreview key={resetCount} inputRef={inventoryInput} />
+        <InventorySnapshotPreview key={resetCount} handoff={inventoryHandoff} />
         <footer className="flex flex-wrap-reverse items-center justify-between gap-2 text-sm text-slate-600">
           <p>
             {t(

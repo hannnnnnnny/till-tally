@@ -1,5 +1,5 @@
 import { t, message, LocalizedError } from '../i18n';
-import { parseGuestCsv } from './weeklyCsv';
+import { parseGuestCsv, type WeeklyPreview } from './weeklyCsv';
 import { catalog } from './weekly';
 
 const columns = ['SKU', 'Location', 'On hand (current)', 'Available (not editable)'] as const;
@@ -18,7 +18,9 @@ export async function readSnapshot(file: File) {
   } catch {
     throw new LocalizedError(() => t('Invalid text encoding. Export the inventory CSV as UTF-8.'));
   }
-  const csv = parseGuestCsv(text, 'inventory');
+  return snapshotFromCsv(parseGuestCsv(text, 'inventory'));
+}
+export function snapshotFromCsv(csv: WeeklyPreview) {
   function column(name: string) {
     const index = uniqueColumn(csv.headers, name);
     if (index < 0)

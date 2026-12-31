@@ -827,12 +827,12 @@ export const messages = new Map<string, Translation>([
     },
   ],
   [
-    'This Shopify All states file contains stock counts for a point in time. To compare counts, open the inventory preview and choose this file there. For weekly metrics, use',
+    'This Shopify All states file contains stock counts for a point in time. Open this file in the inventory preview to replace the previous preview. For weekly metrics, use',
     {
       'zh-CN':
-        '此 Shopify All states 文件是某一时点的库存盘点。请打开库存预览并在那里选择该文件以对比数量。每周指标请使用',
-      ko: '이 Shopify All states 파일은 특정 시점의 재고입니다. 재고 미리보기에서 파일을 선택해 수량을 비교하세요. 주간 지표용 파일',
-      ja: 'このShopify All statesファイルは一時点の在庫数です。在庫プレビューでこのファイルを選んで比較してください。週次指標用のファイル',
+        '此 Shopify All states 文件是某一时点的库存盘点。在库存预览中打开此文件将替换原预览。每周指标请使用',
+      ko: '이 Shopify All states 파일은 특정 시점의 재고입니다. 재고 미리보기에서 이 파일을 열면 이전 미리보기가 대체됩니다. 주간 지표용 파일',
+      ja: 'このShopify All statesファイルは一時点の在庫数です。このファイルを在庫プレビューで開くと、以前のプレビューが置き換わります。週次指標用のファイル',
     },
   ],
   [

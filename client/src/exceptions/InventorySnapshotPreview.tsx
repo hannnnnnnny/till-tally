@@ -1,11 +1,24 @@
 import { StockChecks } from './StockChecks';
 import { t, errorText } from '../i18n';
-import { useRef, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import sample from '../../../sample-data/shopify/inventory-all-states.csv?raw';
 import { checkUpload } from './importLimits';
-import { readSnapshot, selectSnapshot, type SnapshotFile } from './inventorySnapshot';
+import type { WeeklyPreview } from './weeklyCsv';
+import {
+  snapshotFromCsv,
+  readSnapshot,
+  selectSnapshot,
+  type SnapshotFile,
+} from './inventorySnapshot';
 
-export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInputElement> }) {
+export function InventorySnapshotPreview({
+  handoff,
+}: {
+  handoff: Ref<(csv: WeeklyPreview) => void>;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const locationRef = useRef<HTMLSelectElement>(null);
+  const focusHandoff = useRef(false);
   const [file, setFile] = useState<SnapshotFile | null>(null);
   const [location, setLocation] = useState('');
   const [date, setDate] = useState('');
@@ -13,13 +26,32 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
   const [rows, setRows] = useState<ReturnType<typeof selectSnapshot> | null>(null);
   const request = useRef(0),
     attempts = useRef<number[]>([]);
-  async function load(input: File) {
-    const id = ++request.current;
+  function clearPreview() {
+    request.current++;
+    focusHandoff.current = false;
     setRows(null);
     setFile(null);
     setLocation('');
     setDate('');
     setError(null);
+  }
+  useImperativeHandle(handoff, () => (csv: WeeklyPreview) => {
+    clearPreview();
+    focusHandoff.current = true;
+    try {
+      setFile(snapshotFromCsv(csv));
+    } catch (cause) {
+      setError({ cause, fallback: 'Unable to read CSV.' });
+    }
+  });
+  useEffect(() => {
+    if (!focusHandoff.current) return;
+    focusHandoff.current = false;
+    (locationRef.current ?? inputRef.current)?.focus();
+  }, [file, error]);
+  async function load(input: File) {
+    clearPreview();
+    const id = request.current;
     try {
       attempts.current = checkUpload(input, attempts.current);
       const data = await readSnapshot(input);
@@ -74,6 +106,7 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
           <label className="block">
             {t('Inventory location')}{' '}
             <select
+              ref={locationRef}
               className="min-w-0 max-w-full"
               value={location}
               onChange={(e) => {
