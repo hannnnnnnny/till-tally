@@ -157,6 +157,8 @@ test('compare the same SKU without losing the selected table or carrying it into
   await panel.getByText('Compare locations · STOCK').press('Enter');
   const details = panel.locator('details');
   await expect(details).toContainText('Demo South');
+  await expect(details).toContainText('Reported totals for 2 locations in this file');
+  await expect(details).toContainText('On hand (current) · 10 / Available to sell · 6');
   await expect(details).toContainText('Available to sell · 1');
   await expect(details).toContainText('CSV Line 3');
   await expect(panel.getByRole('table')).toHaveAccessibleName('Demo North · 2026-06-14');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareLocations } from './compareLocations';
+import { compareLocations, locationTotals } from './compareLocations';
 import { readSnapshot, selectSnapshot } from './inventorySnapshot';
 
 const date = '2026-06-14';
@@ -28,4 +28,17 @@ test('location evidence isolates missing, duplicate and invalid counts for one S
   assert.match(rows[2].error?.message ?? '', /Duplicate SKU.*5/);
   assert.equal(rows[4].counts?.line, 7);
   assert.equal(selectSnapshot(file, 'A', date).length, 1);
+});
+
+test('file totals require complete unique locations and retain signed counts beyond safe number sums', async () => {
+  const sum = async (body: string) =>
+    locationTotals(compareLocations(await load(body), date, 'STOCK'));
+  assert.deepEqual(await sum('STOCK,A,4,-3\nSTOCK,B,420,5'), { onHand: 424n, available: 2n });
+  assert.deepEqual(await sum('STOCK,B,9007199254740991,5\nSTOCK,A,2,0'), {
+    onHand: 9007199254740993n,
+    available: 5n,
+  });
+  for (const rest of ['CONTROL,B,2,1', 'STOCK,B,2,1\nSTOCK,B,2,1', 'STOCK,B,2,']) {
+    assert.equal(await sum('STOCK,A,4,3\n' + rest), null);
+  }
 });

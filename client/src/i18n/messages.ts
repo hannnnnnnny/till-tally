@@ -3,6 +3,22 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'No total. Check missing or invalid locations below.',
+    {
+      'zh-CN': '无法合计。请核对下方缺失或有误的地点。',
+      ko: '합계가 없습니다. 아래 지점의 누락 또는 오류를 확인하세요.',
+      ja: '合計は表示できません。以下の拠点の欠落やエラーを確認してください。',
+    },
+  ],
+  [
+    'Reported totals for {count} locations in this file',
+    {
+      'zh-CN': '文件中 {count} 个地点的上报合计',
+      ko: '파일에 있는 지점 {count}곳의 보고 합계',
+      ja: 'ファイル内の{count}拠点の報告合計',
+    },
+  ],
+  [
     'Count date entered for this file',
     {
       'zh-CN': '此文件填写的盘点日期',

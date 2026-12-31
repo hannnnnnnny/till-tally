@@ -22,3 +22,15 @@ export function compareLocations(file: SnapshotFile, date: string, sku: string) 
     }
   });
 }
+
+export function locationTotals(rows: ReturnType<typeof compareLocations>) {
+  if (!rows.length) return null;
+  let onHand = 0n,
+    available = 0n;
+  for (const row of rows) {
+    if (row.kind !== 'count') return null;
+    onHand += BigInt(row.counts.onHand);
+    available += BigInt(row.counts.available);
+  }
+  return { onHand, available };
+}

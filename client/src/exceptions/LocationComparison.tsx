@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { t } from '../i18n';
-import { compareLocations } from './compareLocations';
+import { t, message } from '../i18n';
+import { compareLocations, locationTotals } from './compareLocations';
 import type { SnapshotFile } from './inventorySnapshot';
 
 type Props = { file: SnapshotFile; date: string; location: string; sku: string };
@@ -8,6 +8,7 @@ export function LocationComparison({ file, date, location, sku }: Props) {
   const [expanded, setExpanded] = useState(false);
   if (file.locations.length < 2) return null;
   const rows = expanded ? compareLocations(file, date, sku) : [];
+  const totals = locationTotals(rows);
   return (
     <details
       className="mt-3 break-words border-t pt-2"
@@ -21,6 +22,23 @@ export function LocationComparison({ file, date, location, sku }: Props) {
           <p>
             {t('Count date entered for this file')} · {date}
           </p>
+          {totals ? (
+            <div className="my-2 rounded bg-white p-2">
+              <p>
+                {message('Reported totals for {count} locations in this file', {
+                  count: rows.length,
+                })}
+              </p>
+              <strong>
+                {t('On hand (current)')} · {String(totals.onHand)} / {t('Available to sell')} ·{' '}
+                {String(totals.available)}
+              </strong>
+            </div>
+          ) : (
+            <p className="text-amber-900">
+              {t('No total. Check missing or invalid locations below.')}
+            </p>
+          )}
           <ul className="divide-y">
             {rows.map((row) => (
               <li key={row.location} className="py-2">
