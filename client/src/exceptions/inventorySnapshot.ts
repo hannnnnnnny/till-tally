@@ -1,6 +1,5 @@
 import { t, LocalizedError } from '../i18n';
-import { createCsvPreview } from '../imports/preview';
-import { checkPreview } from './importLimits';
+import { weeklyPreview } from './weeklyCsv';
 import { catalog } from './weekly';
 
 const columns = ['SKU', 'Location', 'On hand (current)', 'Available (not editable)'] as const;
@@ -12,8 +11,14 @@ export function hasSnapshotHeaders(headers: string[]) {
   return columns.every((name) => uniqueColumn(headers, name) >= 0);
 }
 export async function readSnapshot(file: File) {
-  const csv = await createCsvPreview(file, { strictWidth: true });
-  checkPreview(csv);
+  const bytes = await file.arrayBuffer();
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw new LocalizedError(() => t('Invalid text encoding. Export the inventory CSV as UTF-8.'));
+  }
+  const csv = weeklyPreview(text);
   const [sku, location, onHand, available] = columns.map((name) => {
     const index = uniqueColumn(csv.headers, name);
     if (index < 0)
@@ -25,13 +30,16 @@ export async function readSnapshot(file: File) {
   const locations = new Map<string, string>();
   const rows = csv.dataRows.map((cells, i) => {
     const place = cells[location];
-    if (!place) throw new LocalizedError(() => t('Missing location on row ') + (i + 2) + '.');
+    if (!place)
+      throw new LocalizedError(() => t('Missing location on row ') + csv.sourceLines[i] + '.');
     const key = place.toLowerCase();
     if (locations.has(key) && locations.get(key) !== place)
-      throw new LocalizedError(() => t('Ambiguous location spelling on row ') + (i + 2) + '.');
+      throw new LocalizedError(
+        () => t('Ambiguous location spelling on row ') + csv.sourceLines[i] + '.',
+      );
     locations.set(key, place);
     return {
-      line: i + 2,
+      line: csv.sourceLines[i],
       sku: cells[sku],
       location: place,
       onHand: cells[onHand],
@@ -69,6 +77,7 @@ export function selectSnapshot(file: SnapshotFile, location: string, date: strin
       seen.add(r.sku);
       return {
         sku: r.sku,
+        line: r.line,
         onHand: units(r.onHand, t('on-hand'), r.line),
         available: units(r.available, t('available'), r.line),
       };

@@ -57,3 +57,5 @@ In Exceptions → Shopify inventory preview, choose a synthetic All states CSV, 
 - P1 • [HectorGomez and RDS13, 2024-04-08/16](https://community.shopify.com/t/stocky-purchase-orders-not-syncing-incoming-inventory/312680). Active and partial POs required manual re-entry for low-stock reviews. Surface the explicit incoming count next to the SKU with a receipt check. Ten incoming cannot increase 12 available, establish an ETA or rule out other orders. Costs and time saved unknown.
 
 All examples are synthetic. Location sales and lead times are absent. Never join weekly store shipments to a location or change weekly cover. Check all four languages, selected location isolation, exact integers and reset.
+
+The [CSV line-number issue above](https://community.shopify.com/t/why-am-i-getting-a-product-import-error-message/134886) also reproduces in this separate chooser. Add a blank line before STOCK. The invalid RETURNS count on physical line 4 was reported as row 3. Report the record's physical start, also after quoted newlines, and keep the line available on success. Reject malformed UTF-8 rather than silently replacing characters in location identifiers.

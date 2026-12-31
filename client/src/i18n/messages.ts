@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Invalid text encoding. Export the inventory CSV as UTF-8.',
+    {
+      'zh-CN': '文本编码无效。请以 UTF-8 导出库存 CSV。',
+      ko: '텍스트 인코딩이 잘못되었습니다. 재고 CSV를 UTF-8로 내보내세요.',
+      ja: '文字コードが無効です。在庫CSVをUTF-8で出力してください。',
+    },
+  ],
+  [
     'Row errors ({count}). Showing the first issue on each of {shown} rows.',
     {
       'zh-CN': '共 {count} 行有误。以下列出前 {shown} 行各自的首个问题。',
