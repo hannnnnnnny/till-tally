@@ -109,3 +109,10 @@ export function selectSnapshot(file: SnapshotFile, location: string, date: strin
       };
     });
 }
+
+type SnapshotCounts = ReturnType<typeof selectSnapshot>[number];
+export function stockBalance({ available, committed, unavailable, onHand }: SnapshotCounts) {
+  if (committed === null || unavailable === null) return null;
+  const sum = BigInt(available) + BigInt(committed) + BigInt(unavailable);
+  return { sum, difference: BigInt(onHand) - sum };
+}

@@ -1,5 +1,5 @@
-import { t } from '../i18n';
-import type { selectSnapshot } from './inventorySnapshot';
+import { t, message } from '../i18n';
+import { stockBalance, type selectSnapshot } from './inventorySnapshot';
 
 type Counts = ReturnType<typeof selectSnapshot>;
 function availability(row: Counts[number]) {
@@ -17,6 +17,7 @@ export function StockChecks({ rows }: { rows: Counts }) {
       <ul className="space-y-2">
         {rows.map((row) => {
           const warning = availability(row);
+          const balance = stockBalance(row);
           return (
             <li key={row.sku} className="rounded-lg bg-slate-50 p-3 text-sm">
               <p className="font-semibold">
@@ -32,6 +33,26 @@ export function StockChecks({ rows }: { rows: Counts }) {
               <p>
                 {t('Unavailable units')} · {row.unavailable ?? t('Unknown')}
               </p>
+              {balance ? (
+                <>
+                  <p>
+                    {t('Available + committed + unavailable')} · {row.available} + {row.committed} +{' '}
+                    {row.unavailable} = {String(balance.sum)}
+                  </p>
+                  {balance.difference === 0n ? (
+                    <p>{t('Counts match')}</p>
+                  ) : (
+                    <p className="font-medium text-amber-900">
+                      {message(
+                        'Check source counts. On hand minus the three states is {difference}.',
+                        { difference: String(balance.difference) },
+                      )}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p>{t('Include committed and unavailable counts to check the balance.')}</p>
+              )}
             </li>
           );
         })}

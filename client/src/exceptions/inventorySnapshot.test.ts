@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readSnapshot, selectSnapshot } from './inventorySnapshot';
+import { readSnapshot, selectSnapshot, stockBalance } from './inventorySnapshot';
 
 const header = 'SKU,Location,On hand (current),Available (not editable)';
 const read = (csv: string) => readSnapshot(new File([csv], 'counts.csv'));
@@ -37,4 +37,17 @@ test('optional allocations respect selected location and distinguish zero from m
     /exactly one Committed/,
   );
   await assert.rejects(north(states + '\nSTOCK,North,8,5,2,-1'), /Unavailable .*line 2/);
+});
+
+test('reconciliation uses signed availability, exact sums and no inferred components', async () => {
+  const rows = await north(
+    states +
+      '\nSTOCK,North,28,12,14,2\nRETURNS,North,4,0,2,1\nUNKNOWN,North,3,-1,4,\nCONTROL,North,0,9007199254740991,2,0',
+  );
+  assert.deepEqual(rows.map(stockBalance), [
+    { sum: 28n, difference: 0n },
+    { sum: 3n, difference: 1n },
+    null,
+    { sum: 9007199254740993n, difference: -9007199254740993n },
+  ]);
 });

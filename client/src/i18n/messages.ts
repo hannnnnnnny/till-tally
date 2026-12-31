@@ -3,6 +3,31 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Available + committed + unavailable',
+    {
+      'zh-CN': '可售 + 已分配 + 不可售',
+      ko: '판매 가능 + 배정 + 판매 불가',
+      ja: '販売可能 + 引当済み + 販売不可',
+    },
+  ],
+  [
+    'Include committed and unavailable counts to check the balance.',
+    {
+      'zh-CN': '请补充已分配及不可售数量以核对合计。',
+      ko: '배정 수량과 판매 불가 수량을 추가해 합계를 확인하세요.',
+      ja: '合計を確認するには引当済みと販売不可の数量が必要です。',
+    },
+  ],
+  [
+    'Check source counts. On hand minus the three states is {difference}.',
+    {
+      'zh-CN': '请核对来源数量。在手减去三项合计为 {difference}。',
+      ko: '원본 수량을 확인하세요. 보유 수량에서 세 상태의 합을 빼면 {difference}입니다.',
+      ja: '元の数量を確認してください。手持数から3項目の合計を引くと {difference} です。',
+    },
+  ],
+  ['Counts match', { 'zh-CN': '数量相符', ko: '수량 일치', ja: '数量一致' }],
+  [
     'Check {column} on CSV line {line}. Use a nonnegative whole number or leave blank.',
     {
       'zh-CN': '请核对 CSV 第 {line} 行的 {column}。请填非负整数或留空。',
