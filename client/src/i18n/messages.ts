@@ -2,6 +2,65 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  ['Check pickup quantity', { 'zh-CN': '核对自提数量', ko: '수령 수량 확인', ja: '受取数を確認' }],
+  [
+    'Smallest verified gap',
+    { 'zh-CN': '已核实的最小缺口', ko: '확인된 최소 부족 수량', ja: '確認できた最小の不足数' },
+  ],
+  [
+    'Locations with enough reported units',
+    {
+      'zh-CN': '上报数量足够的地点',
+      ko: '보고된 수량이 충분한 지점',
+      ja: '報告数が希望数を満たす拠点',
+    },
+  ],
+  [
+    'No confirmed match. Check incomplete or inconsistent counts.',
+    {
+      'zh-CN': '尚无可确认的地点。请核对缺失或不一致的数量。',
+      ko: '확인된 지점이 없습니다. 누락되거나 불일치하는 수량을 확인하세요.',
+      ja: '該当する拠点を確認できません。数量の欠落や不一致を確認してください。',
+    },
+  ],
+  [
+    'No single location in this file has enough available units.',
+    {
+      'zh-CN': '此文件中没有单个地点的可售数量足够。',
+      ko: '이 파일에서 단독으로 수량을 충족하는 지점이 없습니다.',
+      ja: 'このファイル内に単独で希望数を満たす拠点はありません。',
+    },
+  ],
+  ['Verify counts first', { 'zh-CN': '请先核对数量', ko: '수량 먼저 확인', ja: '数量を先に確認' }],
+  ['Short by {gap}', { 'zh-CN': '还差 {gap} 件', ko: '{gap}개 부족', ja: 'あと{gap}点不足' }],
+  [
+    'Enough reported available units',
+    {
+      'zh-CN': '上报可售数量足够',
+      ko: '보고된 판매 가능 수량 충분',
+      ja: '報告された販売可能数は十分です',
+    },
+  ],
+  [
+    'Confirm current stock and pickup eligibility with the location.',
+    {
+      'zh-CN': '请向门店确认最新库存及自提条件。',
+      ko: '지점에 현재 재고와 수령 가능 여부를 확인하세요.',
+      ja: '最新の在庫と受け取りの可否を拠点に確認してください。',
+    },
+  ],
+  [
+    'Enter a positive whole number up to 9007199254740991.',
+    {
+      'zh-CN': '请输入不超过 9007199254740991 的正整数。',
+      ko: '9007199254740991 이하의 양의 정수를 입력하세요.',
+      ja: '9007199254740991 以下の正の整数を入力してください。',
+    },
+  ],
+  [
+    'Pickup quantity at one location',
+    { 'zh-CN': '单店自提数量', ko: '한 지점에서 수령할 수량', ja: '1拠点での受取希望数' },
+  ],
   [
     'Negative count. Check this location’s recent movements before relying on the total.',
     {
