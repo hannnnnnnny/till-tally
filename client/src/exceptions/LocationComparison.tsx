@@ -3,11 +3,15 @@ import { t, message } from '../i18n';
 import { compareLocations, locationTotals } from './compareLocations';
 import type { SnapshotFile } from './inventorySnapshot';
 
+function negative(row: ReturnType<typeof compareLocations>[number]) {
+  return row.kind === 'count' && (row.counts.available < 0 || row.counts.onHand < 0);
+}
 type Props = { file: SnapshotFile; date: string; location: string; sku: string };
 export function LocationComparison({ file, date, location, sku }: Props) {
   const [expanded, setExpanded] = useState(false);
   if (file.locations.length < 2) return null;
   const rows = expanded ? compareLocations(file, date, sku) : [];
+  rows.sort((a, b) => Number(negative(b)) - Number(negative(a)));
   const totals = locationTotals(rows);
   return (
     <details
@@ -44,6 +48,13 @@ export function LocationComparison({ file, date, location, sku }: Props) {
               <li key={row.location} className="py-2">
                 <strong>{row.location}</strong>
                 {row.location === location && <> · {t('Selected location')}</>}
+                {negative(row) && (
+                  <p className="font-semibold text-amber-900">
+                    {t(
+                      'Negative count. Check this location’s recent movements before relying on the total.',
+                    )}
+                  </p>
+                )}
                 {row.kind === 'count' ? (
                   <>
                     <p>

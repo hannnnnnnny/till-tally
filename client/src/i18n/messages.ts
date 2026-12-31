@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Negative count. Check this location’s recent movements before relying on the total.',
+    {
+      'zh-CN': '数量为负。使用合计前，请先核对此地点最近的库存变动。',
+      ko: '수량이 음수입니다. 합계를 사용하기 전에 이 지점의 최근 재고 변동을 확인하세요.',
+      ja: '数量がマイナスです。合計を使う前にこの拠点の直近の在庫変動を確認してください。',
+    },
+  ],
+  [
     'No total. Check missing or invalid locations below.',
     {
       'zh-CN': '无法合计。请核对下方缺失或有误的地点。',

@@ -165,3 +165,32 @@ test('compare the same SKU without losing the selected table or carrying it into
   await date.fill('2026-06-15');
   await expect(details).toHaveCount(0);
 });
+
+test('negative locations come first even under a positive total and incomplete files withhold it', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  const preview = async (body: string) => {
+    const csv =
+      'SKU,Location,On hand (current),Available (not editable)\nSTOCK,South,420,5\n' + body;
+    await panel
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'counts.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await panel.locator('select').selectOption('South');
+    await panel.locator('input[type=date]').fill('2026-06-14');
+    await panel.getByRole('button', { name: 'Preview counts' }).click();
+    await panel.getByText('Compare locations · STOCK').click();
+  };
+  const details = panel.locator('details');
+  await preview('STOCK,North,4,-3');
+  await expect(details).toContainText('On hand (current) · 424 / Available to sell · 2');
+  await expect(details.locator('li').first()).toContainText('North');
+  await expect(details.locator('li').first()).toContainText('Negative count');
+  await preview('CONTROL,North,4,0\nSTOCK,East,2,1\nSTOCK,East,2,1');
+  await expect(details).toContainText('No total.');
+  await expect(details).toContainText('No row for this SKU');
+  await expect(details).toContainText('Duplicate SKU');
+  await expect(details).not.toContainText('424');
+  await expect(panel.getByRole('table')).toHaveAccessibleName('South · 2026-06-14');
+});
