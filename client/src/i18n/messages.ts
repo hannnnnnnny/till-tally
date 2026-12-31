@@ -3,6 +3,24 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Count date entered for this file',
+    {
+      'zh-CN': '此文件填写的盘点日期',
+      ko: '이 파일에 입력한 실사일',
+      ja: 'このファイルに入力した棚卸日',
+    },
+  ],
+  ['Selected location', { 'zh-CN': '所选地点', ko: '선택한 지점', ja: '選択した拠点' }],
+  [
+    'No row for this SKU. Check the export scope.',
+    {
+      'zh-CN': '此 SKU 无记录。请核对导出范围。',
+      ko: '이 SKU의 행이 없습니다. 내보내기 범위를 확인하세요.',
+      ja: 'このSKUの行がありません。出力範囲を確認してください。',
+    },
+  ],
+  ['Compare locations', { 'zh-CN': '对比各地点', ko: '지점별 비교', ja: '拠点別に比較' }],
+  [
     'Missing inventory CSV headers on line',
     {
       'zh-CN': '库存 CSV 缺少表头，行号',

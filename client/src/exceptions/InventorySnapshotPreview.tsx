@@ -111,7 +111,7 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
         </>
       )}
       {error && <p role="alert">{errorText(error.cause, error.fallback)}</p>}
-      {rows && (
+      {rows && file && (
         <>
           <table className="w-full table-fixed break-words text-left">
             <caption className="text-left font-semibold">
@@ -134,7 +134,7 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
               ))}
             </tbody>
           </table>
-          <StockChecks rows={rows} />
+          <StockChecks rows={rows} file={file} location={location} date={date} />
         </>
       )}
     </section>

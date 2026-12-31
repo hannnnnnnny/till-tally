@@ -143,3 +143,23 @@ test('unbalanced stock calls out the difference and a partial row never claims b
   await expect(panel).not.toContainText('Counts match');
   await expect(page.getByText('8 matched weekly rows')).toBeVisible();
 });
+
+test('compare the same SKU without losing the selected table or carrying it into another date', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  await panel.getByRole('button', { name: 'Use sample inventory' }).click();
+  await panel.locator('select').selectOption('Demo North');
+  const date = panel.locator('input[type=date]');
+  await date.fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).press('Enter');
+  await panel.getByText('Compare locations · STOCK').press('Enter');
+  const details = panel.locator('details');
+  await expect(details).toContainText('Demo South');
+  await expect(details).toContainText('Available to sell · 1');
+  await expect(details).toContainText('CSV Line 3');
+  await expect(panel.getByRole('table')).toHaveAccessibleName('Demo North · 2026-06-14');
+  await date.fill('2026-06-15');
+  await expect(details).toHaveCount(0);
+});
