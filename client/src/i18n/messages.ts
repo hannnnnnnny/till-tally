@@ -3,6 +3,35 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'On hand − available',
+    { 'zh-CN': '在手 − 可售', ko: '보유 − 판매 가능', ja: '手持 − 販売可能' },
+  ],
+  [
+    'Available exceeds on hand. Verify both counts.',
+    {
+      'zh-CN': '可售数量超过在手数量。请核对两项计数。',
+      ko: '판매 가능 수량이 보유 수량보다 많습니다. 두 수량을 확인하세요.',
+      ja: '販売可能数が手持数を超えています。両方の数量を確認してください。',
+    },
+  ],
+  [
+    'Stock on hand but none available. Check reservations before promising pickup.',
+    {
+      'zh-CN': '有在手库存但无可售数量。承诺自提前请核对预留情况。',
+      ko: '보유 재고는 있지만 판매 가능 수량은 없습니다. 픽업을 약속하기 전에 예약을 확인하세요.',
+      ja: '手持在庫はありますが販売可能数はゼロです。受け取りを約束する前に取り置きを確認してください。',
+    },
+  ],
+  [
+    'Negative availability. Check allocations and the latest count.',
+    {
+      'zh-CN': '可售为负。请核对分配情况及最新盘点。',
+      ko: '판매 가능 수량이 음수입니다. 배정 내역과 최신 실사를 확인하세요.',
+      ja: '販売可能数がマイナスです。引当と最新の棚卸を確認してください。',
+    },
+  ],
+  ['Check before selling', { 'zh-CN': '销售前核对', ko: '판매 전 확인', ja: '販売前に確認' }],
+  [
     'Invalid text encoding. Export the inventory CSV as UTF-8.',
     {
       'zh-CN': '文本编码无效。请以 UTF-8 导出库存 CSV。',

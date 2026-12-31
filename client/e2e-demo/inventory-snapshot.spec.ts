@@ -53,3 +53,25 @@ test('zero counts survive and invalid selected rows reject the whole snapshot', 
   }
   await expect(page.getByText('8 matched weekly rows')).toBeVisible();
 });
+
+test('stock check distinguishes zero, negative and inconsistent availability with exact gaps', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  const csv =
+    'SKU,Location,On hand (current),Available (not editable)\nSTOCK,North,28,12\n\nRETURNS,North,4,0\nCONTROL,North,9007199254740991,-2\nUNKNOWN,North,2,3';
+  await panel
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await panel.locator('select').selectOption('North');
+  await panel.locator('input[type=date]').fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).click();
+  const checks = panel.getByRole('region', { name: 'Check before selling' });
+  await expect(checks).toContainText('On hand − available · 16');
+  await expect(checks).toContainText('RETURNS · CSV Line 4');
+  await expect(checks).toContainText('none available');
+  await expect(checks).toContainText('Negative availability');
+  await expect(checks).toContainText('9007199254740993');
+  await expect(checks).toContainText('Available exceeds on hand');
+});

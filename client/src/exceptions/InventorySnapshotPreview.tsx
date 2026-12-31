@@ -1,3 +1,4 @@
+import { StockChecks } from './StockChecks';
 import { t, errorText } from '../i18n';
 import { useRef, useState, type Ref } from 'react';
 import sample from '../../../sample-data/shopify/inventory-all-states.csv?raw';
@@ -111,27 +112,30 @@ export function InventorySnapshotPreview({ inputRef }: { inputRef: Ref<HTMLInput
       )}
       {error && <p role="alert">{errorText(error.cause, error.fallback)}</p>}
       {rows && (
-        <table className="w-full text-left">
-          <caption className="text-left font-semibold">
-            {location} · {date}
-          </caption>
-          <thead>
-            <tr>
-              <th>SKU</th>
-              <th>{t('On hand (current)')}</th>
-              <th>{t('Available to sell')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.sku}>
-                <th scope="row">{r.sku}</th>
-                <td>{r.onHand}</td>
-                <td>{r.available}</td>
+        <>
+          <table className="w-full table-fixed break-words text-left">
+            <caption className="text-left font-semibold">
+              {location} · {date}
+            </caption>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>{t('On hand (current)')}</th>
+                <th>{t('Available to sell')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.sku}>
+                  <th scope="row">{r.sku}</th>
+                  <td>{r.onHand}</td>
+                  <td>{r.available}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <StockChecks rows={rows} />
+        </>
       )}
     </section>
   );
