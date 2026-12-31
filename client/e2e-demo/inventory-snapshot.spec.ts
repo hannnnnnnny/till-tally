@@ -104,6 +104,15 @@ for (const [language, sample, show, committed, incoming, matched] of [
     await expect(panel).toContainText('5 + 2 + 1 = 8');
     await expect(panel).toContainText(matched);
     await expect(panel).toContainText(incoming + ' · 10');
+    const comparison = {
+      en: 'Compare locations',
+      'zh-CN': '对比各地点',
+      ko: '지점별 비교',
+      ja: '拠点別に比較',
+    }[language];
+    await panel.getByText(comparison + ' · STOCK').press('Enter');
+    await expect(panel.locator('details')).toContainText('Demo South');
+    await expect(panel.locator('details')).toContainText('· 10 /');
     await place.selectOption('Demo South');
     await expect(panel).not.toContainText(incoming + ' · 10');
     await preview.press('Enter');
@@ -141,5 +150,81 @@ test('unbalanced stock calls out the difference and a partial row never claims b
   await expect(panel).toContainText('Include committed and unavailable');
   await expect(panel).toContainText('Incoming units · Unknown');
   await expect(panel).not.toContainText('Counts match');
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+});
+
+test('compare the same SKU without losing the selected table or carrying it into another date', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  await panel.getByRole('button', { name: 'Use sample inventory' }).click();
+  await panel.locator('select').selectOption('Demo North');
+  const date = panel.locator('input[type=date]');
+  await date.fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).press('Enter');
+  await panel.getByText('Compare locations · STOCK').press('Enter');
+  const details = panel.locator('details');
+  await expect(details).toContainText('Demo South');
+  await expect(details).toContainText('Reported totals for 2 locations in this file');
+  await expect(details).toContainText('On hand (current) · 10 / Available to sell · 6');
+  await expect(details).toContainText('Available to sell · 1');
+  await expect(details).toContainText('CSV Line 3');
+  await expect(panel.getByRole('table')).toHaveAccessibleName('Demo North · 2026-06-14');
+  await date.fill('2026-06-15');
+  await expect(details).toHaveCount(0);
+});
+
+test('negative locations come first even under a positive total and incomplete files withhold it', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  const preview = async (body: string) => {
+    const csv =
+      'SKU,Location,On hand (current),Available (not editable)\nSTOCK,South,420,5\n' + body;
+    await panel
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'counts.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await panel.locator('select').selectOption('South');
+    await panel.locator('input[type=date]').fill('2026-06-14');
+    await panel.getByRole('button', { name: 'Preview counts' }).click();
+    await panel.getByText('Compare locations · STOCK').click();
+  };
+  const details = panel.locator('details');
+  await preview('STOCK,North,4,-3');
+  await expect(details).toContainText('On hand (current) · 424 / Available to sell · 2');
+  await expect(details.locator('li').first()).toContainText('North');
+  await expect(details.locator('li').first()).toContainText('Negative count');
+  await preview('CONTROL,North,4,0\nSTOCK,East,2,1\nSTOCK,East,2,1');
+  await expect(details).toContainText('No total.');
+  await expect(details).toContainText('No row for this SKU');
+  await expect(details).toContainText('Duplicate SKU');
+  await expect(details).not.toContainText('424');
+  await expect(panel.getByRole('table')).toHaveAccessibleName('South · 2026-06-14');
+});
+
+test('a malformed weekly handoff replaces old results only when explicitly opened', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  await panel.getByRole('button', { name: 'Use sample inventory' }).click();
+  await panel.locator('select').selectOption('Demo North');
+  await panel.locator('input[type=date]').fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).click();
+  const weekly = page.getByLabel('Choose a synthetic or sanitized weekly CSV');
+  await weekly.setInputFiles({
+    name: 'broken.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('SKU,Location,On hand (current),Available (not editable)\nSTOCK,,8,5'),
+  });
+  const open = page.getByRole('button', { name: 'Open Shopify inventory preview' });
+  await expect(open).toBeVisible();
+  await expect(panel.getByRole('table')).toBeVisible();
+  await open.press('Enter');
+  await expect(panel.getByRole('table')).toHaveCount(0);
+  await expect(panel.getByRole('alert')).toContainText('Missing location on row 2');
+  await expect(panel.locator('input[type=file]')).toBeFocused();
   await expect(page.getByText('8 matched weekly rows')).toBeVisible();
 });

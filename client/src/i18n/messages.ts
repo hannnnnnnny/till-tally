@@ -3,6 +3,48 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Negative count. Check this location’s recent movements before relying on the total.',
+    {
+      'zh-CN': '数量为负。使用合计前，请先核对此地点最近的库存变动。',
+      ko: '수량이 음수입니다. 합계를 사용하기 전에 이 지점의 최근 재고 변동을 확인하세요.',
+      ja: '数量がマイナスです。合計を使う前にこの拠点の直近の在庫変動を確認してください。',
+    },
+  ],
+  [
+    'No total. Check missing or invalid locations below.',
+    {
+      'zh-CN': '无法合计。请核对下方缺失或有误的地点。',
+      ko: '합계가 없습니다. 아래 지점의 누락 또는 오류를 확인하세요.',
+      ja: '合計は表示できません。以下の拠点の欠落やエラーを確認してください。',
+    },
+  ],
+  [
+    'Reported totals for {count} locations in this file',
+    {
+      'zh-CN': '文件中 {count} 个地点的上报合计',
+      ko: '파일에 있는 지점 {count}곳의 보고 합계',
+      ja: 'ファイル内の{count}拠点の報告合計',
+    },
+  ],
+  [
+    'Count date entered for this file',
+    {
+      'zh-CN': '此文件填写的盘点日期',
+      ko: '이 파일에 입력한 실사일',
+      ja: 'このファイルに入力した棚卸日',
+    },
+  ],
+  ['Selected location', { 'zh-CN': '所选地点', ko: '선택한 지점', ja: '選択した拠点' }],
+  [
+    'No row for this SKU. Check the export scope.',
+    {
+      'zh-CN': '此 SKU 无记录。请核对导出范围。',
+      ko: '이 SKU의 행이 없습니다. 내보내기 범위를 확인하세요.',
+      ja: 'このSKUの行がありません。出力範囲を確認してください。',
+    },
+  ],
+  ['Compare locations', { 'zh-CN': '对比各地点', ko: '지점별 비교', ja: '拠点別に比較' }],
+  [
     'Missing inventory CSV headers on line',
     {
       'zh-CN': '库存 CSV 缺少表头，行号',
@@ -785,12 +827,12 @@ export const messages = new Map<string, Translation>([
     },
   ],
   [
-    'This Shopify All states file contains stock counts for a point in time. To compare counts, open the inventory preview and choose this file there. For weekly metrics, use',
+    'This Shopify All states file contains stock counts for a point in time. Open this file in the inventory preview to replace the previous preview. For weekly metrics, use',
     {
       'zh-CN':
-        '此 Shopify All states 文件是某一时点的库存盘点。请打开库存预览并在那里选择该文件以对比数量。每周指标请使用',
-      ko: '이 Shopify All states 파일은 특정 시점의 재고입니다. 재고 미리보기에서 파일을 선택해 수량을 비교하세요. 주간 지표용 파일',
-      ja: 'このShopify All statesファイルは一時点の在庫数です。在庫プレビューでこのファイルを選んで比較してください。週次指標用のファイル',
+        '此 Shopify All states 文件是某一时点的库存盘点。在库存预览中打开此文件将替换原预览。每周指标请使用',
+      ko: '이 Shopify All states 파일은 특정 시점의 재고입니다. 재고 미리보기에서 이 파일을 열면 이전 미리보기가 대체됩니다. 주간 지표용 파일',
+      ja: 'このShopify All statesファイルは一時点の在庫数です。このファイルを在庫プレビューで開くと、以前のプレビューが置き換わります。週次指標用のファイル',
     },
   ],
   [

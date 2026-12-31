@@ -89,9 +89,8 @@ test('stock file selected for weekly metrics leads to the inventory preview', as
   await weekly.setInputFiles(stock);
   await expect(page.getByRole('button', { name: 'Apply weekly import' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Open Shopify inventory preview' }).click();
-  const inventory = page.getByLabel('Synthetic All states CSV');
-  await expect(inventory).toBeFocused();
-  await inventory.setInputFiles(stock);
+  await expect(page.getByLabel('Inventory location')).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Open Shopify inventory preview' })).toHaveCount(0);
   await page.getByLabel('Inventory location').selectOption('Demo North');
   await page.getByLabel('Stock-count date').fill('2026-06-14');
   await page.getByRole('button', { name: 'Preview counts' }).click();

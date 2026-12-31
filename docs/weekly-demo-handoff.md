@@ -80,6 +80,13 @@ Run the client tests for the cents and coverage cases and the guest browser suit
 
 **For a read-only stock snapshot**, open **Shopify inventory preview** on the guest page. Choose **Use sample inventory** or select a synthetic English All states CSV. Select one location and enter the date the stock was counted. **Preview counts** shows current on-hand and available units for unique demo SKUs at that location. A missing count or ambiguous match rejects the selected snapshot. Changing the file, location or date clears the displayed result. The preview runs independently of weekly imports.
 
+**One file, two locations.** Select the [synthetic location review](../sample-data/shopify/location-review.csv) in the weekly picker. Open the inventory preview with Enter. This replaces any previous count preview and focuses the location without another upload. Choose Demo South, enter 2026-06-14 and preview. Confirm the eight weekly rows remain intact.
+
+- STOCK has 420 on hand and 5 available in the south. Another 10 are incoming. Verify receipt independently. Compare locations for STOCK to see 424 on hand and 2 available across the two reported locations. Check Demo North first because its available count is −3. The sum cannot guarantee fulfillment at either location.
+- RETURNS has 4 on hand but only 3 accounted for by its states. Verify CSV line 3. Demo North has no RETURNS record, so the comparison withholds totals for this SKU.
+- Use the same count date only for locations from the same dated snapshot. There is no automatic freshness check. Optional committed, unavailable and incoming units accept nonnegative safe integers or blanks. Incoming never enters the balance. An absent column remains unknown.
+
+
 **For order records in a signed-in workspace**, open **Imports → Orders**, choose a sanitized CSV, then select **Apply suggestions** and inspect the preview. For an English Shopify Orders file with Name, Lineitem SKU and Lineitem quantity, the suggestions identify the order number, order date, source, order total and available line identifiers, quantities and prices. A suggested column still has to pass validation.
 
 - An order-summary import accepts one row per unique order, a verified calendar date in YYYY-MM-DD format, a channel and an order total. Omit item fields for summaries. Shopify timestamps need a deliberate reporting-date choice. Review the channel: raw web and pos source values fall back to OTHER unless explicitly translated. Preserve the order total once.

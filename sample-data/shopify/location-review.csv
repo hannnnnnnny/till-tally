@@ -1,0 +1,4 @@
+SKU,Location,On hand (current),Available (not editable),Committed (not editable),Unavailable (not editable),Incoming (not editable)
+STOCK,Demo South,420,5,410,5,10
+RETURNS,Demo South,4,0,2,1,0
+STOCK,Demo North,4,-3,7,0,0

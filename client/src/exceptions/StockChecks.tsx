@@ -1,5 +1,6 @@
 import { t, message } from '../i18n';
-import { stockBalance, type selectSnapshot } from './inventorySnapshot';
+import { LocationComparison } from './LocationComparison';
+import { stockBalance, type selectSnapshot, type SnapshotFile } from './inventorySnapshot';
 
 type Counts = ReturnType<typeof selectSnapshot>;
 function availability(row: Counts[number]) {
@@ -10,7 +11,17 @@ function availability(row: Counts[number]) {
   return null;
 }
 
-export function StockChecks({ rows }: { rows: Counts }) {
+export function StockChecks({
+  rows,
+  file,
+  location,
+  date,
+}: {
+  rows: Counts;
+  file: SnapshotFile;
+  location: string;
+  date: string;
+}) {
   return (
     <section aria-label={t('Check before selling')} className="space-y-2">
       <h3 className="font-semibold">{t('Check before selling')}</h3>
@@ -61,6 +72,7 @@ export function StockChecks({ rows }: { rows: Counts }) {
                   ? t('Confirm the arrival date and receipt before counting these as available.')
                   : t('Check open orders before reordering. This count cannot confirm all orders.')}
               </p>
+              <LocationComparison file={file} location={location} date={date} sku={row.sku} />
             </li>
           );
         })}
