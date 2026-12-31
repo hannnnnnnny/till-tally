@@ -53,3 +53,93 @@ test('zero counts survive and invalid selected rows reject the whole snapshot', 
   }
   await expect(page.getByText('8 matched weekly rows')).toBeVisible();
 });
+
+test('stock check distinguishes zero, negative and inconsistent availability with exact gaps', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  const csv =
+    'SKU,Location,On hand (current),Available (not editable)\nSTOCK,North,28,12\n\nRETURNS,North,4,0\nCONTROL,North,9007199254740991,-2\nUNKNOWN,North,2,3';
+  await panel
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await panel.locator('select').selectOption('North');
+  await panel.locator('input[type=date]').fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).click();
+  const checks = panel.getByRole('region', { name: 'Check before selling' });
+  await expect(checks).toContainText('On hand − available · 16');
+  await expect(checks).toContainText('RETURNS · CSV Line 4');
+  await expect(checks).toContainText('none available');
+  await expect(checks).toContainText('Negative availability');
+  await expect(checks).toContainText('9007199254740993');
+  await expect(checks).toContainText('Available exceeds on hand');
+});
+
+for (const [language, sample, show, committed, incoming, matched] of [
+  [
+    'en',
+    'Use sample inventory',
+    'Preview counts',
+    'Committed units',
+    'Incoming units',
+    'Counts match',
+  ],
+  ['zh-CN', '使用示例库存', '预览盘点数', '已分配数量', '在途数量', '数量相符'],
+  ['ko', '샘플 재고 사용', '실사 수량 미리보기', '배정 수량', '입고 예정 수량', '수량 일치'],
+  ['ja', 'サンプル在庫を使用', '棚卸数を確認', '引当済み', '入荷予定数', '数量一致'],
+]) {
+  test('inventory states stay scoped to one location in ' + language, async ({ page }) => {
+    await page.addInitScript((lang) => localStorage.setItem('tilltally.language', lang), language);
+    await page.goto('/#/exceptions');
+    const use = page.getByRole('button', { name: sample });
+    await use.press('Enter');
+    const panel = page.locator('section').filter({ has: use }).last();
+    const place = panel.locator('select');
+    await place.selectOption('Demo North');
+    await panel.locator('input[type=date]').fill('2026-06-14');
+    const preview = panel.getByRole('button', { name: show });
+    await preview.press('Enter');
+    await expect(panel).toContainText(committed + ' · 2');
+    await expect(panel).toContainText('5 + 2 + 1 = 8');
+    await expect(panel).toContainText(matched);
+    await expect(panel).toContainText(incoming + ' · 10');
+    await place.selectOption('Demo South');
+    await expect(panel).not.toContainText(incoming + ' · 10');
+    await preview.press('Enter');
+    await expect(panel).toContainText(incoming + ' · 0');
+    await expect(panel).toContainText('1 + 1 + 0 = 2');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    ).toBeTruthy();
+  });
+}
+
+test('unbalanced stock calls out the difference and a partial row never claims balance', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  const csv =
+    'SKU,Location,On hand (current),Available (not editable),Committed (not editable),Unavailable (not editable),Incoming (not editable)\nRETURNS,North,4,0,2,1,10\nSTOCK,North,28,12,14,,';
+  const input = panel.locator('input[type=file]');
+  const select = async (text: string) => {
+    await input.setInputFiles({
+      name: 'counts.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(text),
+    });
+    await panel.locator('select').selectOption('North');
+    await panel.locator('input[type=date]').fill('2026-06-14');
+    await panel.getByRole('button', { name: 'Preview counts' }).click();
+  };
+  await select(csv.replace('14,,', '14,,1.2'));
+  await expect(panel.getByRole('alert')).toContainText('Incoming (not editable) on CSV line 3');
+  await expect(panel.getByRole('table')).toHaveCount(0);
+  await select(csv);
+  await expect(panel).toContainText('On hand minus the three states is 1');
+  await expect(panel).toContainText('Include committed and unavailable');
+  await expect(panel).toContainText('Incoming units · Unknown');
+  await expect(panel).not.toContainText('Counts match');
+  await expect(page.getByText('8 matched weekly rows')).toBeVisible();
+});

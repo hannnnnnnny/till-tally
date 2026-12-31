@@ -22,6 +22,10 @@ function hasBareQuote(record: string, delimiter: string) {
 
 // Count physical lines consumed by the parser before removing empty records.
 export function weeklyPreview(input: string) {
+  return parseGuestCsv(input, 'weekly');
+}
+
+export function parseGuestCsv(input: string, kind: 'inventory' | 'weekly') {
   const text = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const headers: string[] = [];
   const dataRows: string[][] = [];
@@ -51,7 +55,14 @@ export function weeklyPreview(input: string) {
       if (!record.trim()) return;
       if (!headers.length) {
         if (!cells.some(Boolean))
-          throw new LocalizedError(() => t('Missing weekly CSV headers on line ') + start + '.');
+          throw new LocalizedError(
+            () =>
+              (kind === 'inventory'
+                ? t('Missing inventory CSV headers on line ')
+                : t('Missing weekly CSV headers on line ')) +
+              start +
+              '.',
+          );
         cells.forEach((cell, i) => headers.push(cell || 'Column ' + (i + 1)));
         return;
       }

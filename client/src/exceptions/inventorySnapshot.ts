@@ -1,6 +1,5 @@
-import { t, LocalizedError } from '../i18n';
-import { createCsvPreview } from '../imports/preview';
-import { checkPreview } from './importLimits';
+import { t, message, LocalizedError } from '../i18n';
+import { parseGuestCsv } from './weeklyCsv';
 import { catalog } from './weekly';
 
 const columns = ['SKU', 'Location', 'On hand (current)', 'Available (not editable)'] as const;
@@ -12,30 +11,49 @@ export function hasSnapshotHeaders(headers: string[]) {
   return columns.every((name) => uniqueColumn(headers, name) >= 0);
 }
 export async function readSnapshot(file: File) {
-  const csv = await createCsvPreview(file, { strictWidth: true });
-  checkPreview(csv);
-  const [sku, location, onHand, available] = columns.map((name) => {
+  const bytes = await file.arrayBuffer();
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw new LocalizedError(() => t('Invalid text encoding. Export the inventory CSV as UTF-8.'));
+  }
+  const csv = parseGuestCsv(text, 'inventory');
+  function column(name: string) {
     const index = uniqueColumn(csv.headers, name);
     if (index < 0)
       throw new LocalizedError(
         () => t('Expected exactly one ') + name + t(' column in the All states CSV.'),
       );
     return index;
-  });
+  }
+  const [sku, location, onHand, available] = columns.map(column);
+  function optional(name: string) {
+    return csv.headers.includes(name) ? column(name) : -1;
+  }
+  const incoming = optional('Incoming (not editable)');
+  const committed = optional('Committed (not editable)');
+  const unavailable = optional('Unavailable (not editable)');
   const locations = new Map<string, string>();
   const rows = csv.dataRows.map((cells, i) => {
     const place = cells[location];
-    if (!place) throw new LocalizedError(() => t('Missing location on row ') + (i + 2) + '.');
+    if (!place)
+      throw new LocalizedError(() => t('Missing location on row ') + csv.sourceLines[i] + '.');
     const key = place.toLowerCase();
     if (locations.has(key) && locations.get(key) !== place)
-      throw new LocalizedError(() => t('Ambiguous location spelling on row ') + (i + 2) + '.');
+      throw new LocalizedError(
+        () => t('Ambiguous location spelling on row ') + csv.sourceLines[i] + '.',
+      );
     locations.set(key, place);
     return {
-      line: i + 2,
+      line: csv.sourceLines[i],
       sku: cells[sku],
       location: place,
       onHand: cells[onHand],
       available: cells[available],
+      incoming: cells[incoming],
+      committed: cells[committed],
+      unavailable: cells[unavailable],
     };
   });
   return { locations: [...locations.values()], rows };
@@ -58,6 +76,17 @@ export function selectSnapshot(file: SnapshotFile, location: string, date: strin
       );
     return Number(raw);
   }
+  function optionalUnits(raw: string | undefined, column: string, line: number) {
+    if (!raw) return null;
+    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)))
+      throw new LocalizedError(() =>
+        message(
+          'Check {column} on CSV line {line}. Use a nonnegative whole number or leave blank.',
+          { column, line },
+        ),
+      );
+    return Number(raw);
+  }
   return file.rows
     .filter((r) => r.location === location)
     .map((r) => {
@@ -69,8 +98,19 @@ export function selectSnapshot(file: SnapshotFile, location: string, date: strin
       seen.add(r.sku);
       return {
         sku: r.sku,
+        incoming: optionalUnits(r.incoming, 'Incoming (not editable)', r.line),
+        committed: optionalUnits(r.committed, 'Committed (not editable)', r.line),
+        unavailable: optionalUnits(r.unavailable, 'Unavailable (not editable)', r.line),
+        line: r.line,
         onHand: units(r.onHand, t('on-hand'), r.line),
         available: units(r.available, t('available'), r.line),
       };
     });
+}
+
+type SnapshotCounts = ReturnType<typeof selectSnapshot>[number];
+export function stockBalance({ available, committed, unavailable, onHand }: SnapshotCounts) {
+  if (committed === null || unavailable === null) return null;
+  const sum = BigInt(available) + BigInt(committed) + BigInt(unavailable);
+  return { sum, difference: BigInt(onHand) - sum };
 }

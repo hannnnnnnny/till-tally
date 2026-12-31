@@ -3,6 +3,103 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Missing inventory CSV headers on line',
+    {
+      'zh-CN': '库存 CSV 缺少表头，行号',
+      ko: '재고 CSV 헤더 누락 · 행',
+      ja: '在庫CSVのヘッダーなし · 行',
+    },
+  ],
+  [
+    'Check open orders before reordering. This count cannot confirm all orders.',
+    {
+      'zh-CN': '补货前请核对未结订单。此数量无法确认所有订单。',
+      ko: '재주문 전에 미결 주문을 확인하세요. 이 수량으로 모든 주문을 확인할 수 없습니다.',
+      ja: '再発注前に未完了の注文を確認してください。この数量だけでは全注文を確認できません。',
+    },
+  ],
+  [
+    'Confirm the arrival date and receipt before counting these as available.',
+    {
+      'zh-CN': '先核实到货日期及收货情况，再计入可售数量。',
+      ko: '도착일과 입고 여부를 확인한 후 판매 가능 수량에 포함하세요.',
+      ja: '到着日と入荷を確認してから販売可能数に含めてください。',
+    },
+  ],
+  ['Incoming units', { 'zh-CN': '在途数量', ko: '입고 예정 수량', ja: '入荷予定数' }],
+  [
+    'Available + committed + unavailable',
+    {
+      'zh-CN': '可售 + 已分配 + 不可售',
+      ko: '판매 가능 + 배정 + 판매 불가',
+      ja: '販売可能 + 引当済み + 販売不可',
+    },
+  ],
+  [
+    'Include committed and unavailable counts to check the balance.',
+    {
+      'zh-CN': '请补充已分配及不可售数量以核对合计。',
+      ko: '배정 수량과 판매 불가 수량을 추가해 합계를 확인하세요.',
+      ja: '合計を確認するには引当済みと販売不可の数量が必要です。',
+    },
+  ],
+  [
+    'Check source counts. On hand minus the three states is {difference}.',
+    {
+      'zh-CN': '请核对来源数量。在手减去三项合计为 {difference}。',
+      ko: '원본 수량을 확인하세요. 보유 수량에서 세 상태의 합을 빼면 {difference}입니다.',
+      ja: '元の数量を確認してください。手持数から3項目の合計を引くと {difference} です。',
+    },
+  ],
+  ['Counts match', { 'zh-CN': '数量相符', ko: '수량 일치', ja: '数量一致' }],
+  [
+    'Check {column} on CSV line {line}. Use a nonnegative whole number or leave blank.',
+    {
+      'zh-CN': '请核对 CSV 第 {line} 行的 {column}。请填非负整数或留空。',
+      ko: 'CSV {line}행의 {column}을 확인하세요. 음이 아닌 정수를 입력하거나 비워 두세요.',
+      ja: 'CSVの{line}行目の{column}を確認してください。0以上の整数を入力するか空欄にしてください。',
+    },
+  ],
+  ['Unavailable units', { 'zh-CN': '不可售数量', ko: '판매 불가 수량', ja: '販売不可' }],
+  ['Committed units', { 'zh-CN': '已分配数量', ko: '배정 수량', ja: '引当済み' }],
+  [
+    'On hand − available',
+    { 'zh-CN': '在手 − 可售', ko: '보유 − 판매 가능', ja: '手持 − 販売可能' },
+  ],
+  [
+    'Available exceeds on hand. Verify both counts.',
+    {
+      'zh-CN': '可售数量超过在手数量。请核对两项计数。',
+      ko: '판매 가능 수량이 보유 수량보다 많습니다. 두 수량을 확인하세요.',
+      ja: '販売可能数が手持数を超えています。両方の数量を確認してください。',
+    },
+  ],
+  [
+    'Stock on hand but none available. Check reservations before promising pickup.',
+    {
+      'zh-CN': '有在手库存但无可售数量。承诺自提前请核对预留情况。',
+      ko: '보유 재고는 있지만 판매 가능 수량은 없습니다. 픽업을 약속하기 전에 예약을 확인하세요.',
+      ja: '手持在庫はありますが販売可能数はゼロです。受け取りを約束する前に取り置きを確認してください。',
+    },
+  ],
+  [
+    'Negative availability. Check allocations and the latest count.',
+    {
+      'zh-CN': '可售为负。请核对分配情况及最新盘点。',
+      ko: '판매 가능 수량이 음수입니다. 배정 내역과 최신 실사를 확인하세요.',
+      ja: '販売可能数がマイナスです。引当と最新の棚卸を確認してください。',
+    },
+  ],
+  ['Check before selling', { 'zh-CN': '销售前核对', ko: '판매 전 확인', ja: '販売前に確認' }],
+  [
+    'Invalid text encoding. Export the inventory CSV as UTF-8.',
+    {
+      'zh-CN': '文本编码无效。请以 UTF-8 导出库存 CSV。',
+      ko: '텍스트 인코딩이 잘못되었습니다. 재고 CSV를 UTF-8로 내보내세요.',
+      ja: '文字コードが無効です。在庫CSVをUTF-8で出力してください。',
+    },
+  ],
+  [
     'Row errors ({count}). Showing the first issue on each of {shown} rows.',
     {
       'zh-CN': '共 {count} 行有误。以下列出前 {shown} 行各自的首个问题。',
