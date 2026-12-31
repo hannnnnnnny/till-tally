@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { PickupBasket } from './PickupBasket';
+import type { Requests } from './basket';
 import { t, message } from '../i18n';
 import { LocationComparison } from './LocationComparison';
 import { stockBalance, type selectSnapshot, type SnapshotFile } from './inventorySnapshot';
@@ -22,9 +25,11 @@ export function StockChecks({
   location: string;
   date: string;
 }) {
+  const [requests, setRequests] = useState<Requests>({});
   return (
     <section aria-label={t('Check before selling')} className="space-y-2">
       <h3 className="font-semibold">{t('Check before selling')}</h3>
+      <PickupBasket file={file} date={date} requests={requests} setRequests={setRequests} />
       <ul className="space-y-2">
         {rows.map((row) => {
           const warning = availability(row);
@@ -72,7 +77,14 @@ export function StockChecks({
                   ? t('Confirm the arrival date and receipt before counting these as available.')
                   : t('Check open orders before reordering. This count cannot confirm all orders.')}
               </p>
-              <LocationComparison file={file} location={location} date={date} sku={row.sku} />
+              <LocationComparison
+                request={requests[row.sku] ?? ''}
+                setRequest={(value) => setRequests({ ...requests, [row.sku]: value })}
+                file={file}
+                location={location}
+                date={date}
+                sku={row.sku}
+              />
             </li>
           );
         })}

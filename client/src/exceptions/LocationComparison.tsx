@@ -7,11 +7,18 @@ import type { SnapshotFile } from './inventorySnapshot';
 function negative(row: ReturnType<typeof compareLocations>[number]) {
   return row.kind === 'count' && (row.counts.available < 0 || row.counts.onHand < 0);
 }
-type Props = { file: SnapshotFile; date: string; location: string; sku: string };
-export function LocationComparison({ file, date, location, sku }: Props) {
+type Props = {
+  file: SnapshotFile;
+  date: string;
+  location: string;
+  sku: string;
+  request: string;
+  setRequest: (text: string) => void;
+};
+export function LocationComparison({ file, date, location, sku, request, setRequest }: Props) {
   const resultId = useId();
   const [expanded, setExpanded] = useState(false);
-  const [request, setRequest] = useState('');
+
   const rows = useMemo(() => {
     const rows = expanded ? compareLocations(file, date, sku) : [];
     rows.sort((a, b) => Number(negative(b)) - Number(negative(a)));
