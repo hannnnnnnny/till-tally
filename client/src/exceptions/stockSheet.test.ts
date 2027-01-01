@@ -26,3 +26,19 @@ test('viewed stock sheet includes normal SKUs and signed net shipments without b
     [-2n, -2001n, 3003n, 3],
   );
 });
+test('dated zero, mismatched dates and unmeasured cover stay distinct', () => {
+  const states = (rows: typeof start) =>
+    Object.fromEntries(stockSheet(assess(rows))!.lines.map((l) => [l.sku, l.status]));
+  assert.deepEqual(states(start), {
+    STOCK: 'below_lead',
+    RETURNS: 'counted',
+    UNKNOWN: 'unknown_cover',
+    CONTROL: 'counted',
+  });
+  assert.deepEqual(states(partial), {
+    STOCK: 'zero',
+    RETURNS: 'other_date',
+    UNKNOWN: 'missing_count',
+  });
+  assert.equal(states([{ ...partial[0], snapshot: null }]).STOCK, 'undated');
+});

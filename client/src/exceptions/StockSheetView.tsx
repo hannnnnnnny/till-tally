@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { usd } from './briefText';
 import type { ProductAssessment } from './rules';
-import { stockSheet } from './stockSheet';
+import { stockSheet, stockNotes } from './stockSheet';
 
 export function StockSheet({ assessments }: { assessments: ProductAssessment[] }) {
   const sheet = stockSheet(assessments);
@@ -28,6 +28,13 @@ export function StockSheet({ assessments }: { assessments: ProductAssessment[] }
         {sheet.lines.map((item) => (
           <section key={item.sku} className="rounded-lg border p-3">
             <h3 className="font-bold">{item.sku}</h3>
+            <p
+              className={
+                item.status === 'counted' ? 'text-slate-600' : 'font-semibold text-amber-900'
+              }
+            >
+              {t(stockNotes[item.status])}
+            </p>
             <dl className="my-2 grid grid-cols-2 gap-1 break-words tabular-nums">
               {[
                 ['Units shipped', item.shipped],

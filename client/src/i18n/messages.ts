@@ -2,6 +2,44 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  ['Week-end count', { 'zh-CN': '周末盘点数', ko: '주 종료일 재고', ja: '週末在庫数' }],
+  [
+    'Dated count · cover unknown',
+    {
+      'zh-CN': '已有当日盘点，覆盖天数与交期无法比较',
+      ko: '기준일 수량 있음 · 조달 기간과 비교 불가',
+      ja: '当日の在庫数あり・調達期間との比較不可',
+    },
+  ],
+  [
+    'Cover below lead time · check delivery',
+    {
+      'zh-CN': '库存覆盖短于交期，请核对到货',
+      ko: '재고 소진이 입고보다 빠름 · 배송 확인',
+      ja: '在庫日数が調達期間未満・入荷を確認',
+    },
+  ],
+  [
+    'Zero on hand · check inbound',
+    {
+      'zh-CN': '在手为零，请核对入库',
+      ko: '보유 재고 0 · 입고 확인',
+      ja: '手持在庫ゼロ・入荷を確認',
+    },
+  ],
+  [
+    'Count from another date',
+    {
+      'zh-CN': '非当周截止日盘点',
+      ko: '주 종료일과 다른 날짜의 수량',
+      ja: '週末日とは別の日の在庫数',
+    },
+  ],
+  ['Verify count date', { 'zh-CN': '核对盘点日期', ko: '재고 조사일 확인', ja: '棚卸日を確認' }],
+  [
+    'Verify missing count',
+    { 'zh-CN': '补核库存数量', ko: '누락된 수량 확인', ja: '未入力の在庫数を確認' },
+  ],
   ['No row this week', { 'zh-CN': '本周缺行', ko: '이번 주 행 없음', ja: '今週の行なし' }],
   ['Sales before refunds', { 'zh-CN': '退款前销售额', ko: '환불 전 매출액', ja: '返金前売上高' }],
   ['On-hand count', { 'zh-CN': '在手库存', ko: '보유 재고', ja: '手持在庫数' }],
