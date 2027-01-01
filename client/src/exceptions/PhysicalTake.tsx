@@ -1,3 +1,5 @@
+import { downloadCsv } from './downloadCsv';
+import { physicalCsv } from './physicalCsv';
 import { useState } from 'react';
 import { t } from '../i18n';
 import { physicalReview, type CountRoster } from './physical';
@@ -13,7 +15,8 @@ export function PhysicalTake({
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [selection, setSelection] = useState<string[] | null>(null);
-  const { items, outstanding, differences } = physicalReview(rows, values);
+  const review = physicalReview(rows, values);
+  const { items, outstanding, differences } = review;
   return (
     <details className="rounded-lg border p-3 text-sm">
       <summary className="cursor-pointer font-semibold">
@@ -100,6 +103,20 @@ export function PhysicalTake({
             </div>
           );
         })}
+      <button
+        type="button"
+        className="rounded border border-slate-400 p-2 font-semibold"
+        onClick={() =>
+          downloadCsv(physicalCsv(review, location, date), 'physical-' + date + '.csv')
+        }
+      >
+        {t('Download all count rows')}
+      </button>
+      <p className="text-xs">
+        {t(
+          'Includes hidden rows. Blank quantities are unconfirmed. This file does not update inventory.',
+        )}
+      </p>
     </details>
   );
 }

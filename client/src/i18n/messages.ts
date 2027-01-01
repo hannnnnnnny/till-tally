@@ -3,6 +3,18 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Includes hidden rows. Blank quantities are unconfirmed. This file does not update inventory.',
+    {
+      'zh-CN': '包含筛选隐藏的行。空白数量未经确认。此文件不会更新库存。',
+      ko: '숨긴 행도 포함합니다. 빈 수량은 미확인 상태입니다. 이 파일은 재고를 변경하지 않습니다.',
+      ja: '非表示の行も含みます。空欄の数量は未確認です。在庫は更新されません。',
+    },
+  ],
+  [
+    'Download all count rows',
+    { 'zh-CN': '下载全部盘点行', ko: '전체 실사 행 다운로드', ja: 'すべての棚卸行をダウンロード' },
+  ],
+  [
     'Recheck counts and intervening stock movements before adjusting records.',
     {
       'zh-CN': '调整前请复盘并核实期间的库存变动。',
