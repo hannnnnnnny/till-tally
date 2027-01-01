@@ -1,0 +1,7 @@
+event_ref,date_utc,sku,location,reason,on_hand_change,unit_cost_usd
+EX-01,2026-06-08,STOCK,Demo South,damaged,-2,2.01
+EX-02,2026-06-14,RETURNS,Demo South,damaged,-1,2.01
+EX-03,2026-06-14,STOCK,Demo North,damaged,-1,
+EX-04,2026-06-13,CONTROL,Demo South,donation,-1,0
+EX-05,2026-06-12,UNKNOWN,Demo North,promotion,-2,1.50
+EX-06,2026-06-07,CONTROL,Demo South,damaged,-10,1.99
