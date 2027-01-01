@@ -1,3 +1,4 @@
+import { AvailablePreview } from './AvailablePreview';
 import { LanguagePicker } from '../i18n/LanguagePicker';
 import { currentLanguage, useLanguage, t, errorText, LocalizedError } from '../i18n';
 import { NextSample } from './NextSample';
@@ -99,6 +100,7 @@ export function WeeklyDemo() {
     else if (notice) feedback.current?.focus();
   }, [notice, replacement]);
   const weeklyInput = useRef<HTMLInputElement>(null);
+  const availableHandoff = useRef<((csv: WeeklyPreview) => void) | null>(null);
   const inventoryHandoff = useRef<((csv: WeeklyPreview) => void) | null>(null);
   const isStockFile =
     preview &&
@@ -515,7 +517,12 @@ export function WeeklyDemo() {
             </button>
           )}
         </section>
-        <InventorySnapshotPreview key={resetCount} handoff={inventoryHandoff} />
+        <InventorySnapshotPreview
+          openAvailable={(csv) => availableHandoff.current?.(csv)}
+          key={resetCount}
+          handoff={inventoryHandoff}
+        />
+        <AvailablePreview handoff={availableHandoff} key={'available-' + resetCount} />
         <footer className="flex flex-wrap-reverse items-center justify-between gap-2 text-sm text-slate-600">
           <p>
             {t(

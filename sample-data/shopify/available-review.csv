@@ -1,0 +1,5 @@
+Handle,Title,SKU,Demo North,Demo South
+cup,Sample cup,STOCK,Not stocked,0
+book,Sample book,RETURNS,,-1
+jar,Sample jar,CONTROL,3,4
+lamp,Sample lamp,UNKNOWN,1,0

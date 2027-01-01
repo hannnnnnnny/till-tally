@@ -1,3 +1,4 @@
+import { hasAvailableColumns } from './available';
 import { PhysicalTake } from './PhysicalTake';
 import { StockChecks } from './StockChecks';
 import { t, errorText } from '../i18n';
@@ -7,16 +8,19 @@ import { checkUpload } from './importLimits';
 import type { WeeklyPreview } from './weeklyCsv';
 import {
   snapshotFromCsv,
-  readSnapshot,
+  readInventoryCsv,
   selectSnapshot,
   type SnapshotFile,
 } from './inventorySnapshot';
 
 export function InventorySnapshotPreview({
   handoff,
+  openAvailable,
 }: {
+  openAvailable: (csv: WeeklyPreview) => void;
   handoff: Ref<(csv: WeeklyPreview) => void>;
 }) {
+  const [alternative, setAlternative] = useState<WeeklyPreview | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const locationRef = useRef<HTMLSelectElement>(null);
   const focusHandoff = useRef(false);
@@ -30,6 +34,7 @@ export function InventorySnapshotPreview({
   function clearPreview() {
     request.current++;
     focusHandoff.current = false;
+    setAlternative(null);
     setRows(null);
     setFile(null);
     setLocation('');
@@ -55,7 +60,10 @@ export function InventorySnapshotPreview({
     const id = request.current;
     try {
       attempts.current = checkUpload(input, attempts.current);
-      const data = await readSnapshot(input);
+      const csv = await readInventoryCsv(input);
+      if (id !== request.current) return;
+      if (hasAvailableColumns(csv.headers)) setAlternative(csv);
+      const data = snapshotFromCsv(csv);
       if (id === request.current) setFile(data);
     } catch (e) {
       if (id === request.current) setError({ cause: e, fallback: 'Unable to read CSV.' });
@@ -147,6 +155,19 @@ export function InventorySnapshotPreview({
         </>
       )}
       {error && <p role="alert">{errorText(error.cause, error.fallback)}</p>}
+      {alternative && (
+        <button
+          type="button"
+          className="underline"
+          onClick={() => {
+            openAvailable(alternative);
+            setAlternative(null);
+            setError(null);
+          }}
+        >
+          {t('Open this file in Available by location')}
+        </button>
+      )}
       {rows && file && (
         <>
           <table className="w-full table-fixed break-words text-left">
