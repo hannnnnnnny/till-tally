@@ -113,3 +113,9 @@ Start a fresh guest session and import [the June 21 growth scenario](../sample-d
 - When a brief shortcut moves focus to an exception, press Escape on that row or Tab to **Back to weekly brief**. Either action closes the evidence and restores focus.
 
 For a failed upload, export a UTF-8 CSV and check that the USD amounts have at most two decimals. Values that would change by a cent during calculation or display are rejected before any rows are saved.
+
+### Stock sheet for the selected week
+
+In Exceptions, expand **Weekly stock sheet**. June 14 has 108 net units shipped and USD 1,080.00 net sales. Download stock CSV to keep the four SKU rows without copying a report through a text editor. Print stock sheet to print just the dated sheet. Close it to print the ordinary page. Check A4 print preview with default margins and browser headers off.
+
+Apply [the partial weekly sample](../sample-data/weekly-review/stock-sheet.csv) via the weekly CSV picker. Open June 21. Check the older count on RETURNS, −2 units and −$20.01, zero stock on STOCK, missing quantity on UNKNOWN and missing CONTROL. The exported file uses stable English headers and machine-readable statuses. Empty counts stay empty. The missing SKU list repeats on each reported row. Source lines are scoped to their input file. The CSV is a report, not an inventory adjustment or a weekly import template. Choose June 14 again and confirm historical wording and the original four rows. Neither the location preview nor its requested quantities enter the weekly sheet.

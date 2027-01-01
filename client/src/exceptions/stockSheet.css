@@ -1,4 +1,7 @@
 @media print {
+  .weekly-demo:has(.stock-sheet[open]) {
+    min-height: 0;
+  }
   body:has(.stock-sheet[open]) header,
   main:has(> .stock-sheet[open]) > :not(.stock-sheet),
   .stock-sheet .sheet-tools {
