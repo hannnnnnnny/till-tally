@@ -111,8 +111,16 @@ for (const [language, sample, show, committed, incoming, matched] of [
       ja: '拠点別に比較',
     }[language];
     await panel.getByText(comparison + ' · STOCK').press('Enter');
-    await expect(panel.locator('details')).toContainText('Demo South');
-    await expect(panel.locator('details')).toContainText('· 10 /');
+    await expect(
+      panel
+        .locator('details')
+        .filter({ has: page.getByText(comparison + ' · STOCK', { exact: true }) }),
+    ).toContainText('Demo South');
+    await expect(
+      panel
+        .locator('details')
+        .filter({ has: page.getByText(comparison + ' · STOCK', { exact: true }) }),
+    ).toContainText('· 10 /');
     await place.selectOption('Demo South');
     await expect(panel).not.toContainText(incoming + ' · 10');
     await preview.press('Enter');
@@ -164,7 +172,9 @@ test('compare the same SKU without losing the selected table or carrying it into
   await date.fill('2026-06-14');
   await panel.getByRole('button', { name: 'Preview counts' }).press('Enter');
   await panel.getByText('Compare locations · STOCK').press('Enter');
-  const details = panel.locator('details');
+  const details = panel
+    .locator('details')
+    .filter({ has: page.getByText('Compare locations · STOCK', { exact: true }) });
   await expect(details).toContainText('Demo South');
   await expect(details).toContainText('Reported totals for 2 locations in this file');
   await expect(details).toContainText('On hand (current) · 10 / Available to sell · 6');

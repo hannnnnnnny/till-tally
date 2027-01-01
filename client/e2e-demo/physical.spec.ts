@@ -60,3 +60,21 @@ test('find uncounted items and recount differences at one location, keeping the 
   await expect(returns).toHaveCount(0);
   await expect(page.getByText('8 matched weekly rows')).toBeVisible();
 });
+
+test('a count belongs to the exact location value even when the label contains two spaces', async ({
+  page,
+}) => {
+  await page.goto('/#/exceptions');
+  const panel = page.getByRole('region', { name: 'Shopify inventory preview' });
+  const input = panel.locator('input[type=file]');
+  const csv = 'SKU,Location,On hand (current),Available (not editable)\nSTOCK,Demo  North,9,9';
+  const upload = (data: string) =>
+    input.setInputFiles({ name: 'same.csv', mimeType: 'text/csv', buffer: Buffer.from(data) });
+  await upload(csv + '\nSTOCK,Demo North,1,1');
+  await expect(panel.getByRole('alert')).toContainText('Ambiguous location spelling on row 3');
+  await upload(csv);
+  await panel.getByLabel('Inventory location').selectOption({ value: 'Demo  North' });
+  await panel.getByLabel('Stock-count date').fill('2026-06-14');
+  await panel.getByRole('button', { name: 'Preview counts' }).click();
+  await expect(panel.getByRole('table').getByRole('cell')).toHaveText(['9', '9']);
+});
