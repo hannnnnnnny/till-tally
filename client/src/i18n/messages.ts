@@ -3,6 +3,42 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'No matching cells in this selection.',
+    {
+      'zh-CN': '当前选择中没有符合条件的单元格。',
+      ko: '선택 범위에 일치하는 셀이 없습니다.',
+      ja: '選択範囲に該当するセルはありません。',
+    },
+  ],
+  [
+    'Check missing or invalid cells and reconcile negative quantities against location records.',
+    {
+      'zh-CN': '请补核空白或无效值，并对照地点记录检查负数。',
+      ko: '누락되거나 잘못된 셀을 확인하고 음수를 지점 기록과 대조하세요.',
+      ja: '空欄や無効な値を確認し、負数は拠点の記録と照合してください。',
+    },
+  ],
+  [
+    'Verify the location assignment in the source. Zero is a quantity, not an assignment status.',
+    {
+      'zh-CN': '请核对来源中的地点分配。零是数量，不能据此判断是否在该地点备货。',
+      ko: '원본의 지점 할당을 확인하세요. 수량이 0이어도 지점 할당 여부는 알 수 없습니다.',
+      ja: '元データで拠点の割り当てを確認してください。数量がゼロでも取扱いの有無は判断できません。',
+    },
+  ],
+  [
+    'Missing, invalid or negative',
+    { 'zh-CN': '空白、无效或负数', ko: '누락, 오류 또는 음수', ja: '空欄・無効・負数' },
+  ],
+  [
+    'All selected cells',
+    { 'zh-CN': '全部所选单元格', ko: '선택한 모든 셀', ja: '選択したすべてのセル' },
+  ],
+  [
+    'Review availability',
+    { 'zh-CN': '筛选可售状态', ko: '판매 가능 상태 필터', ja: '販売可能状態の絞り込み' },
+  ],
+  [
     'No total. Check every selected location.',
     {
       'zh-CN': '无法合计。请核对各所选地点。',

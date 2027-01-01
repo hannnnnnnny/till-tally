@@ -7,6 +7,7 @@ import sample from '../../../sample-data/shopify/inventory-available.csv?raw';
 
 export function AvailablePreview() {
   const [source, setSource] = useState<AvailableFile | null>(null);
+  const [filter, setFilter] = useState<'all' | 'unassigned' | 'problem'>('all');
   const [places, setPlaces] = useState<string[]>([]);
   const [date, setDate] = useState('');
   const [error, setError] = useState<unknown>(null);
@@ -14,6 +15,7 @@ export function AvailablePreview() {
   const attempts = useRef<number[]>([]),
     request = useRef(0);
   function clear() {
+    setFilter('all');
     setResult(null);
     setError(null);
   }
@@ -40,6 +42,16 @@ export function AvailablePreview() {
       setError(e);
     }
   }
+  const visible = (result ?? []).flatMap((row) => {
+    const sites = row.sites.filter(
+      (site) =>
+        filter === 'all' ||
+        (filter === 'unassigned'
+          ? site.kind === 'unassigned'
+          : site.kind === 'missing' || site.kind === 'invalid' || site.kind === 'negative'),
+    );
+    return sites.length ? [{ ...row, sites }] : [];
+  });
   return (
     <details className="rounded-xl border bg-white p-4 text-sm">
       <summary className="cursor-pointer text-base font-semibold">
@@ -120,7 +132,34 @@ export function AvailablePreview() {
           <p className="font-semibold">
             {t('Selected locations only')} · {date}
           </p>
-          {result.map((row) => (
+          <label className="my-3 block">
+            {t('Review availability')}
+            <select
+              className="block max-w-full border p-2"
+              value={filter}
+              onChange={(e) => setFilter(e.currentTarget.value as typeof filter)}
+            >
+              <option value="all">{t('All selected cells')}</option>
+              <option value="unassigned">{t('Not stocked')}</option>
+              <option value="problem">{t('Missing, invalid or negative')}</option>
+            </select>
+          </label>
+          {filter === 'unassigned' && (
+            <p>
+              {t(
+                'Verify the location assignment in the source. Zero is a quantity, not an assignment status.',
+              )}
+            </p>
+          )}
+          {filter === 'problem' && (
+            <p>
+              {t(
+                'Check missing or invalid cells and reconcile negative quantities against location records.',
+              )}
+            </p>
+          )}
+          {!visible.length && <p>{t('No matching cells in this selection.')}</p>}
+          {visible.map((row) => (
             <section key={row.sku} className="mt-3 border-t pt-2">
               <h3 className="font-semibold">
                 {row.sku} · CSV {t('Line')} {row.line}
@@ -139,11 +178,13 @@ export function AvailablePreview() {
                         : t('Invalid quantity · check the source'))}
                 </p>
               ))}
-              <p>
-                {row.total === null
-                  ? t('No total. Check every selected location.')
-                  : t('Available to sell') + ' · ' + String(row.total)}
-              </p>
+              {filter === 'all' && (
+                <p>
+                  {row.total === null
+                    ? t('No total. Check every selected location.')
+                    : t('Available to sell') + ' · ' + String(row.total)}
+                </p>
+              )}
             </section>
           ))}
         </div>
