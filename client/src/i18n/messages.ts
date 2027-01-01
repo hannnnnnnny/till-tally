@@ -3,6 +3,22 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'This list stays fixed while you type. Select a filter again to refresh.',
+    {
+      'zh-CN': '输入时列表保持不变，重新选择筛选条件可刷新。',
+      ko: '입력 중 목록은 고정됩니다. 필터를 다시 선택해 갱신하세요.',
+      ja: '入力中は一覧が固定されます。絞り込みを選び直すと更新されます。',
+    },
+  ],
+  [
+    'Show all count rows',
+    { 'zh-CN': '查看所有盘点行', ko: '전체 실사 행 보기', ja: 'すべての棚卸行を表示' },
+  ],
+  [
+    'Show items to count',
+    { 'zh-CN': '查看待盘商品', ko: '실사할 품목 보기', ja: '未確認の商品を表示' },
+  ],
+  [
     'Still to count or correct',
     { 'zh-CN': '待盘或待更正', ko: '실사 또는 수정 필요', ja: '未確認または要修正' },
   ],

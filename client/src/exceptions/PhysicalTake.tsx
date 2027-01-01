@@ -12,6 +12,7 @@ export function PhysicalTake({
   date: string;
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
+  const [selection, setSelection] = useState<string[] | null>(null);
   const { items, outstanding } = physicalReview(rows, values);
   return (
     <details className="rounded-lg border p-3 text-sm">
@@ -26,42 +27,61 @@ export function PhysicalTake({
       <p role="status" className="font-semibold">
         {t('Still to count or correct')} · {outstanding.length} / {items.length}
       </p>
-      {items.map((item) => {
-        const id = 'physical-' + item.sku;
-        return (
-          <div key={item.sku} className="my-3 border-t pt-2">
-            <label className="block font-medium" htmlFor={id}>
-              {item.sku} · {t('Physical quantity')}
-            </label>
-            <p className="text-xs">
-              {t('On hand (current)')} {item.onHand} · CSV {t('Line')} {item.line}
-            </p>
-            <input
-              className="my-2 w-full max-w-xs rounded border border-slate-400 p-2"
-              id={id}
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={item.input}
-              aria-invalid={item.invalid}
-              aria-describedby={id + '-result'}
-              onChange={(e) => setValues({ ...values, [item.sku]: e.target.value })}
-            />
-            <div
-              id={id + '-result'}
-              className={item.quantity === null ? 'font-medium text-amber-900' : ''}
-            >
-              {item.invalid
-                ? t('Enter a whole number of zero or more. Leave blank if not counted.')
-                : item.quantity === null
-                  ? t('Not counted')
-                  : item.quantity === 0
-                    ? t('Counted zero')
-                    : t('Count entered')}
+      <div className="my-2 flex flex-wrap gap-2">
+        <button
+          className="rounded border p-2"
+          type="button"
+          onClick={() => setSelection(outstanding.map((x) => x.sku))}
+        >
+          {t('Show items to count')} ({outstanding.length})
+        </button>
+        <button className="rounded border p-2" type="button" onClick={() => setSelection(null)}>
+          {t('Show all count rows')}
+        </button>
+      </div>
+      {selection && (
+        <p className="text-xs">
+          {t('This list stays fixed while you type. Select a filter again to refresh.')}
+        </p>
+      )}
+      {items
+        .filter((item) => !selection || selection.includes(item.sku))
+        .map((item) => {
+          const id = 'physical-' + item.sku;
+          return (
+            <div key={item.sku} className="my-3 border-t pt-2">
+              <label className="block font-medium" htmlFor={id}>
+                {item.sku} · {t('Physical quantity')}
+              </label>
+              <p className="text-xs">
+                {t('On hand (current)')} {item.onHand} · CSV {t('Line')} {item.line}
+              </p>
+              <input
+                className="my-2 w-full max-w-xs rounded border border-slate-400 p-2"
+                id={id}
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                value={item.input}
+                aria-invalid={item.invalid}
+                aria-describedby={id + '-result'}
+                onChange={(e) => setValues({ ...values, [item.sku]: e.target.value })}
+              />
+              <div
+                id={id + '-result'}
+                className={item.quantity === null ? 'font-medium text-amber-900' : ''}
+              >
+                {item.invalid
+                  ? t('Enter a whole number of zero or more. Leave blank if not counted.')
+                  : item.quantity === null
+                    ? t('Not counted')
+                    : item.quantity === 0
+                      ? t('Counted zero')
+                      : t('Count entered')}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
     </details>
   );
 }
