@@ -3,6 +3,32 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Still to count or correct',
+    { 'zh-CN': '待盘或待更正', ko: '실사 또는 수정 필요', ja: '未確認または要修正' },
+  ],
+  [
+    'Enter a whole number of zero or more. Leave blank if not counted.',
+    {
+      'zh-CN': '请填写非负整数，未盘点请留空。',
+      ko: '0 이상의 정수를 입력하세요. 실사 전이면 비워 두세요.',
+      ja: '0以上の整数を入力してください。未棚卸なら空欄にしてください。',
+    },
+  ],
+  ['Count entered', { 'zh-CN': '已录入实盘数', ko: '실사 수량 입력됨', ja: '棚卸数入力済み' }],
+  ['Counted zero', { 'zh-CN': '实盘为零', ko: '실사 수량 0', ja: '棚卸数ゼロ' }],
+  ['Not counted', { 'zh-CN': '尚未盘点', ko: '미실사', ja: '未棚卸' }],
+  ['Physical quantity', { 'zh-CN': '实盘数量', ko: '실사 수량', ja: '実棚数' }],
+  [
+    'Only exported rows at this location. Leave uncounted items blank. Enter 0 only after checking. Changing the date, location or file clears these entries. Recorded inventory stays unchanged.',
+    {
+      'zh-CN':
+        '只核对此地点的导出行。未盘点请留空，确认无货后才填 0。更改日期、地点或文件会清空输入，不会修改库存记录。',
+      ko: '이 지점의 내보낸 행만 확인합니다. 미실사 항목은 비워 두고 확인 후에만 0을 입력하세요. 날짜, 지점 또는 파일 변경 시 입력이 지워집니다. 기록된 재고는 바뀌지 않습니다.',
+      ja: 'この拠点の出力行のみ対象です。未確認は空欄のまま、確認後にのみ0を入力してください。日付・拠点・ファイルを変えると入力が消えます。記録済み在庫は変更しません。',
+    },
+  ],
+  ['Physical stock take', { 'zh-CN': '实物盘点', ko: '재고 실사 대조', ja: '実地棚卸の照合' }],
+  [
     'Estimated cover was below lead time · review deliveries',
     {
       'zh-CN': '当时预计库存覆盖天数短于交期，复核到货记录',

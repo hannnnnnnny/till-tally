@@ -1,0 +1,67 @@
+import { useState } from 'react';
+import { t } from '../i18n';
+import { physicalReview, type CountRoster } from './physical';
+
+export function PhysicalTake({
+  rows,
+  location,
+  date,
+}: {
+  rows: CountRoster;
+  location: string;
+  date: string;
+}) {
+  const [values, setValues] = useState<Record<string, string>>({});
+  const { items, outstanding } = physicalReview(rows, values);
+  return (
+    <details className="rounded-lg border p-3 text-sm">
+      <summary className="cursor-pointer font-semibold">
+        {t('Physical stock take')} · {location} · {date}
+      </summary>
+      <p className="my-2">
+        {t(
+          'Only exported rows at this location. Leave uncounted items blank. Enter 0 only after checking. Changing the date, location or file clears these entries. Recorded inventory stays unchanged.',
+        )}
+      </p>
+      <p role="status" className="font-semibold">
+        {t('Still to count or correct')} · {outstanding.length} / {items.length}
+      </p>
+      {items.map((item) => {
+        const id = 'physical-' + item.sku;
+        return (
+          <div key={item.sku} className="my-3 border-t pt-2">
+            <label className="block font-medium" htmlFor={id}>
+              {item.sku} · {t('Physical quantity')}
+            </label>
+            <p className="text-xs">
+              {t('On hand (current)')} {item.onHand} · CSV {t('Line')} {item.line}
+            </p>
+            <input
+              className="my-2 w-full max-w-xs rounded border border-slate-400 p-2"
+              id={id}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={item.input}
+              aria-invalid={item.invalid}
+              aria-describedby={id + '-result'}
+              onChange={(e) => setValues({ ...values, [item.sku]: e.target.value })}
+            />
+            <div
+              id={id + '-result'}
+              className={item.quantity === null ? 'font-medium text-amber-900' : ''}
+            >
+              {item.invalid
+                ? t('Enter a whole number of zero or more. Leave blank if not counted.')
+                : item.quantity === null
+                  ? t('Not counted')
+                  : item.quantity === 0
+                    ? t('Counted zero')
+                    : t('Count entered')}
+            </div>
+          </div>
+        );
+      })}
+    </details>
+  );
+}
