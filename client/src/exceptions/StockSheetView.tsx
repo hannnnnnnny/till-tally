@@ -1,3 +1,4 @@
+import { downloadSheet } from './stockSheetCsv';
 import { t } from '../i18n';
 import { usd } from './briefText';
 import type { ProductAssessment } from './rules';
@@ -11,6 +12,15 @@ export function StockSheet({ assessments }: { assessments: ProductAssessment[] }
       <summary className="cursor-pointer font-semibold">
         {t('Weekly stock sheet')} · {sheet.week}
       </summary>
+      <div className="sheet-tools my-3 flex flex-wrap gap-2">
+        <button
+          className="rounded-lg border border-slate-400 p-2 font-semibold"
+          type="button"
+          onClick={() => downloadSheet(sheet)}
+        >
+          {t('Download stock CSV')}
+        </button>
+      </div>
       <p className="my-2">
         {t(
           'Reported SKUs only. Net units are shipments less returns. Net sales are sales less refunds (USD).',

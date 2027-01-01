@@ -2,6 +2,10 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  [
+    'Download stock CSV',
+    { 'zh-CN': '下载库存 CSV', ko: '재고 CSV 다운로드', ja: '在庫CSVをダウンロード' },
+  ],
   ['Week-end count', { 'zh-CN': '周末盘点数', ko: '주 종료일 재고', ja: '週末在庫数' }],
   [
     'Dated count · cover unknown',

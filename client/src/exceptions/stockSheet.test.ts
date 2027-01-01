@@ -1,3 +1,4 @@
+import { stockSheetCsv } from './stockSheetCsv';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -41,4 +42,18 @@ test('dated zero, mismatched dates and unmeasured cover stay distinct', () => {
     UNKNOWN: 'missing_count',
   });
   assert.equal(states([{ ...partial[0], snapshot: null }]).STOCK, 'undated');
+});
+test('spreadsheet rows preserve cents, physical lines, missing coverage and empty quantities', () => {
+  const csv = stockSheetCsv(stockSheet(assess(partial))!).split('\r\n');
+  assert.equal(csv.length, 5);
+  assert.ok(
+    csv.includes(
+      'RETURNS,2026-06-21,1,3,-2,4,2026-06-19,other_date,10.02,30.03,-20.01,Session import,3,CONTROL',
+    ),
+  );
+  assert.ok(
+    csv.includes(
+      'UNKNOWN,2026-06-21,0,0,0,,,missing_count,0.00,0.00,0.00,Session import,4,CONTROL',
+    ),
+  );
 });
