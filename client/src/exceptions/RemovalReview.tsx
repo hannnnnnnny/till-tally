@@ -1,3 +1,5 @@
+import { downloadCsv } from './downloadCsv';
+import { removalCsv } from './removals';
 import { readInventoryText } from './inventorySnapshot';
 import { useState, useRef } from 'react';
 import { t, errorText } from '../i18n';
@@ -117,6 +119,17 @@ export function RemovalReview({ week }: { week: string }) {
               t('No matching records. Check the week, filters and file coverage.')
             )}
           </div>
+          {review.selected.length > 0 && (
+            <button
+              type="button"
+              className="my-3 rounded border p-2"
+              onClick={() =>
+                downloadCsv(removalCsv(review.selected, week), 'removals-' + week + '.csv')
+              }
+            >
+              {t('Download filtered removals')}
+            </button>
+          )}
           <ul>
             {review.selected.map((x) => (
               <li key={x.ref} className="mt-2 border-t pt-2">

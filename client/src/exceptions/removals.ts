@@ -1,3 +1,4 @@
+import { decimal } from './stockSheetCsv';
 import { LocalizedError, t } from '../i18n';
 import { catalog } from './weekly';
 import { parseGuestCsv } from './weeklyCsv';
@@ -82,4 +83,24 @@ export function reviewRemovals(rows: Removal[], end: string, location = '', reas
     units: selected.reduce((total, x) => total + x.units, 0n),
     scope: inWeek.length,
   };
+}
+export function removalCsv(rows: Removal[], week: string) {
+  return [
+    'week_end,event_ref,date_utc,sku,location,reason,on_hand_change,unit_cost_usd,cost_usd,source_line',
+    ...rows.map((x) =>
+      [
+        week,
+        x.ref,
+        x.date,
+        x.sku,
+        x.location,
+        x.reason,
+        -x.units,
+        x.unit === null ? '' : decimal(x.unit),
+        x.unit === null ? '' : decimal(x.units * x.unit),
+        x.line,
+      ].join(','),
+    ),
+    '',
+  ].join('\r\n');
 }

@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Download filtered removals',
+    {
+      'zh-CN': '下载筛选后的出库记录',
+      ko: '필터링된 출고 다운로드',
+      ja: '絞り込んだ出庫をダウンロード',
+    },
+  ],
+  [
     'Only the selected records are included. Check the event costs before booking any loss.',
     {
       'zh-CN': '仅统计所选记录。确认损失前请核对每笔成本。',
