@@ -3,6 +3,158 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Download filtered removals',
+    {
+      'zh-CN': '下载筛选后的出库记录',
+      ko: '필터링된 출고 다운로드',
+      ja: '絞り込んだ出庫をダウンロード',
+    },
+  ],
+  [
+    'Only the selected records are included. Check the event costs before booking any loss.',
+    {
+      'zh-CN': '仅统计所选记录。确认损失前请核对每笔成本。',
+      ko: '선택한 기록만 포함합니다. 손실을 기록하기 전에 각 원가를 확인하세요.',
+      ja: '選択した記録のみが対象です。損失計上前に各原価を確認してください。',
+    },
+  ],
+  [
+    'No matching records. Check the week, filters and file coverage.',
+    {
+      'zh-CN': '没有匹配记录，请核对周次、筛选条件和文件范围。',
+      ko: '일치하는 기록이 없습니다. 주차, 필터 및 파일 범위를 확인하세요.',
+      ja: '該当記録がありません。週、絞り込み条件、ファイルの範囲を確認してください。',
+    },
+  ],
+  [
+    'Check the unit cost on the marked lines. Total cost is unavailable.',
+    {
+      'zh-CN': '请核对标记行的单位成本，暂无法合计成本。',
+      ko: '표시된 행의 단가를 확인하세요. 총원가를 계산할 수 없습니다.',
+      ja: '該当行の単価を確認してください。合計原価は算出できません。',
+    },
+  ],
+  [
+    'Recorded cost (USD)',
+    { 'zh-CN': '记录成本（美元）', ko: '기록 원가(USD)', ja: '記録原価（米ドル）' },
+  ],
+  ['Units removed', { 'zh-CN': '出库数量', ko: '출고 수량', ja: '出庫数' }],
+  ['Promotion', { 'zh-CN': '促销赠送', ko: '판촉', ja: '販促' }],
+  ['Donation', { 'zh-CN': '捐赠', ko: '기부', ja: '寄付' }],
+  ['Damage', { 'zh-CN': '损坏', ko: '파손', ja: '破損' }],
+  [
+    'All removal reasons',
+    { 'zh-CN': '全部出库原因', ko: '모든 출고 사유', ja: 'すべての出庫理由' },
+  ],
+  [
+    'All file locations',
+    { 'zh-CN': '文件中全部地点', ko: '파일 내 모든 지점', ja: 'ファイル内の全拠点' },
+  ],
+  ['Removal reason', { 'zh-CN': '出库原因', ko: '출고 사유', ja: '出庫理由' }],
+  ['Removal site', { 'zh-CN': '出库地点', ko: '출고 지점', ja: '出庫拠点' }],
+  [
+    'Use documented decreases in on-hand units only. Exclude stock moved to unavailable, orders and returns. This separate record does not change sales or gross profit.',
+    {
+      'zh-CN':
+        '仅记录有依据的在手数量减少。排除转为不可售、订单和退货。独立核对，不改变销售与毛利。',
+      ko: '기록된 보유 수량 감소만 사용하세요. 판매 불가 상태로 이동한 재고, 주문 및 반품은 제외합니다. 매출과 매출총이익은 바뀌지 않습니다.',
+      ja: '記録のある手持在庫の減少のみが対象です。販売不可への移動、注文、返品は除きます。売上や粗利益は変わりません。',
+    },
+  ],
+  [
+    'Choose a synthetic removal CSV',
+    {
+      'zh-CN': '选择合成非销售出库 CSV',
+      ko: '판매 외 출고 예시 CSV 선택',
+      ja: '架空の出庫CSVを選択',
+    },
+  ],
+  [
+    'Use removal sample',
+    { 'zh-CN': '使用非销售出库样例', ko: '판매 외 출고 예시 사용', ja: '出庫サンプルを使う' },
+  ],
+  ['Non-sale removals', { 'zh-CN': '非销售出库', ko: '판매 외 출고', ja: '販売以外の出庫' }],
+  [
+    'Ambiguous site names. Check capitalization.',
+    {
+      'zh-CN': '地点名有歧义，请检查大小写。',
+      ko: '지점명이 모호합니다. 대소문자를 확인하세요.',
+      ja: '拠点名が曖昧です。大文字と小文字を確認してください。',
+    },
+  ],
+  [
+    'Use a nonnegative USD unit cost with up to two decimals or leave blank.',
+    {
+      'zh-CN': '美元单位成本应为非负数，最多两位小数，未知留空。',
+      ko: 'USD 단가는 소수 둘째 자리까지 0 이상으로 입력하거나 비워 두세요.',
+      ja: '米ドル単価は小数第2位までの非負数または空欄にしてください。',
+    },
+  ],
+  [
+    'Use a negative whole on-hand change.',
+    {
+      'zh-CN': '在手数量变化请填写负整数。',
+      ko: '보유 수량 변동은 음의 정수로 입력하세요.',
+      ja: '手持在庫の変化量を負の整数で入力してください。',
+    },
+  ],
+  [
+    'Use damaged, donation or promotion.',
+    {
+      'zh-CN': '请使用 damaged、donation 或 promotion。',
+      ko: 'damaged, donation 또는 promotion을 사용하세요.',
+      ja: 'damaged、donation、promotionのいずれかを使用してください。',
+    },
+  ],
+  [
+    'Use a sample site such as Demo North.',
+    {
+      'zh-CN': '请使用 Demo North 等样例地点。',
+      ko: 'Demo North 같은 예시 지점을 사용하세요.',
+      ja: 'Demo Northなどのサンプル拠点を使用してください。',
+    },
+  ],
+  [
+    'Use a sample SKU.',
+    {
+      'zh-CN': '请使用样例 SKU。',
+      ko: '예시 SKU를 사용하세요.',
+      ja: 'サンプルSKUを使用してください。',
+    },
+  ],
+  [
+    'Check the UTC date (YYYY-MM-DD).',
+    {
+      'zh-CN': '请检查 UTC 日期（YYYY-MM-DD）。',
+      ko: 'UTC 날짜(YYYY-MM-DD)를 확인하세요.',
+      ja: 'UTC日付（YYYY-MM-DD）を確認してください。',
+    },
+  ],
+  [
+    'Repeated event reference. Check for a duplicate.',
+    {
+      'zh-CN': '出库编号重复，请核对是否重复录入。',
+      ko: '출고 번호가 중복됩니다. 중복 입력을 확인하세요.',
+      ja: '出庫番号が重複しています。二重入力を確認してください。',
+    },
+  ],
+  [
+    'Use EX- followed by 1–12 digits.',
+    {
+      'zh-CN': '请使用 EX- 加 1 至 12 位数字。',
+      ko: 'EX- 다음에 숫자 1~12자리를 입력하세요.',
+      ja: 'EX-の後に1～12桁の数字を入力してください。',
+    },
+  ],
+  [
+    'Use exactly the removal sample headers.',
+    {
+      'zh-CN': '请严格使用非销售出库样例的列名。',
+      ko: '판매 외 출고 예시의 열 이름만 사용하세요.',
+      ja: '出庫サンプルと同じ列名のみを使用してください。',
+    },
+  ],
+  [
     'Same date. Confirm that the second export was taken later.',
     {
       'zh-CN': '日期相同，请确认第二份文件的导出时间更晚。',

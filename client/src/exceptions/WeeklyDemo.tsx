@@ -1,3 +1,4 @@
+import { RemovalReview } from './RemovalReview';
 import { AvailablePreview } from './AvailablePreview';
 import { LanguagePicker } from '../i18n/LanguagePicker';
 import { currentLanguage, useLanguage, t, errorText, LocalizedError } from '../i18n';
@@ -523,6 +524,7 @@ export function WeeklyDemo() {
           handoff={inventoryHandoff}
         />
         <AvailablePreview handoff={availableHandoff} key={'available-' + resetCount} />
+        {dates[0] && <RemovalReview key={'removals-' + resetCount} week={reviewWeek || dates[0]} />}
         <footer className="flex flex-wrap-reverse items-center justify-between gap-2 text-sm text-slate-600">
           <p>
             {t(

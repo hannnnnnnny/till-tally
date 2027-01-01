@@ -1,7 +1,7 @@
 import { downloadCsv } from './downloadCsv';
 import type { StockSheetData } from './stockSheet';
 
-function decimal(cents: bigint) {
+export function decimal(cents: bigint) {
   const value = cents < 0n ? -cents : cents;
   return (
     (cents < 0n ? '-' : '') + String(value / 100n) + '.' + String(value % 100n).padStart(2, '0')

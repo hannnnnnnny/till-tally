@@ -14,6 +14,9 @@ export async function readSnapshot(file: File) {
   return snapshotFromCsv(await readInventoryCsv(file));
 }
 export async function readInventoryCsv(file: File) {
+  return parseGuestCsv(await readInventoryText(file), 'inventory');
+}
+export async function readInventoryText(file: File) {
   const bytes = await file.arrayBuffer();
   let text: string;
   try {
@@ -21,7 +24,7 @@ export async function readInventoryCsv(file: File) {
   } catch {
     throw new LocalizedError(() => t('Invalid text encoding. Export the inventory CSV as UTF-8.'));
   }
-  return parseGuestCsv(text, 'inventory');
+  return text;
 }
 export function snapshotFromCsv(csv: WeeklyPreview) {
   function column(name: string) {
