@@ -19,7 +19,7 @@ export function StockSheet({
     ? {
         ...stockNotes,
         zero: 'Zero on hand · review receipt records',
-        below_lead: 'Cover was below lead time · review deliveries',
+        below_lead: 'Estimated cover was below lead time · review deliveries',
       }
     : stockNotes;
   return (

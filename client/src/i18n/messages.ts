@@ -3,11 +3,11 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
-    'Cover was below lead time · review deliveries',
+    'Estimated cover was below lead time · review deliveries',
     {
-      'zh-CN': '当时库存覆盖短于交期，复核到货记录',
-      ko: '당시 재고 소진이 입고보다 빨랐음 · 입고 기록 검토',
-      ja: '当時の在庫日数が調達期間未満・入荷履歴を確認',
+      'zh-CN': '当时预计库存覆盖天数短于交期，复核到货记录',
+      ko: '당시 예상 재고 유지 기간이 조달 기간보다 짧았음 · 입고 기록 확인',
+      ja: '当時の推定在庫日数が調達期間未満・入荷履歴を確認',
     },
   ],
   [
@@ -28,7 +28,7 @@ export const messages = new Map<string, Translation>([
   ],
   ['Week-end count', { 'zh-CN': '周末盘点数', ko: '주 종료일 재고', ja: '週末在庫数' }],
   [
-    'Dated count · cover unknown',
+    'Dated count · cover comparison unavailable',
     {
       'zh-CN': '已有当日盘点，覆盖天数与交期无法比较',
       ko: '기준일 수량 있음 · 조달 기간과 비교 불가',
@@ -36,11 +36,11 @@ export const messages = new Map<string, Translation>([
     },
   ],
   [
-    'Cover below lead time · check delivery',
+    'Estimated cover below lead time · check delivery',
     {
-      'zh-CN': '库存覆盖短于交期，请核对到货',
-      ko: '재고 소진이 입고보다 빠름 · 배송 확인',
-      ja: '在庫日数が調達期間未満・入荷を確認',
+      'zh-CN': '预计库存覆盖天数短于交期，请核对到货',
+      ko: '예상 재고 유지 기간이 조달 기간보다 짧음 · 입고 일정 확인',
+      ja: '推定在庫日数が調達期間未満・入荷を確認',
     },
   ],
   [

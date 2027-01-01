@@ -7,8 +7,8 @@ export const stockNotes = {
   undated: 'Verify count date',
   other_date: 'Count from another date',
   zero: 'Zero on hand · check inbound',
-  below_lead: 'Cover below lead time · check delivery',
-  unknown_cover: 'Dated count · cover unknown',
+  below_lead: 'Estimated cover below lead time · check delivery',
+  unknown_cover: 'Dated count · cover comparison unavailable',
   counted: 'Week-end count',
 };
 function status({ current, findings }: ProductAssessment): keyof typeof stockNotes {
