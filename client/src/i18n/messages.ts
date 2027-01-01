@@ -3,6 +3,84 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Estimated cover was below lead time · review deliveries',
+    {
+      'zh-CN': '当时预计库存覆盖天数短于交期，复核到货记录',
+      ko: '당시 예상 재고 유지 기간이 조달 기간보다 짧았음 · 입고 기록 확인',
+      ja: '当時の推定在庫日数が調達期間未満・入荷履歴を確認',
+    },
+  ],
+  [
+    'Zero on hand · review receipt records',
+    {
+      'zh-CN': '当时在手为零，复核收货记录',
+      ko: '당시 보유 재고 0 · 입고 기록 검토',
+      ja: '当時の手持在庫ゼロ・入荷記録を確認',
+    },
+  ],
+  [
+    'Print stock sheet',
+    { 'zh-CN': '打印库存核对表', ko: '재고 확인표 인쇄', ja: '在庫確認表を印刷' },
+  ],
+  [
+    'Download stock CSV',
+    { 'zh-CN': '下载库存 CSV', ko: '재고 CSV 다운로드', ja: '在庫CSVをダウンロード' },
+  ],
+  ['Week-end count', { 'zh-CN': '周末盘点数', ko: '주 종료일 재고', ja: '週末在庫数' }],
+  [
+    'Dated count · cover comparison unavailable',
+    {
+      'zh-CN': '已有当日盘点，覆盖天数与交期无法比较',
+      ko: '기준일 수량 있음 · 조달 기간과 비교 불가',
+      ja: '当日の在庫数あり・調達期間との比較不可',
+    },
+  ],
+  [
+    'Estimated cover below lead time · check delivery',
+    {
+      'zh-CN': '预计库存覆盖天数短于交期，请核对到货',
+      ko: '예상 재고 유지 기간이 조달 기간보다 짧음 · 입고 일정 확인',
+      ja: '推定在庫日数が調達期間未満・入荷を確認',
+    },
+  ],
+  [
+    'Zero on hand · check inbound',
+    {
+      'zh-CN': '在手为零，请核对入库',
+      ko: '보유 재고 0 · 입고 확인',
+      ja: '手持在庫ゼロ・入荷を確認',
+    },
+  ],
+  [
+    'Count from another date',
+    {
+      'zh-CN': '非当周截止日盘点',
+      ko: '주 종료일과 다른 날짜의 수량',
+      ja: '週末日とは別の日の在庫数',
+    },
+  ],
+  ['Verify count date', { 'zh-CN': '核对盘点日期', ko: '재고 조사일 확인', ja: '棚卸日を確認' }],
+  [
+    'Verify missing count',
+    { 'zh-CN': '补核库存数量', ko: '누락된 수량 확인', ja: '未入力の在庫数を確認' },
+  ],
+  ['No row this week', { 'zh-CN': '本周缺行', ko: '이번 주 행 없음', ja: '今週の行なし' }],
+  ['Sales before refunds', { 'zh-CN': '退款前销售额', ko: '환불 전 매출액', ja: '返金前売上高' }],
+  ['On-hand count', { 'zh-CN': '在手库存', ko: '보유 재고', ja: '手持在庫数' }],
+  ['Net units shipped', { 'zh-CN': '净发货量', ko: '순출고량', ja: '純出荷数' }],
+  [
+    'Reported SKUs only. Net units are shipments less returns. Net sales are sales less refunds (USD).',
+    {
+      'zh-CN': '仅计有记录的 SKU。净发货量为发货减退货，净销售额为销售减退款（美元）。',
+      ko: '보고된 SKU만 집계합니다. 순출고량은 출고량에서 반품량을, 순매출액은 매출액에서 환불액을 뺀 값입니다(USD).',
+      ja: '報告されたSKUのみ。純出荷数は出荷数から返品数を、純売上高は売上高から返金額を引いた値です（米ドル）。',
+    },
+  ],
+  [
+    'Weekly stock sheet',
+    { 'zh-CN': '每周库存核对表', ko: '주간 재고 확인표', ja: '週間在庫確認表' },
+  ],
+  [
     'All requested quantities covered',
     {
       'zh-CN': '上报数量满足全部需求',
