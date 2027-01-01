@@ -139,3 +139,9 @@ Use the All states picker for [planned.csv](../sample-data/shopify/planned.csv).
 Choose [observed.csv](../sample-data/shopify/observed.csv) inside the comparison and use 2026-06-15. Compare recorded counts and review unmatched targets. STOCK still shows eight on the later line 4. RETURNS matches seven on line 2. CONTROL has no later row. UNKNOWN had no target. The later Demo North count is unrelated. Check skipped lines, export scope and movements. A match or difference alone cannot establish what happened to an import. Dates are user-supplied. Same-day files require the reviewer to confirm their order.
 
 Only compare synthetic All states exports with explicit SKU, Location, Available (not editable) and On hand (current). The original file must also have On hand (new). This is a whole-number comparison, not full import validation. The app never submits or changes inventory.
+
+### Non-sale removals
+
+In Exceptions, expand Non-sale removals and use the sample. Select damage and then Demo South. The June 14 review should show two records, three units and USD 6.03. Download the filtered CSV to check the original signed quantity changes and source lines. Choose all locations to include the missing cost on line 4. The full cost is unavailable. Choose the prior week to check the June 7 event without mixing in June 8. Filters persist when the reviewed week changes. Reset clears the file.
+
+Use [the synthetic ledger](../sample-data/weekly-review/removals.csv) as a template. Supply an EX- reference followed by 1–12 digits, UTC date, demo SKU, Demo site, one of damaged, donation or promotion, and a strictly negative whole change in on-hand quantity. Use an event-specific USD unit cost to two decimal places or leave blank. Include only recorded decreases. This format does not handle offsetting corrections, state transfers or unmodified platform exports. A download is a review file, not a new sales import.
