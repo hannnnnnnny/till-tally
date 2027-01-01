@@ -3,6 +3,10 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Print stock sheet',
+    { 'zh-CN': '打印库存核对表', ko: '재고 확인표 인쇄', ja: '在庫確認表を印刷' },
+  ],
+  [
     'Download stock CSV',
     { 'zh-CN': '下载库存 CSV', ko: '재고 CSV 다운로드', ja: '在庫CSVをダウンロード' },
   ],

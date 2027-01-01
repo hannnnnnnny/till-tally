@@ -1,0 +1,22 @@
+@media print {
+  body:has(.stock-sheet[open]) header,
+  main:has(> .stock-sheet[open]) > :not(.stock-sheet),
+  .stock-sheet .sheet-tools {
+    display: none !important;
+  }
+  main:has(> .stock-sheet[open]),
+  .stock-sheet[open] {
+    padding: 0;
+    margin: 0;
+    border: none;
+  }
+  .stock-sheet[open] > summary {
+    display: block;
+  }
+  .stock-sheet[open] > .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stock-sheet section {
+    break-inside: avoid;
+  }
+}

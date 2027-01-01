@@ -1,3 +1,4 @@
+import './stockSheet.css';
 import { downloadSheet } from './stockSheetCsv';
 import { t } from '../i18n';
 import { usd } from './briefText';
@@ -19,6 +20,13 @@ export function StockSheet({ assessments }: { assessments: ProductAssessment[] }
           onClick={() => downloadSheet(sheet)}
         >
           {t('Download stock CSV')}
+        </button>
+        <button
+          type="button"
+          className="rounded-lg border border-slate-400 p-2 font-semibold"
+          onClick={() => window.print()}
+        >
+          {t('Print stock sheet')}
         </button>
       </div>
       <p className="my-2">
