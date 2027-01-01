@@ -3,6 +3,38 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'No changed quantities here. If you intended a change, check On hand (new).',
+    {
+      'zh-CN': '未发现变更的数量。如需变更，请核对 On hand (new)。',
+      ko: '수량 변경이 없습니다. 변경이 필요하면 On hand (new)를 확인하세요.',
+      ja: '数量の変更はありません。変更する場合はOn hand (new)を確認してください。',
+    },
+  ],
+  ['Proposed difference', { 'zh-CN': '拟变更差额', ko: '변경 예정 차이', ja: '変更予定差' }],
+  ['No quantity change', { 'zh-CN': '数量未变', ko: '수량 변경 없음', ja: '数量変更なし' }],
+  [
+    'Invalid target · check the whole number on this line.',
+    {
+      'zh-CN': '目标无效，请核对该行整数。',
+      ko: '목표가 잘못되었습니다. 이 행의 정수를 확인하세요.',
+      ja: '目標が無効です。この行の整数を確認してください。',
+    },
+  ],
+  ['No target entered', { 'zh-CN': '未填写目标', ko: '목표 미입력', ja: '目標の入力なし' }],
+  [
+    'Read-only comparison of On hand (current) and On hand (new). Keep the original count for verification. Blank targets are not zeros.',
+    {
+      'zh-CN':
+        '只读对比 On hand (current) 和 On hand (new)。请保留原数量供核验。目标为空不表示零。',
+      ko: 'On hand (current)와 On hand (new)를 읽기 전용으로 비교합니다. 검증을 위해 기존 수량을 유지하세요. 빈 목표는 0이 아닙니다.',
+      ja: 'On hand (current)とOn hand (new)の読み取り専用比較です。検証のために元の数量を残してください。目標の空欄はゼロを意味しません。',
+    },
+  ],
+  [
+    'Proposed on-hand changes',
+    { 'zh-CN': '拟变更的在手数量', ko: '보유 재고 변경안', ja: '手持在庫の変更案' },
+  ],
+  [
     'Open this file in Available by location',
     {
       'zh-CN': '用此文件按地点核对可售数量',
