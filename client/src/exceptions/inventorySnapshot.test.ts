@@ -76,3 +76,12 @@ test('inventory header and shape errors name the right source without accepting 
     /Line 4 has 3 columns/,
   );
 });
+
+test('stock-take location names that look identical in a picker cannot select another roster', async () => {
+  const single = await read(header + '\nSTOCK,Demo  North,9,9');
+  assert.equal(selectSnapshot(single, 'Demo  North', '2026-06-14')[0].onHand, 9);
+  await assert.rejects(
+    read(header + '\nSTOCK,Demo  North,9,9\nSTOCK,Demo North,1,1'),
+    /Ambiguous location spelling on row 3/,
+  );
+});

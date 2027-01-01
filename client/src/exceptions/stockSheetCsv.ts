@@ -1,3 +1,4 @@
+import { downloadCsv } from './downloadCsv';
 import type { StockSheetData } from './stockSheet';
 
 function decimal(cents: bigint) {
@@ -34,14 +35,5 @@ export function stockSheetCsv(sheet: StockSheetData) {
   ].join('\r\n');
 }
 export function downloadSheet(sheet: StockSheetData) {
-  const link = document.createElement('a');
-  const url = URL.createObjectURL(
-    new Blob([stockSheetCsv(sheet)], { type: 'text/csv;charset=utf-8' }),
-  );
-  link.href = url;
-  link.download = 'stock-' + sheet.week + '.csv';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  downloadCsv(stockSheetCsv(sheet), 'stock-' + sheet.week + '.csv');
 }

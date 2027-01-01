@@ -41,7 +41,7 @@ export function snapshotFromCsv(csv: WeeklyPreview) {
     const place = cells[location];
     if (!place)
       throw new LocalizedError(() => t('Missing location on row ') + csv.sourceLines[i] + '.');
-    const key = place.toLowerCase();
+    const key = place.normalize('NFC').replace(/\s+/g, ' ').toLowerCase();
     if (locations.has(key) && locations.get(key) !== place)
       throw new LocalizedError(
         () => t('Ambiguous location spelling on row ') + csv.sourceLines[i] + '.',

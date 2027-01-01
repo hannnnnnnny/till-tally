@@ -3,6 +3,84 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'No rows in this selection. Show all rows to continue.',
+    {
+      'zh-CN': '所选范围内没有记录。选择全部盘点行可继续。',
+      ko: '선택한 행이 없습니다. 전체 실사 행을 표시해 계속하세요.',
+      ja: '該当する行がありません。すべての棚卸行を表示してください。',
+    },
+  ],
+  [
+    'Includes hidden rows. Blank quantities are unconfirmed. This file does not update inventory.',
+    {
+      'zh-CN': '包含筛选隐藏的行。空白数量未经确认。此文件不会更新库存。',
+      ko: '숨긴 행도 포함합니다. 빈 수량은 미확인 상태입니다. 이 파일은 재고를 변경하지 않습니다.',
+      ja: '非表示の行も含みます。空欄の数量は未確認です。在庫は更新されません。',
+    },
+  ],
+  [
+    'Download all count rows',
+    { 'zh-CN': '下载全部盘点行', ko: '전체 실사 행 다운로드', ja: 'すべての棚卸行をダウンロード' },
+  ],
+  [
+    'Recheck counts and intervening stock movements before adjusting records.',
+    {
+      'zh-CN': '调整前请复盘并核实期间的库存变动。',
+      ko: '기록 조정 전 수량과 그사이 발생한 재고 이동을 확인하세요.',
+      ja: '記録を変更する前に再集計し、その間の在庫移動を確認してください。',
+    },
+  ],
+  [
+    'Recount differences',
+    { 'zh-CN': '复盘差异商品', ko: '차이 품목 재실사', ja: '差異商品を再確認' },
+  ],
+  [
+    'Physical minus recorded',
+    { 'zh-CN': '实盘减账面', ko: '실사 수량 − 장부 수량', ja: '実棚数 − 帳簿数' },
+  ],
+  [
+    'This list stays fixed while you type. Select a filter again to refresh.',
+    {
+      'zh-CN': '输入时列表保持不变，重新选择筛选条件可刷新。',
+      ko: '입력 중 목록은 고정됩니다. 필터를 다시 선택해 갱신하세요.',
+      ja: '入力中は一覧が固定されます。絞り込みを選び直すと更新されます。',
+    },
+  ],
+  [
+    'Show all count rows',
+    { 'zh-CN': '查看所有盘点行', ko: '전체 실사 행 보기', ja: 'すべての棚卸行を表示' },
+  ],
+  [
+    'Show items to count',
+    { 'zh-CN': '查看待盘商品', ko: '실사할 품목 보기', ja: '未確認の商品を表示' },
+  ],
+  [
+    'Still to count or correct',
+    { 'zh-CN': '待盘或待更正', ko: '실사 또는 수정 필요', ja: '未確認または要修正' },
+  ],
+  [
+    'Enter a whole number of zero or more. Leave blank if not counted.',
+    {
+      'zh-CN': '请填写非负整数，未盘点请留空。',
+      ko: '0 이상의 정수를 입력하세요. 실사 전이면 비워 두세요.',
+      ja: '0以上の整数を入力してください。未棚卸なら空欄にしてください。',
+    },
+  ],
+  ['Count entered', { 'zh-CN': '已录入实盘数', ko: '실사 수량 입력됨', ja: '棚卸数入力済み' }],
+  ['Counted zero', { 'zh-CN': '实盘为零', ko: '실사 수량 0', ja: '棚卸数ゼロ' }],
+  ['Not counted', { 'zh-CN': '尚未盘点', ko: '미실사', ja: '未棚卸' }],
+  ['Physical quantity', { 'zh-CN': '实盘数量', ko: '실사 수량', ja: '実棚数' }],
+  [
+    'Only exported rows at this location. Leave uncounted items blank. Enter 0 only after checking. Changing the date, location or file clears these entries. Recorded inventory stays unchanged.',
+    {
+      'zh-CN':
+        '只核对此地点的导出行。未盘点请留空，确认无货后才填 0。更改日期、地点或文件会清空输入，不会修改库存记录。',
+      ko: '이 지점의 내보낸 행만 확인합니다. 미실사 항목은 비워 두고 확인 후에만 0을 입력하세요. 날짜, 지점 또는 파일 변경 시 입력이 지워집니다. 기록된 재고는 바뀌지 않습니다.',
+      ja: 'この拠点の出力行のみ対象です。未確認は空欄のまま、確認後にのみ0を入力してください。日付・拠点・ファイルを変えると入力が消えます。記録済み在庫は変更しません。',
+    },
+  ],
+  ['Physical stock take', { 'zh-CN': '实物盘点', ko: '재고 실사 대조', ja: '実地棚卸の照合' }],
+  [
     'Estimated cover was below lead time · review deliveries',
     {
       'zh-CN': '当时预计库存覆盖天数短于交期，复核到货记录',

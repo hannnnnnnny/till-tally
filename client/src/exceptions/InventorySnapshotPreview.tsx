@@ -1,3 +1,4 @@
+import { PhysicalTake } from './PhysicalTake';
 import { StockChecks } from './StockChecks';
 import { t, errorText } from '../i18n';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
@@ -117,7 +118,9 @@ export function InventorySnapshotPreview({
             >
               <option value="">{t('Choose a location')}</option>
               {file.locations.map((l) => (
-                <option key={l}>{l}</option>
+                <option key={l} value={l}>
+                  {l}
+                </option>
               ))}
             </select>
           </label>
@@ -168,6 +171,7 @@ export function InventorySnapshotPreview({
             </tbody>
           </table>
           <StockChecks rows={rows} file={file} location={location} date={date} />
+          <PhysicalTake rows={rows} location={location} date={date} />
         </>
       )}
     </section>
