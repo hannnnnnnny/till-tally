@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { assess } from './rules';
+import { fields, readWeek } from './weekly';
+import { weeklyPreview } from './weeklyCsv';
+import { stockSheet } from './stockSheet';
+
+const read = (path: string) =>
+  readWeek(
+    weeklyPreview(readFileSync(new URL(path, import.meta.url), 'utf8')),
+    Object.fromEntries(fields.map((k) => [k, k])),
+  );
+const start = read('../../public/samples/week-2026-06-14.csv');
+const partial = read('../../../sample-data/weekly-review/stock-sheet.csv');
+test('viewed stock sheet includes normal SKUs and signed net shipments without borrowing old rows', () => {
+  assert.equal(stockSheet([]), null);
+  const full = stockSheet(assess(start))!;
+  assert.deepEqual([full.netUnits, full.net, full.lines.length], [108n, 108000n, 4]);
+  assert.equal(full.lines.find((l) => l.sku === 'RETURNS')?.netUnits, 24n);
+  const sheet = stockSheet(assess([...start, ...partial]))!;
+  assert.deepEqual([sheet.netUnits, sheet.net, sheet.missing], [3n, 0n, ['CONTROL']]);
+  const returned = sheet.lines.find((l) => l.sku === 'RETURNS')!;
+  assert.deepEqual(
+    [returned.netUnits, returned.net, returned.refunds, returned.line],
+    [-2n, -2001n, 3003n, 3],
+  );
+});
