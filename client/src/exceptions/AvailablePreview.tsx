@@ -1,0 +1,153 @@
+import { useRef, useState } from 'react';
+import { t, errorText } from '../i18n';
+import { checkUpload } from './importLimits';
+import { readInventoryCsv } from './inventorySnapshot';
+import { availableFile, checkAvailable, type AvailableFile } from './available';
+import sample from '../../../sample-data/shopify/inventory-available.csv?raw';
+
+export function AvailablePreview() {
+  const [source, setSource] = useState<AvailableFile | null>(null);
+  const [places, setPlaces] = useState<string[]>([]);
+  const [date, setDate] = useState('');
+  const [error, setError] = useState<unknown>(null);
+  const [result, setResult] = useState<ReturnType<typeof checkAvailable> | null>(null);
+  const attempts = useRef<number[]>([]),
+    request = useRef(0);
+  function clear() {
+    setResult(null);
+    setError(null);
+  }
+  async function load(file: File) {
+    const id = ++request.current;
+    clear();
+    setSource(null);
+    setPlaces([]);
+    setDate('');
+    try {
+      attempts.current = checkUpload(file, attempts.current);
+      const data = availableFile(await readInventoryCsv(file));
+      if (id === request.current) setSource(data);
+    } catch (e) {
+      if (id === request.current) setError(e);
+    }
+  }
+  function preview() {
+    if (!source) return;
+    clear();
+    try {
+      setResult(checkAvailable(source, places, date));
+    } catch (e) {
+      setError(e);
+    }
+  }
+  return (
+    <details className="rounded-xl border bg-white p-4 text-sm">
+      <summary className="cursor-pointer text-base font-semibold">
+        {t('Available by location')}
+      </summary>
+      <p className="my-3">
+        {t(
+          'Select only location columns in a synthetic Available export. Use sample SKUs and names such as Demo North. No on-hand or incoming quantities are supplied.',
+        )}
+      </p>
+      <button
+        type="button"
+        className="mb-3 underline"
+        onClick={() => void load(new File([sample], 'sample.csv', { type: 'text/csv' }))}
+      >
+        {t('Use sample available quantities')}
+      </button>
+      <label className="block">
+        {t('Choose a synthetic Available CSV')}
+        <input
+          type="file"
+          accept=".csv"
+          className="block min-w-0 max-w-full"
+          onChange={(e) => {
+            const file = e.currentTarget.files?.[0];
+            e.currentTarget.value = '';
+            if (file) void load(file);
+          }}
+        />
+      </label>
+      {source && (
+        <>
+          <fieldset className="my-3 min-w-0">
+            <legend className="font-semibold">{t('Location columns')}</legend>
+            {source.locations.map((place) => (
+              <label key={place} className="block py-2">
+                <input
+                  type="checkbox"
+                  checked={places.includes(place)}
+                  onChange={(e) => {
+                    clear();
+                    setPlaces(
+                      e.currentTarget.checked
+                        ? [...places, place]
+                        : places.filter((x) => x !== place),
+                    );
+                  }}
+                />{' '}
+                {place}
+              </label>
+            ))}
+          </fieldset>
+          <label className="block">
+            {t('Snapshot date')}{' '}
+            <input
+              type="date"
+              className="max-w-full"
+              value={date}
+              onChange={(e) => {
+                clear();
+                setDate(e.currentTarget.value);
+              }}
+            />
+          </label>
+          <button
+            className="my-3 rounded bg-slate-900 p-2 text-white disabled:opacity-50"
+            type="button"
+            disabled={!date || !places.length}
+            onClick={preview}
+          >
+            {t('Check selected locations')}
+          </button>
+        </>
+      )}
+      {error != null && <p role="alert">{errorText(error, 'Unable to read CSV.')}</p>}
+      {result && (
+        <div aria-live="polite">
+          <p className="font-semibold">
+            {t('Selected locations only')} · {date}
+          </p>
+          {result.map((row) => (
+            <section key={row.sku} className="mt-3 border-t pt-2">
+              <h3 className="font-semibold">
+                {row.sku} · CSV {t('Line')} {row.line}
+              </h3>
+              {row.sites.map((s) => (
+                <p
+                  key={s.site}
+                  className={s.kind === 'positive' ? '' : 'font-medium text-amber-900'}
+                >
+                  {s.site} ·{' '}
+                  {s.value ??
+                    (s.kind === 'unassigned'
+                      ? t('Not stocked')
+                      : s.kind === 'missing'
+                        ? t('Check a missing quantity')
+                        : t('Invalid quantity · check the source'))}
+                </p>
+              ))}
+              <p>
+                {row.total === null
+                  ? t('No total. Check every selected location.')
+                  : t('Available to sell') + ' · ' + String(row.total)}
+              </p>
+            </section>
+          ))}
+        </div>
+      )}
+    </details>
+  );
+}

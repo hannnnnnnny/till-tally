@@ -3,6 +3,65 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'No total. Check every selected location.',
+    {
+      'zh-CN': '无法合计。请核对各所选地点。',
+      ko: '합계가 없습니다. 선택한 모든 지점을 확인하세요.',
+      ja: '合計は表示できません。各選択拠点を確認してください。',
+    },
+  ],
+  [
+    'Selected locations only',
+    { 'zh-CN': '仅所选地点', ko: '선택한 지점만', ja: '選択した拠点のみ' },
+  ],
+  [
+    'Invalid quantity · check the source',
+    {
+      'zh-CN': '数量无效，请核对来源',
+      ko: '잘못된 수량 · 원본 확인',
+      ja: '数量が無効です。元データを確認',
+    },
+  ],
+  [
+    'Check a missing quantity',
+    { 'zh-CN': '核对缺失数量', ko: '누락된 수량 확인', ja: '未入力の数量を確認' },
+  ],
+  ['Location columns', { 'zh-CN': '地点列', ko: '지점 열', ja: '拠点列' }],
+  [
+    'Select only location columns in a synthetic Available export. Use sample SKUs and names such as Demo North. No on-hand or incoming quantities are supplied.',
+    {
+      'zh-CN':
+        '仅选择合成 Available 导出中的地点列。请使用样例 SKU 和 Demo North 等地点名。此格式不提供在手或在途数量。',
+      ko: '합성 Available 파일에서 지점 열만 선택하세요. 예시 SKU와 Demo North 같은 지점명을 사용하세요. 보유 및 입고 예정 수량은 제공되지 않습니다.',
+      ja: '架空のAvailableファイルの拠点列のみを選択してください。サンプルSKUとDemo Northなどの拠点名を使用します。手持・入荷予定数は含まれません。',
+    },
+  ],
+  [
+    'Choose a synthetic Available CSV',
+    {
+      'zh-CN': '选择合成 Available CSV',
+      ko: '합성 Available CSV 선택',
+      ja: '架空のAvailable CSVを選択',
+    },
+  ],
+  [
+    'Use sample available quantities',
+    {
+      'zh-CN': '使用可售数量样例',
+      ko: '판매 가능 수량 예시 사용',
+      ja: '販売可能数のサンプルを使う',
+    },
+  ],
+  ['Not stocked', { 'zh-CN': '此地点不备货', ko: '재고 미취급', ja: '取扱いなし' }],
+  [
+    'Check selected locations',
+    { 'zh-CN': '核对所选地点', ko: '선택한 지점 확인', ja: '選択した拠点を確認' },
+  ],
+  [
+    'Available by location',
+    { 'zh-CN': '按地点核对可售数量', ko: '지점별 판매 가능 수량', ja: '拠点別の販売可能数' },
+  ],
+  [
     'Select at least one listed location.',
     {
       'zh-CN': '请至少选择一个所列地点。',

@@ -1,3 +1,4 @@
+import { AvailablePreview } from './AvailablePreview';
 import { LanguagePicker } from '../i18n/LanguagePicker';
 import { currentLanguage, useLanguage, t, errorText, LocalizedError } from '../i18n';
 import { NextSample } from './NextSample';
@@ -516,6 +517,7 @@ export function WeeklyDemo() {
           )}
         </section>
         <InventorySnapshotPreview key={resetCount} handoff={inventoryHandoff} />
+        <AvailablePreview key={'available-' + resetCount} />
         <footer className="flex flex-wrap-reverse items-center justify-between gap-2 text-sm text-slate-600">
           <p>
             {t(
