@@ -3,6 +3,41 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Recorded minus target',
+    { 'zh-CN': '后续记录减目标', ko: '후속 기록 − 목표', ja: '後続記録 − 目標' },
+  ],
+  [
+    'Only valid targets are compared with later recorded on-hand counts. Check export scope and intervening movements. A match cannot prove an import succeeded.',
+    {
+      'zh-CN': '仅对比有效目标与后续在手记录。请核对导出范围及期间库存变动。吻合不能证明导入成功。',
+      ko: '유효한 목표만 후속 보유 기록과 대조합니다. 내보낸 범위와 그사이의 재고 이동을 확인하세요. 일치만으로 가져오기 성공을 입증할 수 없습니다.',
+      ja: '有効な目標のみ後続の手持記録と照合します。出力範囲とその間の在庫移動を確認してください。一致しても取り込み成功は証明できません。',
+    },
+  ],
+  ['Follow-up date', { 'zh-CN': '后续日期', ko: '후속 날짜', ja: '後続日付' }],
+  [
+    'Choose a later synthetic All states export',
+    {
+      'zh-CN': '选择后续合成 All states 导出',
+      ko: '후속 합성 All states 파일 선택',
+      ja: '後続の架空のAll statesファイルを選択',
+    },
+  ],
+  [
+    'Different from both counts',
+    { 'zh-CN': '与原数量和目标均不同', ko: '두 수량 모두와 다름', ja: '両方の数量と不一致' },
+  ],
+  ['Matches target', { 'zh-CN': '符合目标', ko: '목표와 일치', ja: '目標と一致' }],
+  [
+    'Still at original count',
+    { 'zh-CN': '仍为原数量', ko: '기존 수량과 동일', ja: '元の数量のまま' },
+  ],
+  ['Missing follow-up row', { 'zh-CN': '缺少后续记录', ko: '후속 행 없음', ja: '後続の行なし' }],
+  [
+    'Compare recorded counts',
+    { 'zh-CN': '核对后续记录', ko: '후속 기록 대조', ja: '後続記録と照合' },
+  ],
+  [
     'The follow-up date cannot precede the original date.',
     {
       'zh-CN': '后续日期不能早于原日期。',

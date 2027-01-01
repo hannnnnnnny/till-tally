@@ -1,3 +1,4 @@
+import { FollowUp } from './FollowUp';
 import { t } from '../i18n';
 import { proposedCounts } from './plans';
 import type { SnapshotFile } from './inventorySnapshot';
@@ -39,6 +40,9 @@ export function PlanView({ file, location, date }: PlanProps) {
         !items.some((x) => x.invalid) && (
           <p>{t('No changed quantities here. If you intended a change, check On hand (new).')}</p>
         )}
+      {items.some((x) => x.target !== null) && (
+        <FollowUp file={file} location={location} date={date} />
+      )}
     </details>
   );
 }
