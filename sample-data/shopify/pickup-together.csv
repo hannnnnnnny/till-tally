@@ -1,0 +1,6 @@
+SKU,Location,On hand (current),Available (not editable)
+STOCK,Demo A,8,8
+CONTROL,Demo A,0,0
+STOCK,Demo B,0,0
+CONTROL,Demo B,8,8
+RETURNS,Demo B,2,2

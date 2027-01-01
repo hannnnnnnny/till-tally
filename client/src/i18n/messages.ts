@@ -2,6 +2,43 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  [
+    'All requested quantities covered',
+    {
+      'zh-CN': '上报数量满足全部需求',
+      ko: '요청 수량 모두 충족',
+      ja: '全商品の希望数を満たします',
+    },
+  ],
+  [
+    'Review locations and shortfalls',
+    { 'zh-CN': '核对地点与缺口', ko: '지점 및 부족 수량 확인', ja: '拠点と不足数を確認' },
+  ],
+  [
+    'No location reports enough for all items.',
+    {
+      'zh-CN': '没有地点的上报库存能满足全部商品需求。',
+      ko: '모든 상품의 수량을 충족하는 지점이 없습니다.',
+      ja: 'すべての商品の希望数を満たす拠点はありません。',
+    },
+  ],
+  [
+    'Clear requested quantities',
+    { 'zh-CN': '清空所需数量', ko: '요청 수량 지우기', ja: '希望数量をクリア' },
+  ],
+  ['Requested units', { 'zh-CN': '所需件数', ko: '요청 수량', ja: '希望数量' }],
+  [
+    'Enter quantities for at least two SKUs. Leave other items blank. Edits also update the individual checks.',
+    {
+      'zh-CN': '请为至少两个 SKU 输入数量，其他留空。修改会同步到单品核对。',
+      ko: 'SKU 두 개 이상에 수량을 입력하고 나머지는 비워 두세요. 개별 확인에도 반영됩니다.',
+      ja: '2つ以上のSKUの数量を入力し、他は空欄にしてください。個別の確認にも反映されます。',
+    },
+  ],
+  [
+    'Check items together',
+    { 'zh-CN': '合并核对商品', ko: '여러 상품 함께 확인', ja: '商品をまとめて確認' },
+  ],
   ['Check pickup quantity', { 'zh-CN': '核对自提数量', ko: '수령 수량 확인', ja: '受取数を確認' }],
   [
     'Smallest verified gap',
