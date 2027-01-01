@@ -63,3 +63,23 @@ export function readRemovals(text: string) {
   });
 }
 export type Removal = ReturnType<typeof readRemovals>[number];
+export function reviewRemovals(rows: Removal[], end: string, location = '', reason = '') {
+  const start = new Date(Date.parse(end + 'T00:00:00Z') - 6 * 86400000).toISOString().slice(0, 10);
+  const inWeek = rows.filter((x) => x.date >= start && x.date <= end);
+  const selected = inWeek.filter(
+    (x) => (!location || x.location === location) && (!reason || x.reason === reason),
+  );
+  const missing = selected.filter((x) => x.unit === null);
+  const cost =
+    !selected.length || missing.length
+      ? null
+      : selected.reduce((total, x) => total + x.units * x.unit!, 0n);
+  return {
+    start,
+    selected,
+    missing,
+    cost,
+    units: selected.reduce((total, x) => total + x.units, 0n),
+    scope: inWeek.length,
+  };
+}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { readRemovals } from './removals';
+import { readRemovals, reviewRemovals } from './removals';
 const text = readFileSync(
   new URL('../../../sample-data/weekly-review/removals.csv', import.meta.url),
   'utf8',
@@ -25,4 +25,15 @@ test('explicit on-hand removals only, no sale, assignment, duplicate or inferred
   ])
     assert.throws(() => readRemovals(text.replace(before, after)), /Line 2/);
   assert.throws(() => readRemovals(text.replace('reason', 'sku')), /headers/);
+});
+test('reason and site filters apply to the viewed UTC week and do not price missing entries', () => {
+  const rows = readRemovals(text),
+    end = '2026-06-14';
+  const all = reviewRemovals(rows, end);
+  assert.deepEqual([all.start, all.scope, all.units, all.cost], ['2026-06-08', 5, 7n, null]);
+  assert.equal(reviewRemovals(rows, end, '', 'damaged').units, 4n);
+  assert.equal(reviewRemovals(rows, end, 'Demo South', 'damaged').cost, 603n);
+  assert.equal(reviewRemovals(rows, end, 'Demo South', 'donation').cost, 0n);
+  assert.equal(reviewRemovals(rows, '2026-06-07').cost, 1990n);
+  assert.equal(reviewRemovals(rows, '2026-06-21').cost, null);
 });
