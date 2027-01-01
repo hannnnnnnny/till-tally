@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'No rows in this selection. Show all rows to continue.',
+    {
+      'zh-CN': '所选范围内没有记录。选择全部盘点行可继续。',
+      ko: '선택한 행이 없습니다. 전체 실사 행을 표시해 계속하세요.',
+      ja: '該当する行がありません。すべての棚卸行を表示してください。',
+    },
+  ],
+  [
     'Includes hidden rows. Blank quantities are unconfirmed. This file does not update inventory.',
     {
       'zh-CN': '包含筛选隐藏的行。空白数量未经确认。此文件不会更新库存。',

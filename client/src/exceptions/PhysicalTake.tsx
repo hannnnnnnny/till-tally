@@ -49,7 +49,10 @@ export function PhysicalTake({
           {t('Show all count rows')}
         </button>
       </div>
-      {selection && (
+      <div aria-live="polite">
+        {selection?.length === 0 && t('No rows in this selection. Show all rows to continue.')}
+      </div>
+      {selection && selection.length > 0 && (
         <p className="text-xs">
           {t('This list stays fixed while you type. Select a filter again to refresh.')}
         </p>
