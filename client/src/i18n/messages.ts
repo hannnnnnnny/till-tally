@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Open this file in Available by location',
+    {
+      'zh-CN': '用此文件按地点核对可售数量',
+      ko: '이 파일을 지점별 판매 가능 수량에서 열기',
+      ja: 'このファイルを拠点別の販売可能数で開く',
+    },
+  ],
+  [
     'No matching cells in this selection.',
     {
       'zh-CN': '当前选择中没有符合条件的单元格。',

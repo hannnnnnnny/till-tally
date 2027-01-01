@@ -1,11 +1,13 @@
-import { useRef, useState } from 'react';
+import { useImperativeHandle, type Ref, useRef, useState } from 'react';
 import { t, errorText } from '../i18n';
 import { checkUpload } from './importLimits';
 import { readInventoryCsv } from './inventorySnapshot';
 import { availableFile, checkAvailable, type AvailableFile } from './available';
 import sample from '../../../sample-data/shopify/inventory-available.csv?raw';
 
-export function AvailablePreview() {
+import type { WeeklyPreview } from './weeklyCsv';
+export function AvailablePreview({ handoff }: { handoff: Ref<(csv: WeeklyPreview) => void> }) {
+  const panel = useRef<HTMLDetailsElement>(null);
   const [source, setSource] = useState<AvailableFile | null>(null);
   const [filter, setFilter] = useState<'all' | 'unassigned' | 'problem'>('all');
   const [places, setPlaces] = useState<string[]>([]);
@@ -19,6 +21,22 @@ export function AvailablePreview() {
     setResult(null);
     setError(null);
   }
+  useImperativeHandle(handoff, () => (csv) => {
+    request.current++;
+    clear();
+    setSource(null);
+    setPlaces([]);
+    setDate('');
+    try {
+      setSource(availableFile(csv));
+    } catch (e) {
+      setError(e);
+    }
+    if (panel.current) {
+      panel.current.open = true;
+      panel.current.querySelector('summary')?.focus();
+    }
+  });
   async function load(file: File) {
     const id = ++request.current;
     clear();
@@ -53,7 +71,7 @@ export function AvailablePreview() {
     return sites.length ? [{ ...row, sites }] : [];
   });
   return (
-    <details className="rounded-xl border bg-white p-4 text-sm">
+    <details ref={panel} className="rounded-xl border bg-white p-4 text-sm">
       <summary className="cursor-pointer text-base font-semibold">
         {t('Available by location')}
       </summary>
