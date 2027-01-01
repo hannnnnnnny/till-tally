@@ -3,6 +3,86 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Ambiguous site names. Check capitalization.',
+    {
+      'zh-CN': '地点名有歧义，请检查大小写。',
+      ko: '지점명이 모호합니다. 대소문자를 확인하세요.',
+      ja: '拠点名が曖昧です。大文字と小文字を確認してください。',
+    },
+  ],
+  [
+    'Use a nonnegative USD unit cost with up to two decimals or leave blank.',
+    {
+      'zh-CN': '美元单位成本应为非负数，最多两位小数，未知留空。',
+      ko: 'USD 단가는 소수 둘째 자리까지 0 이상으로 입력하거나 비워 두세요.',
+      ja: '米ドル単価は小数第2位までの非負数または空欄にしてください。',
+    },
+  ],
+  [
+    'Use a negative whole on-hand change.',
+    {
+      'zh-CN': '在手数量变化请填写负整数。',
+      ko: '보유 수량 변동은 음의 정수로 입력하세요.',
+      ja: '手持在庫の変化量を負の整数で入力してください。',
+    },
+  ],
+  [
+    'Use damaged, donation or promotion.',
+    {
+      'zh-CN': '请使用 damaged、donation 或 promotion。',
+      ko: 'damaged, donation 또는 promotion을 사용하세요.',
+      ja: 'damaged、donation、promotionのいずれかを使用してください。',
+    },
+  ],
+  [
+    'Use a sample site such as Demo North.',
+    {
+      'zh-CN': '请使用 Demo North 等样例地点。',
+      ko: 'Demo North 같은 예시 지점을 사용하세요.',
+      ja: 'Demo Northなどのサンプル拠点を使用してください。',
+    },
+  ],
+  [
+    'Use a sample SKU.',
+    {
+      'zh-CN': '请使用样例 SKU。',
+      ko: '예시 SKU를 사용하세요.',
+      ja: 'サンプルSKUを使用してください。',
+    },
+  ],
+  [
+    'Check the UTC date (YYYY-MM-DD).',
+    {
+      'zh-CN': '请检查 UTC 日期（YYYY-MM-DD）。',
+      ko: 'UTC 날짜(YYYY-MM-DD)를 확인하세요.',
+      ja: 'UTC日付（YYYY-MM-DD）を確認してください。',
+    },
+  ],
+  [
+    'Repeated event reference. Check for a duplicate.',
+    {
+      'zh-CN': '出库编号重复，请核对是否重复录入。',
+      ko: '출고 번호가 중복됩니다. 중복 입력을 확인하세요.',
+      ja: '出庫番号が重複しています。二重入力を確認してください。',
+    },
+  ],
+  [
+    'Use EX- followed by 1–12 digits.',
+    {
+      'zh-CN': '请使用 EX- 加 1 至 12 位数字。',
+      ko: 'EX- 다음에 숫자 1~12자리를 입력하세요.',
+      ja: 'EX-の後に1～12桁の数字を入力してください。',
+    },
+  ],
+  [
+    'Use exactly the removal sample headers.',
+    {
+      'zh-CN': '请严格使用非销售出库样例的列名。',
+      ko: '판매 외 출고 예시의 열 이름만 사용하세요.',
+      ja: '出庫サンプルと同じ列名のみを使用してください。',
+    },
+  ],
+  [
     'Same date. Confirm that the second export was taken later.',
     {
       'zh-CN': '日期相同，请确认第二份文件的导出时间更晚。',
