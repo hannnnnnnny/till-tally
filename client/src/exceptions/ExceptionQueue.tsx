@@ -114,7 +114,7 @@ function WeeklyReview({
   return (
     <>
       <WeeklyBrief latestWeek={latestWeek} assessments={assessments} openEvidence={openEvidence} />
-      <StockSheet assessments={assessments} />
+      <StockSheet latestWeek={latestWeek} assessments={assessments} />
       <ReturnReview assessments={assessments} />
       <section aria-label={t('Prioritized exceptions')} className="space-y-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">

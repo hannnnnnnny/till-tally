@@ -3,6 +3,22 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Cover was below lead time · review deliveries',
+    {
+      'zh-CN': '当时库存覆盖短于交期，复核到货记录',
+      ko: '당시 재고 소진이 입고보다 빨랐음 · 입고 기록 검토',
+      ja: '当時の在庫日数が調達期間未満・入荷履歴を確認',
+    },
+  ],
+  [
+    'Zero on hand · review receipt records',
+    {
+      'zh-CN': '当时在手为零，复核收货记录',
+      ko: '당시 보유 재고 0 · 입고 기록 검토',
+      ja: '当時の手持在庫ゼロ・入荷記録を確認',
+    },
+  ],
+  [
     'Print stock sheet',
     { 'zh-CN': '打印库存核对表', ko: '재고 확인표 인쇄', ja: '在庫確認表を印刷' },
   ],

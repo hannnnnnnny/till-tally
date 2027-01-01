@@ -5,13 +5,28 @@ import { usd } from './briefText';
 import type { ProductAssessment } from './rules';
 import { stockSheet, stockNotes } from './stockSheet';
 
-export function StockSheet({ assessments }: { assessments: ProductAssessment[] }) {
+export function StockSheet({
+  assessments,
+  latestWeek,
+}: {
+  latestWeek: string;
+  assessments: ProductAssessment[];
+}) {
   const sheet = stockSheet(assessments);
   if (!sheet) return null;
+  const historical = sheet.week !== latestWeek;
+  const notes = historical
+    ? {
+        ...stockNotes,
+        zero: 'Zero on hand · review receipt records',
+        below_lead: 'Cover was below lead time · review deliveries',
+      }
+    : stockNotes;
   return (
     <details className="stock-sheet my-4 rounded-xl border bg-white p-4 text-sm text-slate-900">
       <summary className="cursor-pointer font-semibold">
-        {t('Weekly stock sheet')} · {sheet.week}
+        {historical && t('Historical review ·')} {t('Weekly stock sheet')} · {sheet.week}{' '}
+        {t('· UTC · USD · Synthetic demo')}
       </summary>
       <div className="sheet-tools my-3 flex flex-wrap gap-2">
         <button
@@ -51,7 +66,7 @@ export function StockSheet({ assessments }: { assessments: ProductAssessment[] }
                 item.status === 'counted' ? 'text-slate-600' : 'font-semibold text-amber-900'
               }
             >
-              {t(stockNotes[item.status])}
+              {t(notes[item.status])}
             </p>
             <dl className="my-2 grid grid-cols-2 gap-1 break-words tabular-nums">
               {[
