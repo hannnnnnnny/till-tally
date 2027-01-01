@@ -13,6 +13,7 @@ const labels = {
 };
 
 export function FollowUp({ file, location, date }: PlanProps) {
+  const [issues, setIssues] = useState(false);
   const [later, setLater] = useState<SnapshotFile | null>(null);
   const [day, setDay] = useState('');
   const [error, setError] = useState<unknown>(null);
@@ -35,6 +36,7 @@ export function FollowUp({ file, location, date }: PlanProps) {
   }
   function compare() {
     if (!later) return;
+    setIssues(false);
     try {
       setResult(followUp(file, location, date, later, day));
       setError(null);
@@ -43,6 +45,7 @@ export function FollowUp({ file, location, date }: PlanProps) {
       setError(e);
     }
   }
+  const unmatched = result?.filter((x) => x.outcome !== 'match') ?? [];
   return (
     <div className="space-y-3 border-t pt-3">
       <p>
@@ -91,11 +94,25 @@ export function FollowUp({ file, location, date }: PlanProps) {
           <strong>
             {location} · {day}
           </strong>
-          {result.map((x) => (
+          <label className="block py-2">
+            <input type="checkbox" checked={issues} onChange={(e) => setIssues(e.target.checked)} />{' '}
+            {t('Review unmatched targets')} ({unmatched.length}/{result.length})
+          </label>
+          {!unmatched.length && <p>{t('All compared targets match the later counts.')}</p>}
+          {(issues ? unmatched : result).map((x) => (
             <div key={x.sku} className="border-t py-2">
               <strong>
                 {x.sku} · {t(labels[x.outcome])}
               </strong>
+              {x.outcome !== 'match' && (
+                <p className="font-medium text-amber-900">
+                  {x.outcome === 'missing'
+                    ? t('Check that the later export includes this location and SKU.')
+                    : x.outcome === 'unchanged'
+                      ? t('Review the submitted target and any skipped lines before retrying.')
+                      : t('Check movements between these two records before retrying.')}
+                </p>
+              )}
               <p>
                 {date} · CSV {t('Line')} {x.line} · {x.original} → {x.target}
               </p>

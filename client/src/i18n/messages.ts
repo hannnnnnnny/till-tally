@@ -3,6 +3,42 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Check movements between these two records before retrying.',
+    {
+      'zh-CN': '重试前请核对两次记录之间的库存变动。',
+      ko: '재시도 전 두 기록 사이의 재고 이동을 확인하세요.',
+      ja: '再試行の前に2つの記録間の在庫移動を確認してください。',
+    },
+  ],
+  [
+    'Review the submitted target and any skipped lines before retrying.',
+    {
+      'zh-CN': '重试前请核对提交的目标数量和跳过的行。',
+      ko: '재시도 전 제출한 목표와 건너뛴 행을 확인하세요.',
+      ja: '再試行の前に送信した目標とスキップされた行を確認してください。',
+    },
+  ],
+  [
+    'Check that the later export includes this location and SKU.',
+    {
+      'zh-CN': '检查后续导出是否包含此地点和 SKU。',
+      ko: '후속 파일에 이 지점과 SKU가 포함되어 있는지 확인하세요.',
+      ja: '後続ファイルにこの拠点とSKUが含まれるか確認してください。',
+    },
+  ],
+  [
+    'All compared targets match the later counts.',
+    {
+      'zh-CN': '所有参与对比的目标均与后续记录吻合。',
+      ko: '대조한 모든 목표가 후속 수량과 일치합니다.',
+      ja: '照合した目標はすべて後続の数量と一致しています。',
+    },
+  ],
+  [
+    'Review unmatched targets',
+    { 'zh-CN': '核对未吻合的目标', ko: '불일치 목표 검토', ja: '一致しない目標を確認' },
+  ],
+  [
     'No edited or invalid quantities.',
     {
       'zh-CN': '没有变更或无效的数量。',
