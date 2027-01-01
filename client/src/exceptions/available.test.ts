@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseGuestCsv } from './weeklyCsv';
-import { availableFile, checkAvailable } from './available';
+import { hasAvailableColumns, availableFile, checkAvailable } from './available';
 const read = (source: string) => availableFile(parseGuestCsv(source, 'inventory'));
 test('only explicit sample location headings can be mapped to counts', () => {
   const file = read(
@@ -39,4 +39,15 @@ test('verified quantities stay distinct from missing, unassigned and invalid cel
   for (const bad of [[], ['Demo A', 'Demo A'], ['Title']])
     assert.throws(() => checkAvailable(file, bad, date));
   assert.throws(() => checkAvailable(file, file.locations, '2026-02-29'));
+});
+
+test('the handoff only offers headings that the location picker can actually use', () => {
+  assert.equal(hasAvailableColumns(['SKU', 'Demo South']), true);
+  for (const headers of [
+    ['SKU', 'Demo !'],
+    ['SKU', 'Demo A', 'demo a'],
+    ['SKU', 'Demo A', 'On hand (new)'],
+    ['SKU', 'Demo A', 'LOCATION'],
+  ])
+    assert.equal(hasAvailableColumns(headers), false);
 });

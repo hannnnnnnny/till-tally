@@ -1,3 +1,4 @@
+import { hasAvailableColumns } from './available';
 import { PhysicalTake } from './PhysicalTake';
 import { StockChecks } from './StockChecks';
 import { t, errorText } from '../i18n';
@@ -61,12 +62,7 @@ export function InventorySnapshotPreview({
       attempts.current = checkUpload(input, attempts.current);
       const csv = await readInventoryCsv(input);
       if (id !== request.current) return;
-      if (
-        csv.headers.includes('SKU') &&
-        !csv.headers.includes('Location') &&
-        csv.headers.some((h) => /^Demo /.test(h))
-      )
-        setAlternative(csv);
+      if (hasAvailableColumns(csv.headers)) setAlternative(csv);
       const data = snapshotFromCsv(csv);
       if (id === request.current) setFile(data);
     } catch (e) {
