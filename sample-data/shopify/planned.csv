@@ -1,0 +1,6 @@
+SKU,Location,Available (not editable),On hand (current),On hand (new)
+STOCK,Demo South,5,8,0
+RETURNS,Demo South,4,4,7
+CONTROL,Demo South,3,3,3
+UNKNOWN,Demo South,1,1,
+STOCK,Demo North,8,8,9

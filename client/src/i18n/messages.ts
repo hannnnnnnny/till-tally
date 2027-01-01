@@ -3,6 +3,145 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Same date. Confirm that the second export was taken later.',
+    {
+      'zh-CN': '日期相同，请确认第二份文件的导出时间更晚。',
+      ko: '날짜가 같습니다. 두 번째 파일을 나중에 내보냈는지 확인하세요.',
+      ja: '同じ日付です。2つ目のファイルが後で出力されたことを確認してください。',
+    },
+  ],
+  [
+    'Check movements between these two records before retrying.',
+    {
+      'zh-CN': '重试前请核对两次记录之间的库存变动。',
+      ko: '재시도 전 두 기록 사이의 재고 이동을 확인하세요.',
+      ja: '再試行の前に2つの記録間の在庫移動を確認してください。',
+    },
+  ],
+  [
+    'Review the submitted target and any skipped lines before retrying.',
+    {
+      'zh-CN': '重试前请核对提交的目标数量和跳过的行。',
+      ko: '재시도 전 제출한 목표와 건너뛴 행을 확인하세요.',
+      ja: '再試行の前に送信した目標とスキップされた行を確認してください。',
+    },
+  ],
+  [
+    'Check that the later export includes this location and SKU.',
+    {
+      'zh-CN': '检查后续导出是否包含此地点和 SKU。',
+      ko: '후속 파일에 이 지점과 SKU가 포함되어 있는지 확인하세요.',
+      ja: '後続ファイルにこの拠点とSKUが含まれるか確認してください。',
+    },
+  ],
+  [
+    'All compared targets match the later counts.',
+    {
+      'zh-CN': '所有参与对比的目标均与后续记录吻合。',
+      ko: '대조한 모든 목표가 후속 수량과 일치합니다.',
+      ja: '照合した目標はすべて後続の数量と一致しています。',
+    },
+  ],
+  [
+    'Review unmatched targets',
+    { 'zh-CN': '核对未吻合的目标', ko: '불일치 목표 검토', ja: '一致しない目標を確認' },
+  ],
+  [
+    'No edited or invalid quantities.',
+    {
+      'zh-CN': '没有变更或无效的数量。',
+      ko: '변경 또는 오류 수량이 없습니다.',
+      ja: '変更または無効な数量はありません。',
+    },
+  ],
+  [
+    'Review only edited or invalid rows',
+    {
+      'zh-CN': '仅查看有变更或无效的行',
+      ko: '변경 또는 오류 행만 보기',
+      ja: '変更または無効な行のみ表示',
+    },
+  ],
+  ['Invalid target', { 'zh-CN': '目标无效', ko: '잘못된 목표', ja: '無効な目標' }],
+  ['Unchanged target', { 'zh-CN': '与原数量相同', ko: '기존 수량과 동일', ja: '変更なし' }],
+  ['Changed', { 'zh-CN': '有变更', ko: '변경', ja: '変更あり' }],
+  ['Target review', { 'zh-CN': '目标数量核对', ko: '목표 수량 검토', ja: '目標数量の確認' }],
+  [
+    'Recorded minus target',
+    { 'zh-CN': '后续记录减目标', ko: '후속 기록 − 목표', ja: '後続記録 − 目標' },
+  ],
+  [
+    'Only valid targets are compared with later recorded on-hand counts. Check export scope and intervening movements. A match cannot prove an import succeeded.',
+    {
+      'zh-CN': '仅对比有效目标与后续在手记录。请核对导出范围及期间库存变动。吻合不能证明导入成功。',
+      ko: '유효한 목표만 후속 보유 기록과 대조합니다. 내보낸 범위와 그사이의 재고 이동을 확인하세요. 일치만으로 가져오기 성공을 입증할 수 없습니다.',
+      ja: '有効な目標のみ後続の手持記録と照合します。出力範囲とその間の在庫移動を確認してください。一致しても取り込み成功は証明できません。',
+    },
+  ],
+  ['Follow-up date', { 'zh-CN': '后续日期', ko: '후속 날짜', ja: '後続日付' }],
+  [
+    'Choose a later synthetic All states export',
+    {
+      'zh-CN': '选择后续合成 All states 导出',
+      ko: '후속 합성 All states 파일 선택',
+      ja: '後続の架空のAll statesファイルを選択',
+    },
+  ],
+  [
+    'Different from both counts',
+    { 'zh-CN': '与原数量和目标均不同', ko: '두 수량 모두와 다름', ja: '両方の数量と不一致' },
+  ],
+  ['Matches target', { 'zh-CN': '符合目标', ko: '목표와 일치', ja: '目標と一致' }],
+  [
+    'Still at original count',
+    { 'zh-CN': '仍为原数量', ko: '기존 수량과 동일', ja: '元の数量のまま' },
+  ],
+  ['Missing follow-up row', { 'zh-CN': '缺少后续记录', ko: '후속 행 없음', ja: '後続の行なし' }],
+  [
+    'Compare recorded counts',
+    { 'zh-CN': '核对后续记录', ko: '후속 기록 대조', ja: '後続記録と照合' },
+  ],
+  [
+    'The follow-up date cannot precede the original date.',
+    {
+      'zh-CN': '后续日期不能早于原日期。',
+      ko: '후속 날짜는 원래 날짜보다 빠를 수 없습니다.',
+      ja: '後続日付は元の日付以降にしてください。',
+    },
+  ],
+  [
+    'No changed quantities here. If you intended a change, check On hand (new).',
+    {
+      'zh-CN': '未发现变更的数量。如需变更，请核对 On hand (new)。',
+      ko: '수량 변경이 없습니다. 변경이 필요하면 On hand (new)를 확인하세요.',
+      ja: '数量の変更はありません。変更する場合はOn hand (new)を確認してください。',
+    },
+  ],
+  ['Proposed difference', { 'zh-CN': '拟变更差额', ko: '변경 예정 차이', ja: '変更予定差' }],
+  ['No quantity change', { 'zh-CN': '数量未变', ko: '수량 변경 없음', ja: '数量変更なし' }],
+  [
+    'Invalid target · check the whole number on this line.',
+    {
+      'zh-CN': '目标无效，请核对该行整数。',
+      ko: '목표가 잘못되었습니다. 이 행의 정수를 확인하세요.',
+      ja: '目標が無効です。この行の整数を確認してください。',
+    },
+  ],
+  ['No target entered', { 'zh-CN': '未填写目标', ko: '목표 미입력', ja: '目標の入力なし' }],
+  [
+    'Read-only comparison of On hand (current) and On hand (new). Keep the original count for verification. Blank targets are not zeros.',
+    {
+      'zh-CN':
+        '只读对比 On hand (current) 和 On hand (new)。请保留原数量供核验。目标为空不表示零。',
+      ko: 'On hand (current)와 On hand (new)를 읽기 전용으로 비교합니다. 검증을 위해 기존 수량을 유지하세요. 빈 목표는 0이 아닙니다.',
+      ja: 'On hand (current)とOn hand (new)の読み取り専用比較です。検証のために元の数量を残してください。目標の空欄はゼロを意味しません。',
+    },
+  ],
+  [
+    'Proposed on-hand changes',
+    { 'zh-CN': '拟变更的在手数量', ko: '보유 재고 변경안', ja: '手持在庫の変更案' },
+  ],
+  [
     'Open this file in Available by location',
     {
       'zh-CN': '用此文件按地点核对可售数量',

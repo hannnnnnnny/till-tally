@@ -36,6 +36,7 @@ export function snapshotFromCsv(csv: WeeklyPreview) {
   function optional(name: string) {
     return csv.headers.includes(name) ? column(name) : -1;
   }
+  const target = optional('On hand (new)');
   const incoming = optional('Incoming (not editable)');
   const committed = optional('Committed (not editable)');
   const unavailable = optional('Unavailable (not editable)');
@@ -54,6 +55,7 @@ export function snapshotFromCsv(csv: WeeklyPreview) {
       line: csv.sourceLines[i],
       sku: cells[sku],
       location: place,
+      target: cells[target],
       onHand: cells[onHand],
       available: cells[available],
       incoming: cells[incoming],

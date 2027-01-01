@@ -131,3 +131,11 @@ The visible list stays fixed until you select a filter again. The counters updat
 In Exceptions expand **Available by location** below Shopify inventory preview. Use sample available quantities, select Demo North and Demo South, enter 2026-06-14 and check. Expect 5 and 1 available, totaling 6 for these columns. If you chose the file in the All states picker, follow **Open this file in Available by location** and use the same file without another upload.
 
 Choose [available-review.csv](../sample-data/shopify/available-review.csv), select both sites and enter the date again. Filter **Not stocked** for STOCK at North. South’s zero is excluded. Filter **Missing, invalid or negative** for the blank and −1 on RETURNS. Only the unfiltered view offers totals and only for fully numeric selections. This sample requires one unique catalog SKU per row and synthetic location headers starting with Demo and a space, followed by an English letter or digit, using English letters, digits, spaces or hyphens. Select only actual location columns. It makes no assignment or inventory changes.
+
+### Proposed stock and later records
+
+Use the All states picker for [planned.csv](../sample-data/shopify/planned.csv). Select Demo South on 2026-06-14 and preview. In **Proposed on-hand changes**, look for two changes, one unchanged target and one blank. Filter to edits and check the zero for STOCK, without changing its recorded eight or the five available.
+
+Choose [observed.csv](../sample-data/shopify/observed.csv) inside the comparison and use 2026-06-15. Compare recorded counts and review unmatched targets. STOCK still shows eight on the later line 4. RETURNS matches seven on line 2. CONTROL has no later row. UNKNOWN had no target. The later Demo North count is unrelated. Check skipped lines, export scope and movements. A match or difference alone cannot establish what happened to an import. Dates are user-supplied. Same-day files require the reviewer to confirm their order.
+
+Only compare synthetic All states exports with explicit SKU, Location, Available (not editable) and On hand (current). The original file must also have On hand (new). This is a whole-number comparison, not full import validation. The app never submits or changes inventory.
