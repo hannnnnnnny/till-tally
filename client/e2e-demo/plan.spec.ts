@@ -10,7 +10,7 @@ test('planned edits remain separate from current stock and later evidence is sco
   await place.selectOption('Demo South');
   await panel.getByLabel('Stock-count date').fill('2026-06-14');
   await panel.getByRole('button', { name: 'Preview counts' }).press('Enter');
-  const summary = panel.locator('summary').filter({ hasText: 'Proposed on-hand changes' });
+  const summary = page.locator('summary').filter({ hasText: 'Proposed on-hand changes' });
   const review = panel.locator('details').filter({ has: summary });
   await summary.press('Enter');
   await expect(review).toContainText('8 → 0');
@@ -36,6 +36,8 @@ test('planned edits remain separate from current stock and later evidence is sco
   await day.fill('2026-06-13');
   await compare.press('Enter');
   await expect(review.getByRole('alert')).toContainText('cannot precede');
+  await day.fill('2026-06-14');
+  await expect(review).toContainText('Confirm that the second export was taken later.');
   await day.fill('2026-06-15');
   await compare.press('Enter');
   await expect(review).toContainText('STOCK · Still at original count');
@@ -50,7 +52,8 @@ test('planned edits remain separate from current stock and later evidence is sco
     panel.getByRole('table').getByRole('row').filter({ hasText: 'STOCK' }).getByRole('cell'),
   ).toHaveText(['8', '5']);
   await day.fill('2026-06-16');
-  await expect(review).not.toContainText('Matches target');
+  await expect(review.getByLabel('Review unmatched targets')).toHaveCount(0);
+  await expect(review).not.toContainText('Still at original count');
   await place.selectOption('Demo North');
   await expect(review).toHaveCount(0);
   await expect(page.getByText('8 matched weekly rows')).toBeVisible();

@@ -89,6 +89,7 @@ export function FollowUp({ file, location, date }: PlanProps) {
         {t('Compare recorded counts')}
       </button>
       {error != null && <p role="alert">{errorText(error, 'Unable to preview counts.')}</p>}
+      {day === date && <p>{t('Same date. Confirm that the second export was taken later.')}</p>}
       {result && (
         <div aria-live="polite">
           <strong>

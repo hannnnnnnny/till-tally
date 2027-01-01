@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Same date. Confirm that the second export was taken later.',
+    {
+      'zh-CN': '日期相同，请确认第二份文件的导出时间更晚。',
+      ko: '날짜가 같습니다. 두 번째 파일을 나중에 내보냈는지 확인하세요.',
+      ja: '同じ日付です。2つ目のファイルが後で出力されたことを確認してください。',
+    },
+  ],
+  [
     'Check movements between these two records before retrying.',
     {
       'zh-CN': '重试前请核对两次记录之间的库存变动。',
