@@ -13,7 +13,7 @@ export function PhysicalTake({
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [selection, setSelection] = useState<string[] | null>(null);
-  const { items, outstanding } = physicalReview(rows, values);
+  const { items, outstanding, differences } = physicalReview(rows, values);
   return (
     <details className="rounded-lg border p-3 text-sm">
       <summary className="cursor-pointer font-semibold">
@@ -34,6 +34,13 @@ export function PhysicalTake({
           onClick={() => setSelection(outstanding.map((x) => x.sku))}
         >
           {t('Show items to count')} ({outstanding.length})
+        </button>
+        <button
+          className="rounded border p-2"
+          type="button"
+          onClick={() => setSelection(differences.map((x) => x.sku))}
+        >
+          {t('Recount differences')} ({differences.length})
         </button>
         <button className="rounded border p-2" type="button" onClick={() => setSelection(null)}>
           {t('Show all count rows')}
@@ -78,6 +85,17 @@ export function PhysicalTake({
                     : item.quantity === 0
                       ? t('Counted zero')
                       : t('Count entered')}
+                {item.difference !== null && (
+                  <p>
+                    {t('Physical minus recorded')} · {item.quantity} − ({item.onHand}) ={' '}
+                    {String(item.difference).replace('-', '−')}
+                  </p>
+                )}
+                {item.difference !== null && item.difference !== 0n && (
+                  <p className="font-medium text-amber-900">
+                    {t('Recheck counts and intervening stock movements before adjusting records.')}
+                  </p>
+                )}
               </div>
             </div>
           );

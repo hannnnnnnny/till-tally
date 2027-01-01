@@ -3,6 +3,22 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Recheck counts and intervening stock movements before adjusting records.',
+    {
+      'zh-CN': '调整前请复盘并核实期间的库存变动。',
+      ko: '기록 조정 전 수량과 그사이 발생한 재고 이동을 확인하세요.',
+      ja: '記録を変更する前に再集計し、その間の在庫移動を確認してください。',
+    },
+  ],
+  [
+    'Recount differences',
+    { 'zh-CN': '复盘差异商品', ko: '차이 품목 재실사', ja: '差異商品を再確認' },
+  ],
+  [
+    'Physical minus recorded',
+    { 'zh-CN': '实盘减账面', ko: '실사 수량 − 장부 수량', ja: '実棚数 − 帳簿数' },
+  ],
+  [
     'This list stays fixed while you type. Select a filter again to refresh.',
     {
       'zh-CN': '输入时列表保持不变，重新选择筛选条件可刷新。',
