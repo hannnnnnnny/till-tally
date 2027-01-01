@@ -2,6 +2,22 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  ['No row this week', { 'zh-CN': '本周缺行', ko: '이번 주 행 없음', ja: '今週の行なし' }],
+  ['Sales before refunds', { 'zh-CN': '退款前销售额', ko: '환불 전 매출액', ja: '返金前売上高' }],
+  ['On-hand count', { 'zh-CN': '在手库存', ko: '보유 재고', ja: '手持在庫数' }],
+  ['Net units shipped', { 'zh-CN': '净发货量', ko: '순출고량', ja: '純出荷数' }],
+  [
+    'Reported SKUs only. Net units are shipments less returns. Net sales are sales less refunds (USD).',
+    {
+      'zh-CN': '仅计有记录的 SKU。净发货量为发货减退货，净销售额为销售减退款（美元）。',
+      ko: '보고된 SKU만 집계합니다. 순출고량은 출고량에서 반품량을, 순매출액은 매출액에서 환불액을 뺀 값입니다(USD).',
+      ja: '報告されたSKUのみ。純出荷数は出荷数から返品数を、純売上高は売上高から返金額を引いた値です（米ドル）。',
+    },
+  ],
+  [
+    'Weekly stock sheet',
+    { 'zh-CN': '每周库存核对表', ko: '주간 재고 확인표', ja: '週間在庫確認表' },
+  ],
   [
     'All requested quantities covered',
     {

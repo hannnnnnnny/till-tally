@@ -1,0 +1,56 @@
+import { t } from '../i18n';
+import { usd } from './briefText';
+import type { ProductAssessment } from './rules';
+import { stockSheet } from './stockSheet';
+
+export function StockSheet({ assessments }: { assessments: ProductAssessment[] }) {
+  const sheet = stockSheet(assessments);
+  if (!sheet) return null;
+  return (
+    <details className="stock-sheet my-4 rounded-xl border bg-white p-4 text-sm text-slate-900">
+      <summary className="cursor-pointer font-semibold">
+        {t('Weekly stock sheet')} · {sheet.week}
+      </summary>
+      <p className="my-2">
+        {t(
+          'Reported SKUs only. Net units are shipments less returns. Net sales are sales less refunds (USD).',
+        )}
+      </p>
+      {sheet.missing.length > 0 && (
+        <p className="font-bold text-amber-900">
+          {t('No row this week')} · {sheet.missing.join(', ')}
+        </p>
+      )}
+      <p className="my-2 font-semibold">
+        {t('Net units shipped')} {String(sheet.netUnits)} · {t('Net sales')} {usd(sheet.net)}
+      </p>
+      <div className="grid gap-3 md:grid-cols-2">
+        {sheet.lines.map((item) => (
+          <section key={item.sku} className="rounded-lg border p-3">
+            <h3 className="font-bold">{item.sku}</h3>
+            <dl className="my-2 grid grid-cols-2 gap-1 break-words tabular-nums">
+              {[
+                ['Units shipped', item.shipped],
+                ['Units returned', item.returned],
+                ['Net units shipped', String(item.netUnits)],
+                ['On-hand count', item.stock ?? t('Missing')],
+                ['Snapshot date', item.snapshot ?? t('Missing')],
+                ['Sales before refunds', usd(item.sales)],
+                ['Refunds', usd(item.refunds)],
+                ['Net sales', usd(item.net)],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-slate-600">{t(String(label))}</dt>
+                  <dd className="font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-xs">
+              {t(item.source)} · {t('Line')} {item.line}
+            </p>
+          </section>
+        ))}
+      </div>
+    </details>
+  );
+}
