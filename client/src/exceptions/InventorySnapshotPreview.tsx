@@ -118,7 +118,9 @@ export function InventorySnapshotPreview({
             >
               <option value="">{t('Choose a location')}</option>
               {file.locations.map((l) => (
-                <option key={l}>{l}</option>
+                <option key={l} value={l}>
+                  {l}
+                </option>
               ))}
             </select>
           </label>
