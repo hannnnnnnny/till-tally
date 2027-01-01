@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'The follow-up date cannot precede the original date.',
+    {
+      'zh-CN': '后续日期不能早于原日期。',
+      ko: '후속 날짜는 원래 날짜보다 빠를 수 없습니다.',
+      ja: '後続日付は元の日付以降にしてください。',
+    },
+  ],
+  [
     'No changed quantities here. If you intended a change, check On hand (new).',
     {
       'zh-CN': '未发现变更的数量。如需变更，请核对 On hand (new)。',

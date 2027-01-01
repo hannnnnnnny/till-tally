@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { snapshotFromCsv, selectSnapshot } from './inventorySnapshot';
 import { parseGuestCsv } from './weeklyCsv';
-import { proposedCounts } from './plans';
+import { proposedCounts, followUp } from './plans';
 const fixture = (name: string) =>
   readFileSync(new URL('../../../sample-data/shopify/' + name + '.csv', import.meta.url), 'utf8');
 const parse = (csv: string) => snapshotFromCsv(parseGuestCsv(csv, 'inventory'));
@@ -31,4 +31,23 @@ test('new is a separate proposal, including zero and no-op changes', () => {
     assert.equal(row.invalid, true);
     assert.equal(row.difference, null);
   }
+});
+test('read-back uses the later current count for one exact site and SKU, preserving both lines', () => {
+  const source = parse(plan),
+    text = fixture('observed'),
+    later = parse(text);
+  const compare = (csv: string) => followUp(source, south, day, parse(csv), '2026-06-15');
+  assert.deepEqual(
+    compare(text).map((x) => [x.sku, x.line, x.observed?.line, x.outcome, x.remaining]),
+    [
+      ['STOCK', 2, 4, 'unchanged', 8n],
+      ['RETURNS', 3, 2, 'match', 0n],
+      ['CONTROL', 4, undefined, 'missing', null],
+    ],
+  );
+  assert.equal(compare(text.replace('5,8,', '5,6,0'))[0].outcome, 'other');
+  assert.throws(() => compare(text + 'STOCK,Demo South,5,0,\n'), /row 6/);
+  assert.throws(() => compare(text.replaceAll(south, 'Elsewhere')), /location/);
+  assert.throws(() => followUp(source, south, day, later, '2026-06-13'), /precede/);
+  assert.throws(() => followUp(source, south, day, later, '2026-06-31'), /date/);
 });
