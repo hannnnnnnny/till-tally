@@ -33,3 +33,36 @@ export function availableFile(csv: WeeklyPreview) {
   return { headers, rows, locations };
 }
 export type AvailableFile = ReturnType<typeof availableFile>;
+function availableCell(raw: string) {
+  if (!raw) return { kind: 'missing', value: null } as const;
+  if (raw.toLowerCase() === 'not stocked') return { kind: 'unassigned', value: null } as const;
+  if (!/^-?\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)))
+    return { kind: 'invalid', value: null } as const;
+  const value = Number(raw);
+  return { kind: value < 0 ? 'negative' : value === 0 ? 'zero' : 'positive', value } as const;
+}
+export function checkAvailable(file: AvailableFile, selected: string[], date: string) {
+  if (
+    !selected.length ||
+    new Set(selected).size !== selected.length ||
+    selected.some((h) => !file.locations.includes(h))
+  )
+    throw new LocalizedError(() => t('Select at least one listed location.'));
+  const day = new Date(date + 'T00:00:00Z');
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !Number.isFinite(day.valueOf()) ||
+    day.toISOString().slice(0, 10) !== date
+  )
+    throw new LocalizedError(() => t('Choose a valid stock-count date.'));
+  return file.rows.map(({ sku, line, cells }) => {
+    const sites = selected.map((site) => ({
+      site,
+      ...availableCell(cells[file.headers.indexOf(site)]),
+    }));
+    const total = sites.some((s) => s.value === null)
+      ? null
+      : sites.reduce((sum, s) => sum + BigInt(s.value!), 0n);
+    return { sku, line, sites, total };
+  });
+}

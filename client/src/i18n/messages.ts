@@ -3,6 +3,14 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Select at least one listed location.',
+    {
+      'zh-CN': '请至少选择一个所列地点。',
+      ko: '목록에서 지점을 하나 이상 선택하세요.',
+      ja: '一覧から拠点を1つ以上選んでください。',
+    },
+  ],
+  [
     'Use the Available sample with SKU and Demo location headers.',
     {
       'zh-CN': '请使用含 SKU 和 Demo 地点列的 Available 样例。',
