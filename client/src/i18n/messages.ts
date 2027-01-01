@@ -3,6 +3,26 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'No edited or invalid quantities.',
+    {
+      'zh-CN': '没有变更或无效的数量。',
+      ko: '변경 또는 오류 수량이 없습니다.',
+      ja: '変更または無効な数量はありません。',
+    },
+  ],
+  [
+    'Review only edited or invalid rows',
+    {
+      'zh-CN': '仅查看有变更或无效的行',
+      ko: '변경 또는 오류 행만 보기',
+      ja: '変更または無効な行のみ表示',
+    },
+  ],
+  ['Invalid target', { 'zh-CN': '目标无效', ko: '잘못된 목표', ja: '無効な目標' }],
+  ['Unchanged target', { 'zh-CN': '与原数量相同', ko: '기존 수량과 동일', ja: '変更なし' }],
+  ['Changed', { 'zh-CN': '有变更', ko: '변경', ja: '変更あり' }],
+  ['Target review', { 'zh-CN': '目标数量核对', ko: '목표 수량 검토', ja: '目標数量の確認' }],
+  [
     'Recorded minus target',
     { 'zh-CN': '后续记录减目标', ko: '후속 기록 − 목표', ja: '後続記録 − 目標' },
   ],
