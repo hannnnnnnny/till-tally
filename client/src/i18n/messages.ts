@@ -2,6 +2,60 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  ['Missing SKU row', { 'zh-CN': '缺少 SKU 行', ko: 'SKU 행 누락', ja: 'SKU 行なし' }],
+  [
+    'Check transfers for new lows. Confirm availability before promoting an item. Two snapshots cannot show when or why a count changed.',
+    {
+      'zh-CN': '新降至下限时核对调拨。推广前请确认可售状态。两次快照无法确定变化时刻或原因。',
+      ko: '새로 하한 이하가 된 품목은 이동을 검토하세요. 홍보 전 판매 가능 여부를 확인하세요. 두 시점만으로는 변화 시점이나 이유를 알 수 없습니다.',
+      ja: '新たに下限以下となったら移動を検討し、宣伝前には販売可否を確認してください。2回の記録から変化の時刻や原因は分かりません。',
+    },
+  ],
+  ['Show changes', { 'zh-CN': '筛选变化', ko: '변화 표시', ja: '変化を表示' }],
+  [
+    'Other comparable counts',
+    { 'zh-CN': '其他可比数量', ko: '기타 비교 가능 수량', ja: 'その他の比較可能な数量' },
+  ],
+  ['Check source cells', { 'zh-CN': '核对源单元格', ko: '원본 셀 확인', ja: '元のセルを確認' }],
+  ['Zero to positive', { 'zh-CN': '从零变为正数', ko: '0에서 양수로 전환', ja: 'ゼロからプラス' }],
+  [
+    'Newly at or below limit',
+    { 'zh-CN': '新降至下限或以下', ko: '새로 하한 이하로 감소', ja: '新たに下限以下' },
+  ],
+  [
+    'Low limit per location',
+    { 'zh-CN': '各地点可售下限', ko: '지점별 판매 가능 하한', ja: '拠点ごとの販売可能数の下限' },
+  ],
+  [
+    'Check a later snapshot date.',
+    {
+      'zh-CN': '请核对更晚日期的快照。',
+      ko: '더 늦은 날짜의 스냅샷을 확인하세요.',
+      ja: '後の日付のスナップショットを確認してください。',
+    },
+  ],
+  [
+    'Select exactly the same locations for both dates.',
+    {
+      'zh-CN': '请为两个日期选择完全相同的地点。',
+      ko: '두 날짜에 같은 지점을 선택하세요.',
+      ja: '両日とも同じ拠点を選択してください。',
+    },
+  ],
+  [
+    'Keep all selected locations here, then check a later Available file for the same locations. Reload or reset clears the comparison.',
+    {
+      'zh-CN': '在此保留所选地点，再用较晚的可售导出核对相同地点。刷新或重置会清除对比。',
+      ko: '선택한 모든 지점을 보관하고 같은 지점의 이후 판매 가능 파일을 확인하세요. 새로고침 또는 초기화 시 비교가 지워집니다.',
+      ja: '選択した全拠点を保持し、同じ拠点の後日の販売可能数ファイルを確認してください。再読み込みやリセットで比較が消えます。',
+    },
+  ],
+  [
+    'Availability changes',
+    { 'zh-CN': '可售数量变化', ko: '판매 가능 수량 변화', ja: '販売可能数の変化' },
+  ],
+  ['Forget comparison', { 'zh-CN': '清除对比', ko: '비교 지우기', ja: '比較を解除' }],
+  ['Keep for comparison', { 'zh-CN': '保留用于对比', ko: '비교용으로 보관', ja: '比較用に保持' }],
   ['Source surplus', { 'zh-CN': '调出地可调余量', ko: '출발지 여유 수량', ja: '移動元の余剰数' }],
   [
     'Gap to maximum',
