@@ -1,3 +1,4 @@
+import { AvailabilityChanges } from './AvailabilityChanges';
 import { useImperativeHandle, type Ref, useRef, useState } from 'react';
 import { t, errorText } from '../i18n';
 import { checkUpload } from './importLimits';
@@ -145,6 +146,7 @@ export function AvailablePreview({ handoff }: { handoff: Ref<(csv: WeeklyPreview
         </>
       )}
       {error != null && <p role="alert">{errorText(error, 'Unable to read CSV.')}</p>}
+      <AvailabilityChanges current={result ? { rows: result, date, places } : null} />
       {result && (
         <div aria-live="polite">
           <p className="font-semibold">
