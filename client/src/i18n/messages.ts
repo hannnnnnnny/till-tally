@@ -2,6 +2,63 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  ['Source surplus', { 'zh-CN': '调出地可调余量', ko: '출발지 여유 수량', ja: '移動元の余剰数' }],
+  [
+    'Gap to maximum',
+    { 'zh-CN': '距离上限差额', ko: '최대 수량까지 부족분', ja: '上限までの不足数' },
+  ],
+  ['At or above trigger', { 'zh-CN': '未低于下限', ko: '최소 수량 이상', ja: '下限以上' }],
+  [
+    'Verify balanced counts, nonnegative availability and zero incoming at the destination.',
+    {
+      'zh-CN': '请核对两地数量是否平衡、可售量是否非负，以及调入地在途量是否明确为零。',
+      ko: '두 지점의 재고 합계 일치 여부와 판매 가능 수량이 음수가 아닌지, 도착지 입고 예정이 0인지 확인하세요.',
+      ja: '両拠点の在庫内訳が一致し、販売可能数が負でなく、移動先の入荷予定がゼロであることを確認してください。',
+    },
+  ],
+  [
+    'Missing or invalid row',
+    { 'zh-CN': '缺行或行无效', ko: '행 누락 또는 오류', ja: '行なしまたは無効' },
+  ],
+  [
+    'Enter three nonnegative whole counts. Minimum cannot exceed maximum.',
+    {
+      'zh-CN': '请输入三个非负整数。下限不能高于上限。',
+      ko: '0 이상 정수 세 개를 입력하세요. 최소치는 최대치 이하여야 합니다.',
+      ja: '0 以上の整数を3つ入力してください。下限は上限以下にしてください。',
+    },
+  ],
+  [
+    'Below minimum, fill toward maximum using only available units above the source reserve. Same limits for all destination rows. Verify current stock and transfer eligibility. No transfer is created.',
+    {
+      'zh-CN':
+        '调入地可售量低于下限时，最多补到上限。只用调出地可售量超过保留量的部分。所有调入地行共用同一组设置。请核对最新库存和调拨资格，此处不会创建调拨。',
+      ko: '도착지 판매 가능 수량이 최소치보다 적으면 출발지 보유 하한을 초과하는 판매 가능 재고로 최대치까지 채웁니다. 도착지 모든 행에 같은 기준을 적용합니다. 현재 재고와 이동 가능 여부를 확인하세요. 실제 이동은 생성되지 않습니다.',
+      ja: '移動先の販売可能数が下限未満なら、移動元に残す数を超えた販売可能在庫で上限まで補います。移動先の全行に同じ条件を適用します。最新在庫と移動可否を確認してください。移動は作成されません。',
+    },
+  ],
+  ['Destination', { 'zh-CN': '调入地点', ko: '도착 지점', ja: '移動先' }],
+  [
+    'Short of maximum after transfer',
+    {
+      'zh-CN': '调拨后距离上限仍差',
+      ko: '이동 후 최대 수량까지 부족분',
+      ja: '移動後の上限までの不足数',
+    },
+  ],
+  ['Check both locations', { 'zh-CN': '核对两个地点', ko: '두 지점 확인', ja: '両拠点を確認' }],
+  ['Units to review', { 'zh-CN': '待核对件数', ko: '검토 수량', ja: '確認する数量' }],
+  ['Keep at source', { 'zh-CN': '调出地保留量', ko: '출발지 보유 하한', ja: '移動元に残す数' }],
+  [
+    'Destination maximum',
+    { 'zh-CN': '调入地最高可售量', ko: '도착지 최대 수량', ja: '移動先の上限' },
+  ],
+  [
+    'Destination minimum',
+    { 'zh-CN': '调入地最低可售量', ko: '도착지 최소 수량', ja: '移動先の下限' },
+  ],
+  ['Transfer from', { 'zh-CN': '调出地点', ko: '출발 지점', ja: '移動元' }],
+  ['Check a transfer', { 'zh-CN': '核对调拨', ko: '재고 이동 검토', ja: '在庫移動を確認' }],
   [
     'Enter a unit price above to start.',
     {

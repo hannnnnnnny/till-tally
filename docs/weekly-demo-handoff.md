@@ -158,3 +158,7 @@ With a 25% discount each USD 20 item sells for USD 15. Review STOCK first (USD 1
 ### Compare list margins
 
 In **Check a planned discount**, enter STOCK at USD 30 with USD 18 cost, and UNKNOWN at USD 40 with no cost. Open **Compare list margins**. The 40% goal gives cost ceilings of USD 18 and USD 24. **Show matches only** keeps STOCK. Set the goal to 60% and neither qualifies. Show all again to see USD 12 and USD 16 ceilings. Check the empty cost above. Changing the discount affects only the promotion, never the list-price ranking. Clear the scenario when finished.
+
+### Check a transfer before moving stock
+
+In Shopify inventory preview choose `sample-data/shopify/transfer.csv`, Demo B and 2026-06-14. Preview counts and open **Check a transfer**. Choose Demo A as the source. Enter 5 for minimum, 10 for maximum and 3 to keep at the source. STOCK shows 5 to review (Demo A 8 → 3 and Demo B 3 → 8). Its 20 incoming at Demo A do not increase the amount. CONTROL at minimum stays unchanged. Check RETURNS and UNKNOWN before moving anything. Lower the reserve to 1 to see STOCK reach 10. Confirm counts, open transfers, destination and timing outside this demo. It cannot move stock.

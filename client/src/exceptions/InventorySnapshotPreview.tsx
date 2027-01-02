@@ -1,3 +1,4 @@
+import { TransferCheck } from './TransferCheck';
 import { PlanView } from './PlanView';
 import { hasAvailableColumns } from './available';
 import { PhysicalTake } from './PhysicalTake';
@@ -193,6 +194,7 @@ export function InventorySnapshotPreview({
             </tbody>
           </table>
           <StockChecks rows={rows} file={file} location={location} date={date} />
+          <TransferCheck file={file} location={location} date={date} />
           <PhysicalTake rows={rows} location={location} date={date} />
           <PlanView file={file} location={location} date={date} />
         </>

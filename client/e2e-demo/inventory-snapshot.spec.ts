@@ -95,7 +95,11 @@ for (const [language, sample, show, committed, incoming, matched] of [
     const use = page.getByRole('button', { name: sample });
     await use.press('Enter');
     const panel = page.locator('section').filter({ has: use }).last();
-    const place = panel.locator('select');
+    const place = panel.getByRole('combobox', {
+      name: { en: 'Inventory location', 'zh-CN': '库存地点', ko: '재고 위치', ja: '在庫拠点' }[
+        language
+      ],
+    });
     await place.selectOption('Demo North');
     await panel.locator('input[type=date]').fill('2026-06-14');
     const preview = panel.getByRole('button', { name: show });
