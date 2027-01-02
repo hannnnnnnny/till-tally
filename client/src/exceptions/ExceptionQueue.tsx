@@ -1,3 +1,5 @@
+import { MinimumWatch } from './MinimumWatch';
+import type { Minimums } from './minimums';
 import { StockSheet } from './StockSheetView';
 import { ReturnReview } from './ReturnReview';
 import { currentLanguage, t } from '../i18n';
@@ -55,16 +57,27 @@ function additionalFindings(
 
 export function ExceptionQueue({ rows, latestWeek }: { rows: WeeklyRow[]; latestWeek: string }) {
   const assessments = assess(rows);
+  const [values, change] = useState<Minimums>({});
   return (
-    <WeeklyReview latestWeek={latestWeek} key={assessments[0]?.week} assessments={assessments} />
+    <WeeklyReview
+      values={values}
+      change={change}
+      latestWeek={latestWeek}
+      key={assessments[0]?.week}
+      assessments={assessments}
+    />
   );
 }
 
 // Opening evidence is a choice for this week. A new week starts collapsed.
 function WeeklyReview({
+  values,
+  change,
   assessments,
   latestWeek,
 }: {
+  values: Minimums;
+  change: (v: Minimums) => void;
   assessments: ProductAssessment[];
   latestWeek: string;
 }) {
@@ -114,6 +127,12 @@ function WeeklyReview({
   return (
     <>
       <WeeklyBrief latestWeek={latestWeek} assessments={assessments} openEvidence={openEvidence} />
+      <MinimumWatch
+        values={values}
+        change={change}
+        items={assessments}
+        historical={assessments[0]?.week !== latestWeek}
+      />
       <StockSheet latestWeek={latestWeek} assessments={assessments} />
       <ReturnReview assessments={assessments} />
       <section aria-label={t('Prioritized exceptions')} className="space-y-3 text-sm">
