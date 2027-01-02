@@ -1,3 +1,4 @@
+import { ListMargins } from './ListMargins';
 import { useState } from 'react';
 import { t } from '../i18n';
 import { catalog } from './weekly';
@@ -14,6 +15,7 @@ const sample: Quotes = {
 export function PromotionCheck() {
   const [quotes, write] = useState<Quotes>({});
   const [percent, setPercent] = useState('25');
+  const [reset, setReset] = useState(0);
   const rows = promotion(quotes, percent);
   const losses = rows?.filter((r) => r.profit !== null && r.profit < 0n);
   const inputClass = 'block w-full rounded border border-slate-400 p-2 text-base';
@@ -55,6 +57,7 @@ export function PromotionCheck() {
             className="rounded border p-2"
             onClick={() => {
               write({});
+              setReset((n) => n + 1);
               setPercent('25');
             }}
           >
@@ -132,6 +135,7 @@ export function PromotionCheck() {
           </li>
         ))}
       </ul>
+      <ListMargins key={reset} quotes={quotes} />
     </details>
   );
 }

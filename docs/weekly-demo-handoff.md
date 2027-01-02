@@ -154,3 +154,7 @@ On June 14 open **My stock minimums** with Enter. Set STOCK to 15 and CONTROL to
 
 Under the weekly decisions open **Check a planned discount** and choose **Use sample prices**.
 With a 25% discount each USD 20 item sells for USD 15. Review STOCK first (USD 16 cost, USD 1 loss), UNKNOWN (needs cost), CONTROL (at cost), then RETURNS (explicit zero cost). Change the discount to 20% and STOCK breaks even. At 100%, the margin percentage is unavailable because the discounted price is zero. Clear the scenario and confirm the original eight weekly rows and USD 1,080 net sales are unchanged. The four price pairs are independent examples, not historical order prices or a checkout integration.
+
+### Compare list margins
+
+In **Check a planned discount**, enter STOCK at USD 30 with USD 18 cost, and UNKNOWN at USD 40 with no cost. Open **Compare list margins**. The 40% goal gives cost ceilings of USD 18 and USD 24. **Show matches only** keeps STOCK. Set the goal to 60% and neither qualifies. Show all again to see USD 12 and USD 16 ceilings. Check the empty cost above. Changing the discount affects only the promotion, never the list-price ranking. Clear the scenario when finished.
