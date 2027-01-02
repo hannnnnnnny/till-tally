@@ -1,7 +1,7 @@
 import { catalog } from './weekly';
 export type Quotes = Record<string, { price: string; cost: string }>;
 // Decimal input directly to cents or basis points. Bound length before BigInt.
-function fixed(text: string) {
+export function fixed(text: string) {
   const value = text.trim();
   if (!/^\d{1,12}(\.\d{1,2})?$/.test(value)) return null;
   const [whole, fraction = ''] = value.split('.');
