@@ -2,6 +2,34 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  [
+    'Check receipts and any missing weeks. These counts cannot establish how long stock was unavailable.',
+    {
+      'zh-CN': '请核对收货记录和缺失周。这些盘点无法确定持续缺货时间。',
+      ko: '입고 기록과 누락된 주를 확인하세요. 이 수량만으로 품절 기간을 알 수 없습니다.',
+      ja: '入荷記録と未記録の週を確認してください。これらの棚卸だけでは欠品期間は分かりません。',
+    },
+  ],
+  [
+    'Zero counts / Sundays since then',
+    {
+      'zh-CN': '此后零库存记录数 / 周日数',
+      ko: '이후 재고가 0인 기록 수 / 일요일 수',
+      ja: '以降のゼロ記録数 / 日曜日数',
+    },
+  ],
+  [
+    'No earlier positive week-end count in this history.',
+    {
+      'zh-CN': '现有记录中没有更早的周末正库存。',
+      ko: '이 기록에 이전 주말의 양수 재고가 없습니다.',
+      ja: 'この履歴には過去の正の週末在庫がありません。',
+    },
+  ],
+  [
+    'Latest positive week-end count',
+    { 'zh-CN': '最近一次周末正库存', ko: '최근 양수였던 주말 재고', ja: '直近の正の週末在庫' },
+  ],
   ['Missing SKU row', { 'zh-CN': '缺少 SKU 行', ko: 'SKU 행 누락', ja: 'SKU 行なし' }],
   [
     'Check transfers for new lows. Confirm availability before promoting an item. Two snapshots cannot show when or why a count changed.',

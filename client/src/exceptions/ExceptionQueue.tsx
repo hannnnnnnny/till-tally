@@ -60,6 +60,7 @@ export function ExceptionQueue({ rows, latestWeek }: { rows: WeeklyRow[]; latest
   const [values, change] = useState<Minimums>({});
   return (
     <WeeklyReview
+      rows={rows}
       values={values}
       change={change}
       latestWeek={latestWeek}
@@ -71,11 +72,13 @@ export function ExceptionQueue({ rows, latestWeek }: { rows: WeeklyRow[]; latest
 
 // Opening evidence is a choice for this week. A new week starts collapsed.
 function WeeklyReview({
+  rows,
   values,
   change,
   assessments,
   latestWeek,
 }: {
+  rows: WeeklyRow[];
   values: Minimums;
   change: (v: Minimums) => void;
   assessments: ProductAssessment[];
@@ -133,7 +136,7 @@ function WeeklyReview({
         items={assessments}
         historical={assessments[0]?.week !== latestWeek}
       />
-      <StockSheet latestWeek={latestWeek} assessments={assessments} />
+      <StockSheet rows={rows} latestWeek={latestWeek} assessments={assessments} />
       <ReturnReview assessments={assessments} />
       <section aria-label={t('Prioritized exceptions')} className="space-y-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-1 text-slate-600">

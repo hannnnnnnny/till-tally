@@ -1,3 +1,5 @@
+import { zeroHistory } from './zeroHistory';
+import { sourceLabel, type WeeklyRow } from './weekly';
 import './stockSheet.css';
 import { downloadSheet } from './stockSheetCsv';
 import { t } from '../i18n';
@@ -5,10 +7,35 @@ import { usd } from './briefText';
 import type { ProductAssessment } from './rules';
 import { stockSheet, stockNotes } from './stockSheet';
 
+function LastPositive({ rows, sku, week }: { rows: WeeklyRow[]; sku: string; week: string }) {
+  const prior = zeroHistory(rows, sku, week);
+  if (!prior) return <p>{t('No earlier positive week-end count in this history.')}</p>;
+  const { positive, zeros, sundays } = prior;
+  return (
+    <div className="my-2 rounded bg-slate-50 p-2 text-xs">
+      <p className="font-semibold">
+        {t('Latest positive week-end count')} · {positive.week} · {positive.stock}
+      </p>
+      <p>
+        {sourceLabel(positive)} · {t('Line')} {positive.row}
+      </p>
+      <p>
+        {t('Zero counts / Sundays since then')} · {zeros} / {sundays}
+      </p>
+      <p>
+        {t(
+          'Check receipts and any missing weeks. These counts cannot establish how long stock was unavailable.',
+        )}
+      </p>
+    </div>
+  );
+}
 export function StockSheet({
+  rows,
   assessments,
   latestWeek,
 }: {
+  rows: WeeklyRow[];
   latestWeek: string;
   assessments: ProductAssessment[];
 }) {
@@ -68,6 +95,9 @@ export function StockSheet({
             >
               {t(notes[item.status])}
             </p>
+            {item.status === 'zero' && (
+              <LastPositive rows={rows} sku={item.sku} week={sheet.week} />
+            )}
             <dl className="my-2 grid grid-cols-2 gap-1 break-words tabular-nums">
               {[
                 ['Units shipped', item.shipped],
