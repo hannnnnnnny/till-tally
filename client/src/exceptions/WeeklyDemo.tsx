@@ -1,3 +1,4 @@
+import { PromotionCheck } from './PromotionCheck';
 import { RemovalReview } from './RemovalReview';
 import { AvailablePreview } from './AvailablePreview';
 import { LanguagePicker } from '../i18n/LanguagePicker';
@@ -269,6 +270,7 @@ export function WeeklyDemo() {
             )}
           </div>
         )}
+        <PromotionCheck key={'promo-' + resetCount} />
         <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h2 className="text-xl font-semibold">{t('Import a weekly CSV')}</h2>

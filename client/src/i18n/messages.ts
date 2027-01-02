@@ -2,6 +2,58 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  [
+    'Check exclusions or reduce the discount on loss-making items. Each unit discount rounds half up to cents. Gross profit = discounted price minus cost. No fees, tax or stacked offers.',
+    {
+      'zh-CN':
+        '请核对是否排除亏损商品或降低折扣力度。每件减免按美分四舍五入，毛利额为折后价减成本。未计费用、税费或叠加优惠。',
+      ko: '손실 품목은 제외하거나 할인율을 낮출지 검토하세요. 개당 할인액은 센트 단위로 반올림합니다. 매출총이익은 할인가에서 원가를 뺀 값입니다. 수수료, 세금, 중복 할인은 제외합니다.',
+      ja: '赤字品の対象外設定や割引率の引き下げを検討してください。1点ごとの割引額はセント単位で四捨五入します。粗利益は割引後価格から原価を引いた額です。手数料、税、重複割引は含みません。',
+    },
+  ],
+  [
+    'Use nonnegative amounts with up to 12 whole digits and two decimals.',
+    {
+      'zh-CN': '金额不能为负，整数最多 12 位，小数最多 2 位。',
+      ko: '0 이상, 정수부 12자리와 소수부 2자리 이내로 입력하세요.',
+      ja: '0 以上で整数部12桁、小数部2桁以内の金額を入力してください。',
+    },
+  ],
+  [
+    'Enter 0–100 with up to two decimals.',
+    {
+      'zh-CN': '请输入 0–100，最多两位小数。',
+      ko: '0~100 사이의 값을 소수점 이하 두 자리까지 입력하세요.',
+      ja: '0～100 を小数第2位までで入力してください。',
+    },
+  ],
+  [
+    'Synthetic USD per unit. Enter your own example or load sample prices. Separate from weekly history. Reload or reset clears inputs.',
+    {
+      'zh-CN':
+        '按件试算，单位为美元。请使用合成数据或载入示例。与周记录独立，刷新或重置会清空输入。',
+      ko: '개당 USD 기준입니다. 가상 데이터나 예시 가격을 사용하세요. 주간 기록과 별개이며 새로고침 또는 초기화 시 지워집니다.',
+      ja: '1点あたりの米ドルで試算します。架空の値かサンプルを使用してください。週次履歴とは別で、再読み込みやリセットで入力は消えます。',
+    },
+  ],
+  ['Clear scenario', { 'zh-CN': '清空试算', ko: '시나리오 지우기', ja: '試算をクリア' }],
+  [
+    'Use sample prices',
+    { 'zh-CN': '使用示例价格', ko: '예시 가격 사용', ja: 'サンプル価格を使用' },
+  ],
+  ['Unit discount', { 'zh-CN': '每件减免', ko: '개당 할인액', ja: '1点あたりの割引額' }],
+  ['After discount', { 'zh-CN': '折后价', ko: '할인가', ja: '割引後価格' }],
+  ['Above cost', { 'zh-CN': '高于成本', ko: '원가 초과', ja: '原価超え' }],
+  ['At cost', { 'zh-CN': '与成本持平', ko: '원가와 동일', ja: '原価と同額' }],
+  ['Enter price', { 'zh-CN': '请填写单价', ko: '단가 입력', ja: '単価を入力' }],
+  ['Enter cost', { 'zh-CN': '请填写成本', ko: '원가 입력', ja: '原価を入力' }],
+  ['Below cost', { 'zh-CN': '低于成本', ko: '원가 미만', ja: '原価割れ' }],
+  ['Unit cost', { 'zh-CN': '单位成本', ko: '단위 원가', ja: '単位原価' }],
+  ['Discount (%)', { 'zh-CN': '降价比例 (%)', ko: '할인율 (%)', ja: '割引率 (%)' }],
+  [
+    'Check a planned discount',
+    { 'zh-CN': '核对拟议折扣', ko: '할인 계획 검토', ja: '割引予定を確認' },
+  ],
   ['Check minimum', { 'zh-CN': '核对下限', ko: '최소 수량 확인', ja: '下限を確認' }],
   ['Week-end on hand', { 'zh-CN': '周末在手库存', ko: '주말 보유 재고', ja: '週末の手持在庫' }],
   [
