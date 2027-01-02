@@ -2,6 +2,53 @@ import type { Language } from './index';
 type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
+  ['Check minimum', { 'zh-CN': '核对下限', ko: '최소 수량 확인', ja: '下限を確認' }],
+  ['Week-end on hand', { 'zh-CN': '周末在手库存', ko: '주말 보유 재고', ja: '週末の手持在庫' }],
+  [
+    'Both weeks at or below',
+    { 'zh-CN': '连续两周达到或低于下限', ko: '2주 연속 최소 수량 이하', ja: '2週連続で下限以下' },
+  ],
+  [
+    'Newly at or below',
+    {
+      'zh-CN': '本周降至下限或以下',
+      ko: '이번 주 최소 수량 이하로 하락',
+      ja: '今週下限以下に低下',
+    },
+  ],
+  [
+    'On hand vs minimum',
+    { 'zh-CN': '在手库存减下限', ko: '보유 재고와 최소 수량의 차이', ja: '手持在庫と下限の差' },
+  ],
+  ['Minimum units', { 'zh-CN': '下限件数', ko: '최소 수량', ja: '下限数' }],
+  ['Above minimum', { 'zh-CN': '高于下限', ko: '최소 수량 초과', ja: '下限超過' }],
+  [
+    'Compare week-end on hand with your minimum. Check incoming deliveries before ordering. Differences are not order quantities.',
+    {
+      'zh-CN': '用周末在手库存对照下限。订货前先核实在途交付，差额不是订购量。',
+      ko: '주말 보유 재고를 최소 수량과 비교합니다. 주문 전 입고 일정을 확인하세요. 차이는 주문량이 아닙니다.',
+      ja: '週末の手持在庫を下限と比較します。発注前に入荷予定を確認してください。差は発注数ではありません。',
+    },
+  ],
+  [
+    'Use whole units from 0 to 9007199254740991.',
+    {
+      'zh-CN': '请输入 0 到 9007199254740991 之间的整数。',
+      ko: '0에서 9007199254740991 사이의 정수를 입력하세요.',
+      ja: '0 から 9007199254740991 までの整数を入力してください。',
+    },
+  ],
+  [
+    'Enter minimum units by SKU. Blank skips a SKU. Zero watches for no stock. Settings clear on reset or reload.',
+    {
+      'zh-CN': '按 SKU 输入下限件数。留空跳过，填 0 只提醒零库存。重置或刷新会清除此设置。',
+      ko: 'SKU별 최소 수량을 입력하세요. 빈칸은 제외하고 0은 재고가 없을 때만 표시합니다. 초기화하거나 새로고침하면 설정이 지워집니다.',
+      ja: 'SKU ごとに下限数を入力します。空欄は対象外、0 は在庫ゼロのみを確認します。リセットや再読み込みで設定は消えます。',
+    },
+  ],
+  ['Verify count', { 'zh-CN': '核对盘点', ko: '실사 확인', ja: '棚卸を確認' }],
+  ['At or below minimum', { 'zh-CN': '达到或低于下限', ko: '최소 수량 이하', ja: '下限以下' }],
+  ['My stock minimums', { 'zh-CN': '我的库存下限', ko: '내 최소 재고', ja: '在庫の下限設定' }],
   [
     'Download filtered removals',
     {
