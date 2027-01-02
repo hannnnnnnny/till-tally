@@ -166,3 +166,7 @@ In Shopify inventory preview choose `sample-data/shopify/transfer.csv`, Demo B a
 ### Compare availability at two dates
 
 In **Available by location**, choose `sample-data/shopify/change-start.csv`, check Demo North and Demo South for June 14, 2026, then **Keep for comparison**. Choose `change-end.csv` from the same folder. Check both locations for June 21. With a limit of 1 the only new low is STOCK in Demo North (2 → 1). Choose **Zero to positive** for Demo South (0 → 1). STOCK's two-location total is unchanged. Verify three other source cells separately. Set the limit to zero to find UNKNOWN in Demo South (1 → 0). Forget the comparison after review. The two dates describe observations only.
+
+### Look back from zero stock
+
+Import `sample-data/weekly-review/stock-sheet.csv` and open **Weekly stock sheet** for June 21. STOCK's zero links back by date and line to 12 on June 14, starting sample line 2. The fraction counts zero observations over all Sundays since that positive count. See `zeroHistory.spec.ts` for a skipped Sunday, a later positive count and historical review. Missing dates prevent a claim of continuous absence.
