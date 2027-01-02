@@ -3,6 +3,55 @@ type Translation = Record<Exclude<Language, 'en'>, string>;
 // English source text is the key and fallback. Keep translations together for review.
 export const messages = new Map<string, Translation>([
   [
+    'Enter a unit price above to start.',
+    {
+      'zh-CN': '请先在上方输入单价。',
+      ko: '먼저 위에 단가를 입력하세요.',
+      ja: 'まず上で単価を入力してください。',
+    },
+  ],
+  [
+    'No matches at this margin.',
+    {
+      'zh-CN': '没有已确认达到该毛利率的商品。',
+      ko: '이 이익률을 충족하는 품목이 없습니다.',
+      ja: 'この粗利率を満たすと確認できた商品はありません。',
+    },
+  ],
+  [
+    'Cost ceiling = price × (100% − goal), rounded down to cents. This limit never fills a missing cost.',
+    {
+      'zh-CN': '成本上限为单价 ×（100% − 目标毛利率），向下取整到美分。缺失的实际成本仍为空。',
+      ko: '원가 상한은 단가 × (100% − 목표율)에서 센트 미만을 버린 값입니다. 누락된 원가를 대신 입력하지 않습니다.',
+      ja: '原価上限は単価 ×（100% − 目標率）のセント未満を切り捨てた額です。未入力の原価は補完しません。',
+    },
+  ],
+  [
+    'Use the unit prices above before discounts. Sorted by (price − cost) ÷ price. Check the goal before rounding. A positive price is required.',
+    {
+      'zh-CN':
+        '使用上方未打折的单价，按（单价 − 成本）÷ 单价从高到低排序。以未舍入的数值判定是否达标。单价须大于零。',
+      ko: '위의 할인 전 단가를 사용합니다. (단가 − 원가) ÷ 단가가 높은 순으로 정렬하고 반올림 전에 판정합니다. 단가는 0보다 커야 합니다.',
+      ja: '上の割引前の単価を使い、（単価 − 原価）÷ 単価の高い順に表示します。丸める前に判定します。単価は正の値が必要です。',
+    },
+  ],
+  ['Cost ceiling', { 'zh-CN': '成本上限', ko: '원가 상한', ja: '原価上限' }],
+  ['Cannot assess', { 'zh-CN': '无法判断', ko: '평가 불가', ja: '判定不可' }],
+  ['Below goal', { 'zh-CN': '未达标', ko: '목표 미달', ja: '目標未達' }],
+  ['Meets goal', { 'zh-CN': '达标', ko: '목표 충족', ja: '目標達成' }],
+  [
+    'Show matches only',
+    { 'zh-CN': '只看达标商品', ko: '목표 충족 품목만 표시', ja: '条件を満たす商品のみ表示' },
+  ],
+  [
+    'Minimum gross margin (%)',
+    { 'zh-CN': '最低毛利率 (%)', ko: '최소 매출총이익률 (%)', ja: '最低粗利率 (%)' },
+  ],
+  [
+    'Compare list margins',
+    { 'zh-CN': '对比标价毛利率', ko: '정가 마진 비교', ja: '定価の粗利率を比較' },
+  ],
+  [
     'Check exclusions or reduce the discount on loss-making items. Each unit discount rounds half up to cents. Gross profit = discounted price minus cost. No fees, tax or stacked offers.',
     {
       'zh-CN':

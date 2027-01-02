@@ -1,3 +1,4 @@
+import { ListMargins } from './ListMargins';
 import { useState } from 'react';
 import { t } from '../i18n';
 import { catalog } from './weekly';
@@ -132,6 +133,7 @@ export function PromotionCheck() {
           </li>
         ))}
       </ul>
+      <ListMargins key={Object.keys(quotes).length ? 'active' : 'empty'} quotes={quotes} />
     </details>
   );
 }
