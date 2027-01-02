@@ -37,7 +37,9 @@ export function TransferCheck({
           {file.locations
             .filter((l) => l !== location)
             .map((l) => (
-              <option key={l}>{l}</option>
+              <option key={l} value={l}>
+                {l}
+              </option>
             ))}
         </select>
       </label>
