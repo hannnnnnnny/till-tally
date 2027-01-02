@@ -243,7 +243,7 @@ export function WeeklyDemo() {
       >
         {samplesData ? (
           <ExceptionQueue
-            key={resetCount}
+            key={'queue-' + resetCount}
             rows={reviewWeek ? rows.filter((row) => row.week <= reviewWeek) : rows}
             latestWeek={dates[0]}
           />
