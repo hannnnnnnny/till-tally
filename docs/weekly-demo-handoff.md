@@ -149,3 +149,8 @@ Use [the synthetic ledger](../sample-data/weekly-review/removals.csv) as a templ
 ### My stock minimums
 
 On June 14 open **My stock minimums** with Enter. Set STOCK to 15 and CONTROL to 40. Check STOCK first (40 → 12, three below) and see CONTROL at the minimum both weeks. The standard cover alert still applies separately. Try RETURNS at zero and import `sample-data/weekly-review/stock-sheet.csv`. On June 21 verify RETURNS (old count) and CONTROL (missing row). STOCK at zero still triggers a minimum of zero. Clear an input to stop watching that SKU. The same limits apply when looking back. Reset or reload clears them. This local check does not send alerts or suggest order sizes.
+
+### Check a planned discount
+
+Under the weekly decisions open **Check a planned discount** and choose **Use sample prices**.
+With a 25% discount each USD 20 item sells for USD 15. Review STOCK first (USD 16 cost, USD 1 loss), UNKNOWN (needs cost), CONTROL (at cost), then RETURNS (explicit zero cost). Change the discount to 20% and STOCK breaks even. At 100%, the margin percentage is unavailable because the discounted price is zero. Clear the scenario and confirm the original eight weekly rows and USD 1,080 net sales are unchanged. The four price pairs are independent examples, not historical order prices or a checkout integration.
