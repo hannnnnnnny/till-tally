@@ -4,12 +4,16 @@ test('shortlist by undiscounted gross margin and check a cost ceiling without wr
 }) => {
   await page.goto('/#/exceptions');
   await page.locator('summary').filter({ hasText: 'Check a planned discount' }).press('Enter');
-  await page.getByRole('button', { name: 'Use sample prices' }).click();
   const open = page.locator('summary').filter({ hasText: 'Compare list margins' });
   await open.press('Enter');
   const panel = open.locator('..');
   const rows = panel.getByRole('listitem');
   const goal = panel.getByRole('textbox');
+  await goal.fill('65');
+  await page.getByRole('button', { name: 'Use sample prices' }).click();
+  await expect(goal).toBeVisible();
+  await expect(goal).toHaveValue('65');
+  await goal.fill('40');
   await page.getByLabel('Unit price · STOCK').fill('30');
   await page.getByLabel('Unit cost · STOCK').fill('18');
   await page.getByLabel('Unit price · UNKNOWN').fill('40');
@@ -29,5 +33,6 @@ test('shortlist by undiscounted gross margin and check a cost ceiling without wr
   await expect(rows).toHaveCount(0);
   await expect(panel.getByRole('alert')).toBeVisible();
   await page.getByRole('button', { name: 'Clear scenario' }).click();
+  await open.press('Enter');
   await expect(goal).toHaveValue('40');
 });
