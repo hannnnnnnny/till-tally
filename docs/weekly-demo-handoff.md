@@ -162,3 +162,7 @@ In **Check a planned discount**, enter STOCK at USD 30 with USD 18 cost, and UNK
 ### Check a transfer before moving stock
 
 In Shopify inventory preview choose `sample-data/shopify/transfer.csv`, Demo B and 2026-06-14. Preview counts and open **Check a transfer**. Choose Demo A as the source. Enter 5 for minimum, 10 for maximum and 3 to keep at the source. STOCK shows 5 to review (Demo A 8 → 3 and Demo B 3 → 8). Its 20 incoming at Demo A do not increase the amount. CONTROL at minimum stays unchanged. Check RETURNS and UNKNOWN before moving anything. Lower the reserve to 1 to see STOCK reach 10. Confirm counts, open transfers, destination and timing outside this demo. It cannot move stock.
+
+### Compare availability at two dates
+
+In **Available by location**, choose `sample-data/shopify/change-start.csv`, check Demo North and Demo South for June 14, 2026, then **Keep for comparison**. Choose `change-end.csv` from the same folder. Check both locations for June 21. With a limit of 1 the only new low is STOCK in Demo North (2 → 1). Choose **Zero to positive** for Demo South (0 → 1). STOCK's two-location total is unchanged. Verify three other source cells separately. Set the limit to zero to find UNKNOWN in Demo South (1 → 0). Forget the comparison after review. The two dates describe observations only.
